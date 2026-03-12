@@ -1,0 +1,56 @@
+.hero{
+text-align:center;
+padding:80px 20px;
+max-width:800px;
+margin:auto;
+}
+
+.hero h1{
+font-size:40px;
+color:#0B3558;
+margin-bottom:20px;
+}
+
+.hero p{
+font-size:18px;
+color:#555;
+line-height:1.6;
+margin-bottom:30px;
+}
+
+.hero-buttons button{
+padding:12px 25px;
+margin:10px;
+border:none;
+border-radius:8px;
+background:#0B3558;
+color:white;
+font-size:16px;
+cursor:pointer;
+}
+
+.secondary{
+background:#1BB7B1;
+}
+
+nav{
+display:relative;
+
+align-items:center;
+padding:20px;
+background:#a2cdef;
+}
+/* MOBILE RESPONSIVE */
+
+@media (max-width:600px){
+
+.container{
+width:90%;
+padding:30px;
+}
+
+.logo{
+height:70px;
+}
+
+}
