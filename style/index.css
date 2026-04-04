@@ -37,8 +37,19 @@ nav{
 display:relative;
 
 align-items:center;
-padding:20px;
-background:#a2cdef;
+padding:3px;
+background:#ffffff;
+
+
+}
+.ch1, .ch2{
+    margin-right:400px;
+    text-decoration: none;
+    color: #0B3558;
+    font-weight:500;
+    cursor:pointer;
+    text-decoration: steelblue;
+
 }
 /* MOBILE RESPONSIVE */
 
@@ -49,8 +60,5 @@ width:90%;
 padding:30px;
 }
 
-.logo{
-height:70px;
 }
 
-}
