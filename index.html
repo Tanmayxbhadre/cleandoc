@@ -4,42 +4,45 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>StudyMate - Home</title>
-<script src="script.js" defer></script>
+
 <link rel="stylesheet" href="style/index.css">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
 </head>
+
 <body>
-     <nav>
-                <img color="red" class="logo1"  src="images/studymate.svg" alt="StudyMate Logo" class="logo"height="100px">
 
-                <span class="ch1">Log in</span>
-                <span class="ch2">Sign Up</span>    
-
-            </nav>
-            <logo>
-    <div class="container">
-        <h1>Welcome to StudyMate</h1>
-        <p class="tagline">Your ultimate study companion</p>
-        <div class="button-group">
-        
-        </div></logo>
+<!-- ✅ NAVBAR -->
+<nav class="navbar">
+    <div class="logo">
+        <img src="images/studymate.svg" alt="StudyMate Logo">
+        <span>StudyMate</span>
     </div>
-    <section class="hero">
 
-          <h1>Your Smart Study Companion</h1>
+    <div class="nav-links">
+        <a href="login.html">Log in</a>
+        <a href="signup.html" class="signup-btn">Sign Up</a>
+    </div>
+</nav>
 
-<p>
-Access notes, share PDFs, and learn smarter with AI-powered tools.
-Upload your study materials, explore notes from other students,
-summarize long PDFs, and ask questions directly from your notes.
-</p>
+<!-- ✅ HERO SECTION -->
+<section class="hero">
 
-<div class="hero-buttons">
-<button onclick="window.location.href='signup.html'">
-Get Started
-</button>
+    <h1>Welcome to StudyMate</h1>
+    <p class="tagline">Your ultimate study companion</p>
 
-</div>
-</body>
+    <h2>Your Smart Study Companion</h2>
+
+    <p class="desc">
+        Access notes, share PDFs, and learn smarter with AI-powered tools.
+        Upload your study materials, explore notes from other students,
+        summarize long PDFs, and ask questions directly from your notes.
+    </p>
+
+    <button class="cta-btn" onclick="window.location.href='signup.html'">
+        Get Started
+    </button>
+
 </section>
+
+</body>
 </html>

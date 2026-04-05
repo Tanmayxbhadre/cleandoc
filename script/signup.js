@@ -14,7 +14,9 @@ window.addEventListener("DOMContentLoaded", () => {
     const password = document.getElementById("password").value;
 
     try {
-      const res = await fetch("http://localhost:5000/signup", {
+      console.log("Sending request to server...");
+      
+      const res = await fetch("http://localhost:3001/signup", {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
@@ -22,13 +24,21 @@ window.addEventListener("DOMContentLoaded", () => {
         body: JSON.stringify({ name, email, password })
       });
 
+      console.log("Response status:", res.status);
       const data = await res.json();
+      console.log("Response data:", data);
 
-      alert(data);
+      if (res.ok) {
+        alert(data);
+        form.reset();
+        errorMsg.textContent = "";
+      } else {
+        errorMsg.textContent = data;
+      }
 
     } catch (err) {
-      console.error(err);
-      errorMsg.textContent = "❌ Cannot connect to server";
+      console.error("Error:", err);
+      errorMsg.textContent = "❌ Cannot connect to server. Make sure server is running on port 3001";
     }
   });
 });
