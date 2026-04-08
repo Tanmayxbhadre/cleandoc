@@ -1,7 +1,7 @@
 body {
   margin: 0;
   font-family: 'Poppins', sans-serif;
-  background: #f5f7fb;
+  background: #9cb5e9;
 }
 
 /* NAVBAR */
@@ -15,17 +15,19 @@ nav {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20px 50px;
+  padding: 0px 10px;
 }
 
 .logo {
   display: flex;
   align-items: center;
   gap: 10px;
+
 }
 
 .logo img {
   height: 70px;
+  width: 70px;
 }
 
 .nav-links a {
