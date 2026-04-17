@@ -1,10 +1,75 @@
 <!DOCTYPE html>
-<html lang="en"><head>
-    <title> dashboard</title>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>StudyMate Dashboard</title>
+  <link rel="stylesheet" href="style/dashboard.css">
 </head>
-<body>  
-    
-    <h5>DASHBOARD IS UNDER building...:</h5>
+<body>
 
+<!-- DASHBOARD -->
+<div class="dashboard">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <h2>📘 StudyMate</h2>
+    <ul>
+      <li class="active">Dashboard</li>
+      <li>Upload Notes</li>
+      <li>My Notes</li>
+      <li>Search</li>
+      <li>Shared</li>
+      <li class="logout-btn" onclick="logout()">Logout</li>
+    </ul>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <input type="text" placeholder="Search notes...">
+      <div class="user" id="userDisplay">👤 User</div>
+    </div>
+
+    <!-- CARDS -->
+    <div class="cards">
+      <div class="card">
+        <h3>Total Notes</h3>
+        <p id="totalNotes">0</p>
+      </div>
+      <div class="card">
+        <h3>Uploads</h3>
+        <p id="uploadCount">0</p>
+      </div>
+      <div class="card">
+        <h3>Shared</h3>
+        <p id="sharedCount">0</p>
+      </div>
+    </div>
+
+    <!-- UPLOAD SECTION -->
+    <div class="section">
+      <h2>📤 Upload Notes</h2>
+      <div class="upload-container">
+        <input type="file" id="fileInput" class="note-input" placeholder="Select file">
+        <button id="uploadBtn" class="btn-primary">Upload</button>
+      </div>
+      <div class="upload-message" id="uploadMessage"></div>
+    </div>
+
+    <!-- NOTES -->
+    <div class="section">
+      <h2>📚 My Notes</h2>
+      <div class="notes" id="notesList">
+        <div class="empty-message">No notes uploaded yet. Upload your first file!</div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<script src="script/dashboard.js"></script>
 </body>
-</html> 
+</html>

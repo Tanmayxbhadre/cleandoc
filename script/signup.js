@@ -29,9 +29,14 @@ window.addEventListener("DOMContentLoaded", () => {
       console.log("Response data:", data);
 
       if (res.ok) {
-        alert(data);
+        alert("✅ Signup Successful! Please login with your credentials.");
         form.reset();
         errorMsg.textContent = "";
+        
+        // Redirect to login page after successful signup
+        setTimeout(() => {
+          window.location.href = "login.html";
+        }, 1000);
       } else {
         errorMsg.textContent = data;
       }

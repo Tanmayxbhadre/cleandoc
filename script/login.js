@@ -24,6 +24,9 @@ window.addEventListener("DOMContentLoaded", () => {
       console.log(data);
 
       if (data.includes("Successful")) {
+        // Store logged-in user in localStorage
+        localStorage.setItem("currentUser", email);
+
         alert("✅ Login Successful");
 
         // redirect after login
