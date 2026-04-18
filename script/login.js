@@ -1,44 +1,35 @@
-console.log("Login JS Loaded ✅");
+const BASE_URL = "https://study-mate-production-ec88.up.railway.app";
 
-window.addEventListener("DOMContentLoaded", () => {
-  const form = document.getElementById("loginForm");
-  const errorMsg = document.getElementById("errorMsg");
+document.querySelector("form").addEventListener("submit", function(e) {
+  e.preventDefault();
 
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
 
-    const email = document.getElementById("email").value;
-    const password = document.getElementById("password").value;
+  fetch(`${BASE_URL}/login`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      email: email,
+      password: password
+    })
+  })
+  .then(res => res.json())
+  .then(data => {
+    console.log(data);
 
-    try {
-      const res = await fetch("http://127.0.0.1:3001/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ email, password })
-      });
-
-      const data = await res.json();
-
-      console.log(data);
-
-      if (data.includes("Successful")) {
-        // Store logged-in user in localStorage
-        localStorage.setItem("currentUser", email);
-
-        alert("✅ Login Successful");
-
-        // redirect after login
-        window.location.href = "dashboard.html";
-
-      } else {
-        errorMsg.textContent = "❌ Invalid email or password";
-      }
-
-    } catch (err) {
-      console.error(err);
-      errorMsg.textContent = "❌ Server error";
+    if (data.status === "success") {
+      alert("Login successful ✅");
+      window.location.href = "dashboard.html";
+    } else {
+      alert(data.message || "Invalid credentials ❌");
     }
+  })
+  .catch(err => {
+    console.log(err);
+    alert("Server error ❌");
   });
+
 });
