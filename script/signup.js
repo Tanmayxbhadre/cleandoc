@@ -1,4 +1,9 @@
-const BASE_URL = "https://study-mate-production-ec88.up.railway.app";
+const isLocalEnvironment =
+  window.location.protocol === "file:" ||
+  window.location.hostname === "localhost" ||
+  window.location.hostname === "127.0.0.1";
+
+const BASE_URL = isLocalEnvironment ? "http://localhost:3001" : "/api";
 
 console.log("[signup] Using API base URL:", BASE_URL);
 

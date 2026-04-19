@@ -57,6 +57,11 @@
     <symbol id="icon-cloud" viewBox="0 0 24 24">
       <path d="M7 18a4 4 0 0 1-.4-8A6 6 0 0 1 18 9.8 3.5 3.5 0 1 1 18.5 18z"/>
     </symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24">
+      <path d="M12 4v10"/>
+      <path d="M8 10l4 4 4-4"/>
+      <path d="M5 18h14"/>
+    </symbol>
     <symbol id="icon-send" viewBox="0 0 24 24">
       <path d="M22 2L11 13"/>
       <path d="M22 2L15 22l-4-9-9-4z"/>
@@ -240,8 +245,45 @@
             <div class="panel__header">
               <div>
                 <p class="panel__eyebrow">Live Workspace</p>
-                <h3>Create Note</h3>
+                <h3>Upload Files</h3>
               </div>
+            </div>
+
+            <p class="panel__subtext">Upload your PDFs and study files so they stay attached to your StudyMate account.</p>
+
+            <form id="uploadForm">
+              <div class="upload-dropzone" id="uploadDropzone">
+                <div class="upload-dropzone__icon">
+                  <svg><use href="#icon-upload"></use></svg>
+                </div>
+                <h4>Drop your study files here</h4>
+                <p>Supported formats: PDF, TXT, MD, DOC, and DOCX. Files are stored in MongoDB and linked to your profile.</p>
+                <div class="upload-dropzone__actions">
+                  <input
+                    type="file"
+                    id="uploadFileInput"
+                    accept=".pdf,.txt,.md,.doc,.docx,application/pdf,text/plain,text/markdown,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                    hidden
+                  >
+                  <button class="ghost-button" type="button" id="chooseFileButton">
+                    <svg><use href="#icon-file"></use></svg>
+                    <span>Choose File</span>
+                  </button>
+                  <button class="primary-button" type="submit" id="uploadFileButton">
+                    <svg><use href="#icon-upload"></use></svg>
+                    <span>Upload File</span>
+                  </button>
+                </div>
+                <p class="upload-dropzone__hint" id="uploadFileHint">No file selected yet.</p>
+              </div>
+            </form>
+
+            <div class="status-banner" id="uploadMessage" aria-live="polite"></div>
+            <div class="uploads-list" id="uploadsList" aria-live="polite"></div>
+
+            <div class="panel__subsection">
+              <p class="panel__eyebrow">Quick Capture</p>
+              <h4 class="panel__mini-title">Create Note</h4>
             </div>
 
             <form class="note-form" id="createNoteForm">

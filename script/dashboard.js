@@ -1,4 +1,9 @@
-const BASE_URL = "https://study-mate-production-ec88.up.railway.app";
+const isLocalEnvironment =
+  window.location.protocol === "file:" ||
+  window.location.hostname === "localhost" ||
+  window.location.hostname === "127.0.0.1";
+
+const BASE_URL = isLocalEnvironment ? "http://localhost:3001" : "/api";
 
 const STORAGE_KEYS = {
   userProfile: "studyMateUser",
@@ -8,9 +13,11 @@ const STORAGE_KEYS = {
 const appState = {
   user: null,
   notes: [],
+  uploads: [],
   activeNoteId: null,
   isLoading: true,
-  loadError: ""
+  loadError: "",
+  uploadsLoadError: ""
 };
 
 const elements = {
@@ -35,6 +42,14 @@ const elements = {
   notesMessage: document.getElementById("notesMessage"),
   notesLoader: document.getElementById("notesLoader"),
   refreshNotesButton: document.getElementById("refreshNotesButton"),
+  uploadForm: document.getElementById("uploadForm"),
+  uploadDropzone: document.getElementById("uploadDropzone"),
+  uploadFileInput: document.getElementById("uploadFileInput"),
+  chooseFileButton: document.getElementById("chooseFileButton"),
+  uploadFileButton: document.getElementById("uploadFileButton"),
+  uploadFileHint: document.getElementById("uploadFileHint"),
+  uploadMessage: document.getElementById("uploadMessage"),
+  uploadsList: document.getElementById("uploadsList"),
   createNoteForm: document.getElementById("createNoteForm"),
   noteTitle: document.getElementById("noteTitle"),
   noteContent: document.getElementById("noteContent"),
@@ -88,8 +103,22 @@ async function initDashboard() {
   renderUserProfile();
   renderAiPlaceholder();
   renderLoadingState();
+  renderUploads();
 
-  await fetchNotes({ showLoader: true });
+  await Promise.all([
+    fetchNotes({ showLoader: true, suppressRender: true }),
+    fetchUploads({ suppressRender: true })
+  ]);
+
+  renderDashboard();
+
+  if (appState.loadError) {
+    showStatus(elements.notesMessage, "Unable to load notes", "error", { persist: true });
+  }
+
+  if (appState.uploadsLoadError) {
+    showStatus(elements.uploadMessage, appState.uploadsLoadError, "error", { persist: true });
+  }
 }
 
 function bindEvents() {
@@ -102,6 +131,58 @@ function bindEvents() {
       showLoader: true,
       toastMessage: "Notes refreshed successfully."
     });
+  });
+
+  elements.uploadForm.addEventListener("submit", event => {
+    void handleUploadFile(event);
+  });
+
+  elements.chooseFileButton.addEventListener("click", () => {
+    elements.uploadFileInput.click();
+  });
+
+  elements.uploadFileInput.addEventListener("change", () => {
+    updateSelectedFileHint(elements.uploadFileInput.files[0] || null);
+  });
+
+  elements.uploadDropzone.addEventListener("click", event => {
+    const clickedInteractiveElement = event.target.closest("button");
+
+    if (!clickedInteractiveElement) {
+      elements.uploadFileInput.click();
+    }
+  });
+
+  elements.uploadsList.addEventListener("click", event => {
+    void handleUploadsListClick(event);
+  });
+
+  for (const eventName of ["dragenter", "dragover"]) {
+    elements.uploadDropzone.addEventListener(eventName, event => {
+      event.preventDefault();
+      elements.uploadDropzone.classList.add("is-dragover");
+    });
+  }
+
+  for (const eventName of ["dragleave", "dragend", "drop"]) {
+    elements.uploadDropzone.addEventListener(eventName, event => {
+      event.preventDefault();
+      elements.uploadDropzone.classList.remove("is-dragover");
+    });
+  }
+
+  elements.uploadDropzone.addEventListener("drop", event => {
+    const files = Array.from(event.dataTransfer?.files || []);
+    const firstFile = files[0] || null;
+
+    if (!firstFile) {
+      return;
+    }
+
+    const transfer = new DataTransfer();
+    transfer.items.add(firstFile);
+    elements.uploadFileInput.files = transfer.files;
+    updateSelectedFileHint(firstFile);
   });
 
   elements.createNoteForm.addEventListener("submit", event => {
@@ -184,7 +265,8 @@ function renderLoadingState() {
 async function fetchNotes(options = {}) {
   const {
     showLoader = true,
-    toastMessage = ""
+    toastMessage = "",
+    suppressRender = false
   } = options;
 
   if (showLoader) {
@@ -198,22 +280,29 @@ async function fetchNotes(options = {}) {
     appState.notes = sortNotes(notes);
     appState.isLoading = false;
     appState.loadError = "";
-
-    clearStatus(elements.notesMessage);
-    renderDashboard();
-
-    if (toastMessage) {
-      showToast(toastMessage, "success");
-    }
   } catch (error) {
     console.error("[dashboard] Failed to fetch notes:", error);
     appState.notes = [];
     appState.isLoading = false;
     appState.loadError = "Unable to load notes";
+  }
 
+  if (suppressRender) {
+    return;
+  }
+
+  if (appState.loadError) {
     renderDashboard();
     showStatus(elements.notesMessage, "Unable to load notes", "error", { persist: true });
-    showToast(error.message || "Unable to load notes right now.", "error");
+    showToast("Unable to load notes right now.", "error");
+    return;
+  }
+
+  clearStatus(elements.notesMessage);
+  renderDashboard();
+
+  if (toastMessage) {
+    showToast(toastMessage, "success");
   }
 }
 
@@ -221,6 +310,7 @@ function renderDashboard() {
   toggleNotesLoader(false);
   updateStats();
   renderNotes();
+  renderUploads();
   renderAiPlaceholder();
 
   for (const card of elements.statCards) {
@@ -230,9 +320,9 @@ function renderDashboard() {
 
 function updateStats() {
   const totalNotes = appState.notes.length;
-  const uploadCount = totalNotes;
+  const uploadCount = appState.uploads.length;
   const favoriteCount = appState.notes.filter(note => note.isFavorite).length;
-  const activityCount = countRecentActivity(appState.notes);
+  const activityCount = countRecentActivity([...appState.notes, ...appState.uploads]);
 
   elements.totalNotes.textContent = String(totalNotes);
   elements.uploadCount.textContent = String(uploadCount);
@@ -241,6 +331,247 @@ function updateStats() {
   elements.heroNotesCount.textContent = String(totalNotes);
   elements.heroFavoriteCount.textContent = String(favoriteCount);
   elements.heroActivityCount.textContent = String(activityCount);
+}
+
+async function fetchUploads(options = {}) {
+  const {
+    toastMessage = "",
+    suppressRender = false
+  } = options;
+
+  try {
+    const data = await apiRequest("/uploads");
+    const uploads = Array.isArray(data.uploads) ? data.uploads : [];
+
+    appState.uploads = sortUploads(uploads);
+    appState.uploadsLoadError = "";
+  } catch (error) {
+    console.error("[dashboard] Failed to fetch uploads:", error);
+    appState.uploads = [];
+    appState.uploadsLoadError = error.message || "Unable to load uploaded files.";
+
+    if (!suppressRender) {
+      renderUploads();
+      showStatus(elements.uploadMessage, appState.uploadsLoadError, "error", {
+        persist: true
+      });
+      showToast(appState.uploadsLoadError, "error");
+    }
+
+    return;
+  }
+
+  if (suppressRender) {
+    return;
+  }
+
+  clearStatus(elements.uploadMessage);
+  updateStats();
+  renderUploads();
+
+  if (toastMessage) {
+    showToast(toastMessage, "success");
+  }
+}
+
+function renderUploads() {
+  if (!elements.uploadsList) {
+    return;
+  }
+
+  if (appState.uploads.length === 0) {
+    elements.uploadsList.innerHTML = `
+      <div class="empty-state empty-state--compact">
+        <svg><use href="#icon-upload"></use></svg>
+        <strong>No files uploaded yet</strong>
+        <p>Upload a PDF or study document and it will appear here with download access.</p>
+      </div>
+    `;
+    return;
+  }
+
+  elements.uploadsList.innerHTML = appState.uploads.map(upload => `
+    <article class="upload-item" data-upload-id="${escapeHtml(upload.id)}">
+      <div class="upload-item__meta">
+        <div class="upload-item__icon">
+          <svg><use href="#icon-file"></use></svg>
+        </div>
+        <div>
+          <h4>${escapeHtml(upload.fileName)}</h4>
+          <p>${escapeHtml(formatFileSize(upload.size))} • ${escapeHtml(formatDate(upload.createdAt))}</p>
+        </div>
+      </div>
+      <div class="upload-item__actions">
+        <button class="ghost-button" type="button" data-upload-action="download" data-upload-id="${escapeHtml(upload.id)}">
+          <svg><use href="#icon-download"></use></svg>
+          <span>Download</span>
+        </button>
+        <button class="danger-button" type="button" data-upload-action="delete" data-upload-id="${escapeHtml(upload.id)}">
+          <svg><use href="#icon-trash"></use></svg>
+          <span>Delete</span>
+        </button>
+      </div>
+    </article>
+  `).join("");
+}
+
+async function handleUploadFile(event) {
+  event.preventDefault();
+
+  const selectedFile = elements.uploadFileInput.files[0];
+
+  if (!selectedFile) {
+    showStatus(elements.uploadMessage, "Choose a file before uploading.", "error");
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append("file", selectedFile);
+
+  elements.uploadFileButton.disabled = true;
+  elements.chooseFileButton.disabled = true;
+
+  try {
+    const data = await apiRequest("/uploads", {
+      method: "POST",
+      body: formData
+    });
+
+    if (!data.upload) {
+      throw new Error("The server did not return the uploaded file.");
+    }
+
+    appState.uploads = sortUploads([data.upload, ...appState.uploads]);
+    updateStats();
+    renderUploads();
+    clearStatus(elements.uploadMessage);
+    elements.uploadForm.reset();
+    updateSelectedFileHint(null);
+    showToast(data.message || "File uploaded successfully.", "success");
+  } catch (error) {
+    console.error("[dashboard] Failed to upload file:", error);
+    showStatus(elements.uploadMessage, error.message || "Unable to upload file.", "error");
+    showToast(error.message || "Unable to upload file.", "error");
+  } finally {
+    elements.uploadFileButton.disabled = false;
+    elements.chooseFileButton.disabled = false;
+  }
+}
+
+async function handleUploadsListClick(event) {
+  const button = event.target.closest("[data-upload-action]");
+
+  if (!button) {
+    return;
+  }
+
+  const uploadId = button.dataset.uploadId;
+  const action = button.dataset.uploadAction;
+
+  if (!uploadId || !action) {
+    return;
+  }
+
+  if (action === "download") {
+    await downloadUpload(uploadId, button);
+    return;
+  }
+
+  if (action === "delete") {
+    await deleteUpload(uploadId, button);
+  }
+}
+
+async function downloadUpload(uploadId, button) {
+  const upload = findUploadById(uploadId);
+
+  if (!upload) {
+    showToast("The selected file could not be found.", "error");
+    return;
+  }
+
+  button.disabled = true;
+
+  try {
+    const response = await fetch(buildApiUrl(`/uploads/${uploadId}/download`), {
+      method: "GET",
+      headers: {
+        "Accept": "application/octet-stream",
+        "X-User-Id": appState.user.id
+      }
+    });
+
+    if (!response.ok) {
+      const errorData = await parseResponseSafely(response);
+      throw new Error(errorData.message || "Unable to download file.");
+    }
+
+    const fileBlob = await response.blob();
+    const objectUrl = window.URL.createObjectURL(fileBlob);
+    const link = document.createElement("a");
+
+    link.href = objectUrl;
+    link.download = upload.fileName;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(objectUrl);
+  } catch (error) {
+    console.error("[dashboard] Failed to download file:", error);
+    showToast(error.message || "Unable to download file.", "error");
+  } finally {
+    if (document.body.contains(button)) {
+      button.disabled = false;
+    }
+  }
+}
+
+async function deleteUpload(uploadId, button) {
+  const upload = findUploadById(uploadId);
+
+  if (!upload) {
+    showToast("The selected file could not be found.", "error");
+    return;
+  }
+
+  const confirmed = window.confirm(`Delete "${upload.fileName}"? This action cannot be undone.`);
+
+  if (!confirmed) {
+    return;
+  }
+
+  button.disabled = true;
+
+  try {
+    const data = await apiRequest(`/uploads/${uploadId}`, {
+      method: "DELETE"
+    });
+
+    appState.uploads = appState.uploads.filter(item => item.id !== uploadId);
+    updateStats();
+    renderUploads();
+    showToast(data.message || "File deleted successfully.", "success");
+  } catch (error) {
+    console.error("[dashboard] Failed to delete file:", error);
+    showToast(error.message || "Unable to delete file.", "error");
+  } finally {
+    if (document.body.contains(button)) {
+      button.disabled = false;
+    }
+  }
+}
+
+function updateSelectedFileHint(file) {
+  if (!elements.uploadFileHint) {
+    return;
+  }
+
+  if (!file) {
+    elements.uploadFileHint.textContent = "No file selected yet.";
+    return;
+  }
+
+  elements.uploadFileHint.textContent = `${file.name} • ${formatFileSize(file.size)}`;
 }
 
 function renderNotes() {
@@ -625,12 +956,13 @@ async function apiRequest(path, options = {}) {
     "Accept": "application/json",
     ...(options.headers || {})
   };
+  const isFormDataRequest = typeof FormData !== "undefined" && options.body instanceof FormData;
 
   if (appState.user?.id) {
     headers["X-User-Id"] = appState.user.id;
   }
 
-  if (options.body && !headers["Content-Type"]) {
+  if (options.body && !headers["Content-Type"] && !isFormDataRequest) {
     headers["Content-Type"] = "application/json";
   }
 
@@ -706,10 +1038,22 @@ function findNoteById(noteId) {
   return appState.notes.find(note => note.id === noteId) || null;
 }
 
+function findUploadById(uploadId) {
+  return appState.uploads.find(upload => upload.id === uploadId) || null;
+}
+
 function sortNotes(notes) {
   return [...notes].sort((firstNote, secondNote) => {
     const firstDate = new Date(firstNote.createdAt).getTime();
     const secondDate = new Date(secondNote.createdAt).getTime();
+    return secondDate - firstDate;
+  });
+}
+
+function sortUploads(uploads) {
+  return [...uploads].sort((firstUpload, secondUpload) => {
+    const firstDate = new Date(firstUpload.createdAt).getTime();
+    const secondDate = new Date(secondUpload.createdAt).getTime();
     return secondDate - firstDate;
   });
 }
@@ -819,6 +1163,24 @@ function formatDate(dateValue) {
     day: "numeric",
     year: "numeric"
   }).format(date);
+}
+
+function formatFileSize(sizeInBytes) {
+  const size = Number(sizeInBytes);
+
+  if (!Number.isFinite(size) || size <= 0) {
+    return "0 KB";
+  }
+
+  if (size < 1024) {
+    return `${size} B`;
+  }
+
+  if (size < 1024 * 1024) {
+    return `${(size / 1024).toFixed(1)} KB`;
+  }
+
+  return `${(size / (1024 * 1024)).toFixed(1)} MB`;
 }
 
 function escapeHtml(text) {

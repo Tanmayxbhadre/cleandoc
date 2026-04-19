@@ -540,6 +540,18 @@ svg {
   font-size: 1.7rem;
 }
 
+.panel__subsection {
+  margin: 26px 0 18px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(120, 148, 194, 0.14);
+}
+
+.panel__mini-title {
+  margin: 0;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 1.2rem;
+}
+
 .panel__meta {
   display: flex;
   align-items: center;
@@ -758,6 +770,7 @@ svg {
   border-radius: 26px;
   border-style: dashed;
   text-align: center;
+  cursor: pointer;
   transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
 }
 
@@ -808,6 +821,73 @@ svg {
 .upload-dropzone__hint {
   color: var(--text-muted);
   font-size: 0.92rem;
+}
+
+.uploads-list {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.upload-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 18px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.64);
+  border: 1px solid rgba(120, 148, 194, 0.12);
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.upload-item:hover {
+  transform: translateY(-3px);
+  border-color: rgba(75, 130, 208, 0.24);
+  box-shadow: 0 20px 36px rgba(27, 53, 97, 0.12);
+}
+
+.upload-item__meta,
+.upload-item__actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.upload-item__meta {
+  min-width: 0;
+}
+
+.upload-item__icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 18px;
+  flex: 0 0 52px;
+  color: var(--brand);
+  background: rgba(228, 237, 255, 0.86);
+}
+
+.upload-item__meta h4,
+.upload-item__meta p {
+  margin: 0;
+}
+
+.upload-item__meta h4 {
+  font-size: 1rem;
+  word-break: break-word;
+}
+
+.upload-item__meta p {
+  margin-top: 4px;
+  color: var(--text-soft);
+  font-size: 0.92rem;
+}
+
+.upload-item__actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 
 .status-banner {
@@ -1123,6 +1203,10 @@ svg {
   line-height: 1.7;
 }
 
+.empty-state--compact {
+  padding: 26px 22px;
+}
+
 @keyframes shimmer {
   0% {
     background-position: 200% 0;
@@ -1228,6 +1312,9 @@ svg {
   .panel__header,
   .note-card__top,
   .note-card__actions,
+  .upload-item,
+  .upload-item__meta,
+  .upload-item__actions,
   .assistant-card__composer,
   .note-form__actions,
   .note-modal__actions,

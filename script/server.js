@@ -1,6 +1,8 @@
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
+const multer = require("multer");
+const path = require("path");
 require("dotenv").config();
 
 const app = express();
@@ -74,8 +76,74 @@ const noteSchema = new mongoose.Schema(
   }
 );
 
+const uploadSchema = new mongoose.Schema(
+  {
+    fileName: {
+      type: String,
+      required: true,
+      trim: true
+    },
+    mimeType: {
+      type: String,
+      required: true
+    },
+    size: {
+      type: Number,
+      required: true
+    },
+    content: {
+      type: Buffer,
+      required: true,
+      select: false
+    },
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+      index: true
+    }
+  },
+  {
+    timestamps: true
+  }
+);
+
 const User = mongoose.models.User || mongoose.model("User", userSchema);
 const Note = mongoose.models.Note || mongoose.model("Note", noteSchema);
+const Upload = mongoose.models.Upload || mongoose.model("Upload", uploadSchema);
+
+const allowedUploadMimeTypes = new Set([
+  "application/pdf",
+  "text/plain",
+  "text/markdown",
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+]);
+
+const allowedUploadExtensions = new Set([
+  ".pdf",
+  ".txt",
+  ".md",
+  ".doc",
+  ".docx"
+]);
+
+const uploadMiddleware = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 8 * 1024 * 1024
+  },
+  fileFilter(req, file, callback) {
+    const fileExtension = path.extname(String(file.originalname || "")).toLowerCase();
+    const mimeType = String(file.mimetype || "").toLowerCase();
+
+    if (allowedUploadMimeTypes.has(mimeType) || allowedUploadExtensions.has(fileExtension)) {
+      return callback(null, true);
+    }
+
+    return callback(new Error("Only PDF, TXT, MD, DOC, and DOCX files are supported."));
+  }
+});
 
 function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || "").trim().toLowerCase());
@@ -104,6 +172,19 @@ function sanitizeNote(note) {
     isFavorite: Boolean(note.isFavorite),
     userId: String(note.userId),
     createdAt: note.createdAt || note.updatedAt || new Date()
+  };
+}
+
+function sanitizeUpload(upload) {
+  const uploadId = String(upload._id);
+  return {
+    id: uploadId,
+    _id: uploadId,
+    fileName: upload.fileName,
+    mimeType: upload.mimeType,
+    size: upload.size,
+    userId: String(upload.userId),
+    createdAt: upload.createdAt || upload.updatedAt || new Date()
   };
 }
 
@@ -419,6 +500,155 @@ app.delete("/notes/:id", requireAuthenticatedUser, async (req, res) => {
       message: "Failed to delete note"
     });
   }
+});
+
+app.get("/uploads", requireAuthenticatedUser, async (req, res) => {
+  try {
+    const uploads = await Upload.find({ userId: req.authUser.id })
+      .select("-content")
+      .sort({ createdAt: -1 })
+      .lean();
+
+    return res.status(200).json({
+      status: "success",
+      uploads: uploads.map(sanitizeUpload)
+    });
+  } catch (error) {
+    console.error("Get uploads route error:", error);
+    return res.status(500).json({
+      status: "error",
+      message: "Failed to fetch uploaded files"
+    });
+  }
+});
+
+app.post("/uploads", requireAuthenticatedUser, uploadMiddleware.single("file"), async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({
+        status: "error",
+        message: "Please choose a file to upload"
+      });
+    }
+
+    const uploadedFile = await Upload.create({
+      fileName: req.file.originalname,
+      mimeType: req.file.mimetype || "application/octet-stream",
+      size: req.file.size,
+      content: req.file.buffer,
+      userId: req.authUser.id
+    });
+
+    return res.status(201).json({
+      status: "success",
+      message: "File uploaded successfully",
+      upload: sanitizeUpload(uploadedFile)
+    });
+  } catch (error) {
+    console.error("Upload file route error:", error);
+    return res.status(500).json({
+      status: "error",
+      message: "Failed to upload file"
+    });
+  }
+});
+
+app.get("/uploads/:id/download", requireAuthenticatedUser, async (req, res) => {
+  try {
+    const uploadId = typeof req.params?.id === "string" ? req.params.id.trim() : "";
+
+    if (!mongoose.Types.ObjectId.isValid(uploadId)) {
+      return res.status(400).json({
+        status: "error",
+        message: "Invalid upload id"
+      });
+    }
+
+    const upload = await Upload.findOne({
+      _id: uploadId,
+      userId: req.authUser.id
+    }).select("+content");
+
+    if (!upload) {
+      return res.status(404).json({
+        status: "error",
+        message: "Upload not found"
+      });
+    }
+
+    res.setHeader("Content-Type", upload.mimeType || "application/octet-stream");
+    res.setHeader("Content-Length", String(upload.size));
+    res.setHeader("Content-Disposition", `attachment; filename="${encodeURIComponent(upload.fileName)}"`);
+
+    return res.send(upload.content);
+  } catch (error) {
+    console.error("Download upload route error:", error);
+    return res.status(500).json({
+      status: "error",
+      message: "Failed to download file"
+    });
+  }
+});
+
+app.delete("/uploads/:id", requireAuthenticatedUser, async (req, res) => {
+  try {
+    const uploadId = typeof req.params?.id === "string" ? req.params.id.trim() : "";
+
+    if (!mongoose.Types.ObjectId.isValid(uploadId)) {
+      return res.status(400).json({
+        status: "error",
+        message: "Invalid upload id"
+      });
+    }
+
+    const deletedUpload = await Upload.findOneAndDelete({
+      _id: uploadId,
+      userId: req.authUser.id
+    }).lean();
+
+    if (!deletedUpload) {
+      return res.status(404).json({
+        status: "error",
+        message: "Upload not found"
+      });
+    }
+
+    return res.status(200).json({
+      status: "success",
+      message: "File deleted successfully"
+    });
+  } catch (error) {
+    console.error("Delete upload route error:", error);
+    return res.status(500).json({
+      status: "error",
+      message: "Failed to delete file"
+    });
+  }
+});
+
+app.use((error, req, res, next) => {
+  if (error instanceof multer.MulterError) {
+    if (error.code === "LIMIT_FILE_SIZE") {
+      return res.status(400).json({
+        status: "error",
+        message: "File size must be 8MB or smaller"
+      });
+    }
+
+    return res.status(400).json({
+      status: "error",
+      message: error.message || "Upload failed"
+    });
+  }
+
+  if (error && error.message === "Only PDF, TXT, MD, DOC, and DOCX files are supported.") {
+    return res.status(400).json({
+      status: "error",
+      message: error.message
+    });
+  }
+
+  return next(error);
 });
 
 app.listen(PORT, () => {
