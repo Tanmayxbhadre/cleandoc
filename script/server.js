@@ -5,10 +5,57 @@ require("dotenv").config();
 
 const app = express();
 
-// ✅ CORS FIX (important)
-app.use(cors({
-  origin: "*"
-}));
+const explicitAllowedOrigins = [
+  process.env.FRONTEND_URL,
+  "https://study-mate.netlify.app"
+].filter(Boolean);
+
+function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || "").trim().toLowerCase());
+}
+
+function isAllowedOrigin(origin) {
+  if (!origin) {
+    return true;
+  }
+
+  if (explicitAllowedOrigins.includes(origin)) {
+    return true;
+  }
+
+  try {
+    const parsedOrigin = new URL(origin);
+    const { protocol, hostname } = parsedOrigin;
+
+    const isLocalOrigin =
+      protocol === "http:" && (hostname === "localhost" || hostname === "127.0.0.1");
+
+    const isNetlifyOrigin =
+      protocol === "https:" && hostname.endsWith(".netlify.app");
+
+    return isLocalOrigin || isNetlifyOrigin;
+  } catch (error) {
+    console.warn("Invalid origin received:", origin);
+    return false;
+  }
+}
+
+const corsOptions = {
+  origin(origin, callback) {
+    if (isAllowedOrigin(origin)) {
+      return callback(null, true);
+    }
+
+    console.warn("Blocked by CORS:", origin);
+    return callback(null, false);
+  },
+  methods: ["GET", "POST", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+  optionsSuccessStatus: 204
+};
+
+app.use(cors(corsOptions));
+app.options(/.*/, cors(corsOptions));
 
 app.use(express.json());
 
@@ -34,43 +81,124 @@ const User = mongoose.model("User", UserSchema);
 // ✅ Signup API
 app.post("/signup", async (req, res) => {
   try {
-    const { name, email, password } = req.body;
+    console.log("Signup request received:", { email: req.body?.email });
+
+    const rawName = typeof req.body?.name === "string" ? req.body.name : "";
+    const rawEmail = typeof req.body?.email === "string" ? req.body.email : "";
+    const rawPassword = typeof req.body?.password === "string" ? req.body.password : "";
+    const name = rawName.trim();
+    const email = rawEmail.trim().toLowerCase();
+    const password = rawPassword;
 
     if (!name || !email || !password) {
-      return res.status(400).json({ message: "All fields required" });
+      return res.status(400).json({
+        status: "error",
+        message: "Name, email, and password are required"
+      });
+    }
+
+    if (!isValidEmail(email)) {
+      return res.status(400).json({
+        status: "error",
+        message: "Please enter a valid email address"
+      });
+    }
+
+    if (password.length < 6) {
+      return res.status(400).json({
+        status: "error",
+        message: "Password must be at least 6 characters long"
+      });
+    }
+
+    const existingUser = await User.findOne({ email }).lean();
+
+    if (existingUser) {
+      console.warn("Signup failed: email already exists", { email });
+      return res.status(409).json({
+        status: "error",
+        message: "An account with this email already exists"
+      });
     }
 
     const user = new User({ name, email, password });
     await user.save();
 
-    res.json({ message: "Signup successful" });
-
+    console.log("Signup successful:", { email });
+    return res.status(201).json({
+      status: "success",
+      message: "Signup successful"
+    });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    console.error("Signup route error:", err);
+    return res.status(500).json({
+      status: "error",
+      message: "Internal server error"
+    });
   }
 });
 
 // ✅ Login API
 app.post("/login", async (req, res) => {
   try {
-    const { email, password } = req.body;
+    console.log("Login request received:", { email: req.body?.email });
 
-    const user = await User.findOne({ email, password });
+    const rawEmail = typeof req.body?.email === "string" ? req.body.email : "";
+    const rawPassword = typeof req.body?.password === "string" ? req.body.password : "";
+    const email = rawEmail.trim().toLowerCase();
+    const password = rawPassword;
 
-    if (user) {
-      res.json({
-        status: "success",
-        user: user
-      });
-    } else {
-      res.status(401).json({
+    if (!email || !password) {
+      return res.status(400).json({
         status: "error",
-        message: "Invalid credentials"
+        message: "Email and password are required"
       });
     }
 
+    if (!isValidEmail(email)) {
+      return res.status(400).json({
+        status: "error",
+        message: "Please enter a valid email address"
+      });
+    }
+
+    const user = await User.findOne({ email }).lean();
+
+    if (!user) {
+      console.warn("Login failed: user not found", { email });
+      return res.status(401).json({
+        status: "error",
+        message: "Invalid email or password"
+      });
+    }
+
+    if (user.password !== password) {
+      console.warn("Login failed: incorrect password", { email });
+      return res.status(401).json({
+        status: "error",
+        message: "Invalid email or password"
+      });
+    }
+
+    const safeUser = {
+      id: user._id,
+      name: user.name,
+      email: user.email
+    };
+
+    console.log("Login successful:", { email });
+
+    return res.status(200).json({
+      status: "success",
+      message: "Login successful",
+      user: safeUser
+    });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    console.error("Login route error:", err);
+    return res.status(500).json({
+      status: "error",
+      message: "Internal server error"
+    });
   }
 });
 

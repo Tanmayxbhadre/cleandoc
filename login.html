@@ -1,46 +1,50 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>StudyMate</title>
-<link rel="stylesheet" href="style/login.css">
-
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StudyMate - Login</title>
+  <link rel="stylesheet" href="style/login.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
 </head>
-
 <body>
+  <div class="container">
+    <img src="images/studymate.svg" alt="StudyMate" class="logo">
 
-<div class="container">
+    <h2>Welcome Back</h2>
+    <p class="tagline">Login to continue your study journey</p>
 
-<img src="images/studymate.svg" class="logo">
+    <form id="loginForm">
+      <input
+        type="email"
+        id="email"
+        name="email"
+        placeholder="Email Address"
+        autocomplete="email"
+        required
+      >
+      <input
+        type="password"
+        id="password"
+        name="password"
+        placeholder="Password"
+        autocomplete="current-password"
+        required
+      >
+      <button type="submit" id="loginButton">Login</button>
+    </form>
 
-<h2>Welcome Back</h2>
+    <p id="errorMsg" aria-live="polite"></p>
 
-<p class="tagline">Login to continue your study journey</p>
+    <p class="signup">
+      Don't have an account?
+      <a href="signup.html">Sign Up</a>
+    </p>
+    <p class="home-link">
+      <a href="index.html">Back to Home</a>
+    </p>
+  </div>
 
-<form>
-  <input type="email" id="email" />
-  <input type="password" id="password" />
-  <button type="submit">Login</button>
-</form>
-
-<p id="errorMsg"></p>
-
-<p class="signup">
-Don't have an account? 
-<a href="signup.html">Sign Up</a>
-</p>
-<p class="home-link">
-  <a href="index.html">Back to Home</a>
-</p>
-
-</div>
-
-<!-- ✅ Script at bottom of body -->
-<script src="script/login.js"></script>
+  <script src="script/login.js"></script>
 </body>
 </html>

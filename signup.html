@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">    
+<html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>StudyMate - Sign Up</title>
   <link rel="stylesheet" href="style/signup.css">
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
@@ -13,14 +13,35 @@
     <h2>Create Account</h2>
     <p class="tagline">Join our community of learners</p>
 
-<form id="signupForm">
-          <input type="text" id="name" placeholder="Full Name" required><br><br>
-      <input type="email" id="email" placeholder="Email Address" required><br><br>
-      <input type="password" id="password" placeholder="Password" required><br><br>
-      <button type="submit">Sign Up</button>
+    <form id="signupForm">
+      <input
+        type="text"
+        id="name"
+        name="name"
+        placeholder="Full Name"
+        autocomplete="name"
+        required
+      >
+      <input
+        type="email"
+        id="email"
+        name="email"
+        placeholder="Email Address"
+        autocomplete="email"
+        required
+      >
+      <input
+        type="password"
+        id="password"
+        name="password"
+        placeholder="Password"
+        autocomplete="new-password"
+        required
+      >
+      <button type="submit" id="signupButton">Sign Up</button>
     </form>
 
-    <p id="errorMsg" style="color:red;"></p>
+    <p id="errorMsg" aria-live="polite"></p>
 
     <p class="login">
       Already have an account? 
@@ -31,6 +52,6 @@
     </p>
   </div>
 
-  <!-- ✅ Script OUTSIDE the form, at bottom of body -->
-<script src="script/signup.js"></script></body>
+  <script src="script/signup.js"></script>
+</body>
 </html>
