@@ -4,88 +4,160 @@ const cors = require("cors");
 require("dotenv").config();
 
 const app = express();
+const PORT = process.env.PORT || 3001;
+const MONGODB_URI = process.env.MONGODB_URI;
 
-const explicitAllowedOrigins = [
-  process.env.FRONTEND_URL,
-  "https://study-mate.netlify.app"
-].filter(Boolean);
+app.use(cors({
+  origin: "*",
+  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization", "X-User-Id"]
+}));
+app.use(express.json());
+
+if (!MONGODB_URI) {
+  console.error("Missing MONGODB_URI in environment variables.");
+  process.exit(1);
+}
+
+mongoose.connect(MONGODB_URI)
+  .then(() => {
+    console.log("MongoDB connected successfully.");
+  })
+  .catch(error => {
+    console.error("MongoDB connection failed:", error);
+    process.exit(1);
+  });
+
+const userSchema = new mongoose.Schema({
+  name: {
+    type: String,
+    required: true,
+    trim: true
+  },
+  email: {
+    type: String,
+    required: true,
+    trim: true,
+    lowercase: true
+  },
+  password: {
+    type: String,
+    required: true
+  }
+});
+
+const noteSchema = new mongoose.Schema(
+  {
+    title: {
+      type: String,
+      required: true,
+      trim: true
+    },
+    content: {
+      type: String,
+      required: true,
+      trim: true
+    },
+    isFavorite: {
+      type: Boolean,
+      default: false
+    },
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+      index: true
+    }
+  },
+  {
+    timestamps: true
+  }
+);
+
+const User = mongoose.models.User || mongoose.model("User", userSchema);
+const Note = mongoose.models.Note || mongoose.model("Note", noteSchema);
 
 function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || "").trim().toLowerCase());
 }
 
-function isAllowedOrigin(origin) {
-  if (!origin) {
-    return true;
-  }
+function getRequestUserId(req) {
+  const userId = req.header("x-user-id");
+  return typeof userId === "string" ? userId.trim() : "";
+}
 
-  if (explicitAllowedOrigins.includes(origin)) {
-    return true;
-  }
+function sanitizeUser(user) {
+  return {
+    id: String(user._id),
+    name: user.name,
+    email: user.email
+  };
+}
 
+function sanitizeNote(note) {
+  const noteId = String(note._id);
+  return {
+    id: noteId,
+    _id: noteId,
+    title: note.title,
+    content: note.content,
+    isFavorite: Boolean(note.isFavorite),
+    userId: String(note.userId),
+    createdAt: note.createdAt || note.updatedAt || new Date()
+  };
+}
+
+async function requireAuthenticatedUser(req, res, next) {
   try {
-    const parsedOrigin = new URL(origin);
-    const { protocol, hostname } = parsedOrigin;
+    const userId = getRequestUserId(req);
 
-    const isLocalOrigin =
-      protocol === "http:" && (hostname === "localhost" || hostname === "127.0.0.1");
+    if (!userId) {
+      return res.status(401).json({
+        status: "error",
+        message: "Missing user authentication"
+      });
+    }
 
-    const isNetlifyOrigin =
-      protocol === "https:" && hostname.endsWith(".netlify.app");
+    if (!mongoose.Types.ObjectId.isValid(userId)) {
+      return res.status(401).json({
+        status: "error",
+        message: "Invalid user authentication"
+      });
+    }
 
-    return isLocalOrigin || isNetlifyOrigin;
+    const user = await User.findById(userId).lean();
+
+    if (!user) {
+      return res.status(401).json({
+        status: "error",
+        message: "User session is no longer valid. Please log in again."
+      });
+    }
+
+    req.authUser = sanitizeUser(user);
+    return next();
   } catch (error) {
-    console.warn("Invalid origin received:", origin);
-    return false;
+    console.error("Authentication middleware error:", error);
+    return res.status(500).json({
+      status: "error",
+      message: "Failed to validate the current user"
+    });
   }
 }
 
-const corsOptions = {
-  origin(origin, callback) {
-    if (isAllowedOrigin(origin)) {
-      return callback(null, true);
-    }
-
-    console.warn("Blocked by CORS:", origin);
-    return callback(null, false);
-  },
-  methods: ["GET", "POST", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization"],
-  optionsSuccessStatus: 204
-};
-
-app.use(cors(corsOptions));
-app.options(/.*/, cors(corsOptions));
-
-app.use(express.json());
-
-// ✅ MongoDB connection
-const mongoURI = process.env.MONGODB_URI;
-
-mongoose.connect(mongoURI)
-.then(() => console.log("✅ MongoDB Connected"))
-.catch(err => {
-  console.log("❌ MongoDB Error:", err);
-  process.exit(1);
+app.get("/", (req, res) => {
+  res.json({
+    status: "success",
+    message: "StudyMate API is running."
+  });
 });
 
-// ✅ Schema
-const UserSchema = new mongoose.Schema({
-  name: String,
-  email: String,
-  password: String
-});
-
-const User = mongoose.model("User", UserSchema);
-
-// ✅ Signup API
 app.post("/signup", async (req, res) => {
   try {
-    console.log("Signup request received:", { email: req.body?.email });
-
     const rawName = typeof req.body?.name === "string" ? req.body.name : "";
     const rawEmail = typeof req.body?.email === "string" ? req.body.email : "";
     const rawPassword = typeof req.body?.password === "string" ? req.body.password : "";
+
     const name = rawName.trim();
     const email = rawEmail.trim().toLowerCase();
     const password = rawPassword;
@@ -114,23 +186,21 @@ app.post("/signup", async (req, res) => {
     const existingUser = await User.findOne({ email }).lean();
 
     if (existingUser) {
-      console.warn("Signup failed: email already exists", { email });
       return res.status(409).json({
         status: "error",
         message: "An account with this email already exists"
       });
     }
 
-    const user = new User({ name, email, password });
-    await user.save();
+    const user = await User.create({ name, email, password });
 
-    console.log("Signup successful:", { email });
     return res.status(201).json({
       status: "success",
-      message: "Signup successful"
+      message: "Signup successful",
+      user: sanitizeUser(user)
     });
-  } catch (err) {
-    console.error("Signup route error:", err);
+  } catch (error) {
+    console.error("Signup route error:", error);
     return res.status(500).json({
       status: "error",
       message: "Internal server error"
@@ -138,13 +208,11 @@ app.post("/signup", async (req, res) => {
   }
 });
 
-// ✅ Login API
 app.post("/login", async (req, res) => {
   try {
-    console.log("Login request received:", { email: req.body?.email });
-
     const rawEmail = typeof req.body?.email === "string" ? req.body.email : "";
     const rawPassword = typeof req.body?.password === "string" ? req.body.password : "";
+
     const email = rawEmail.trim().toLowerCase();
     const password = rawPassword;
 
@@ -164,37 +232,20 @@ app.post("/login", async (req, res) => {
 
     const user = await User.findOne({ email }).lean();
 
-    if (!user) {
-      console.warn("Login failed: user not found", { email });
+    if (!user || user.password !== password) {
       return res.status(401).json({
         status: "error",
         message: "Invalid email or password"
       });
     }
-
-    if (user.password !== password) {
-      console.warn("Login failed: incorrect password", { email });
-      return res.status(401).json({
-        status: "error",
-        message: "Invalid email or password"
-      });
-    }
-
-    const safeUser = {
-      id: user._id,
-      name: user.name,
-      email: user.email
-    };
-
-    console.log("Login successful:", { email });
 
     return res.status(200).json({
       status: "success",
       message: "Login successful",
-      user: safeUser
+      user: sanitizeUser(user)
     });
-  } catch (err) {
-    console.error("Login route error:", err);
+  } catch (error) {
+    console.error("Login route error:", error);
     return res.status(500).json({
       status: "error",
       message: "Internal server error"
@@ -202,14 +253,174 @@ app.post("/login", async (req, res) => {
   }
 });
 
-// ✅ Test route
-app.get("/", (req, res) => {
-  res.send("Server working 🚀");
+app.get("/notes", requireAuthenticatedUser, async (req, res) => {
+  try {
+    const notes = await Note.find({ userId: req.authUser.id })
+      .sort({ createdAt: -1 })
+      .lean();
+
+    return res.status(200).json({
+      status: "success",
+      notes: notes.map(sanitizeNote)
+    });
+  } catch (error) {
+    console.error("Get notes route error:", error);
+    return res.status(500).json({
+      status: "error",
+      message: "Failed to fetch notes"
+    });
+  }
 });
 
-// ✅ Start server
-const PORT = process.env.PORT || 3001;
+app.post("/notes", requireAuthenticatedUser, async (req, res) => {
+  try {
+    const rawTitle = typeof req.body?.title === "string" ? req.body.title : "";
+    const rawContent = typeof req.body?.content === "string" ? req.body.content : "";
+    const title = rawTitle.trim();
+    const content = rawContent.trim();
+    const isFavorite = Boolean(req.body?.isFavorite);
+
+    if (!title || !content) {
+      return res.status(400).json({
+        status: "error",
+        message: "Title and content are required"
+      });
+    }
+
+    const note = await Note.create({
+      title,
+      content,
+      isFavorite,
+      userId: req.authUser.id
+    });
+
+    return res.status(201).json({
+      status: "success",
+      message: "Note created successfully",
+      note: sanitizeNote(note)
+    });
+  } catch (error) {
+    console.error("Create note route error:", error);
+    return res.status(500).json({
+      status: "error",
+      message: "Failed to create note"
+    });
+  }
+});
+
+app.put("/notes/:id", requireAuthenticatedUser, async (req, res) => {
+  try {
+    const noteId = typeof req.params?.id === "string" ? req.params.id.trim() : "";
+
+    if (!mongoose.Types.ObjectId.isValid(noteId)) {
+      return res.status(400).json({
+        status: "error",
+        message: "Invalid note id"
+      });
+    }
+
+    const updates = {};
+
+    if (Object.prototype.hasOwnProperty.call(req.body || {}, "title")) {
+      const title = typeof req.body.title === "string" ? req.body.title.trim() : "";
+
+      if (!title) {
+        return res.status(400).json({
+          status: "error",
+          message: "Title cannot be empty"
+        });
+      }
+
+      updates.title = title;
+    }
+
+    if (Object.prototype.hasOwnProperty.call(req.body || {}, "content")) {
+      const content = typeof req.body.content === "string" ? req.body.content.trim() : "";
+
+      if (!content) {
+        return res.status(400).json({
+          status: "error",
+          message: "Content cannot be empty"
+        });
+      }
+
+      updates.content = content;
+    }
+
+    if (Object.prototype.hasOwnProperty.call(req.body || {}, "isFavorite")) {
+      updates.isFavorite = Boolean(req.body.isFavorite);
+    }
+
+    if (Object.keys(updates).length === 0) {
+      return res.status(400).json({
+        status: "error",
+        message: "No valid note fields were provided"
+      });
+    }
+
+    const note = await Note.findOneAndUpdate(
+      { _id: noteId, userId: req.authUser.id },
+      { $set: updates },
+      { new: true, runValidators: true }
+    ).lean();
+
+    if (!note) {
+      return res.status(404).json({
+        status: "error",
+        message: "Note not found"
+      });
+    }
+
+    return res.status(200).json({
+      status: "success",
+      message: "Note updated successfully",
+      note: sanitizeNote(note)
+    });
+  } catch (error) {
+    console.error("Update note route error:", error);
+    return res.status(500).json({
+      status: "error",
+      message: "Failed to update note"
+    });
+  }
+});
+
+app.delete("/notes/:id", requireAuthenticatedUser, async (req, res) => {
+  try {
+    const noteId = typeof req.params?.id === "string" ? req.params.id.trim() : "";
+
+    if (!mongoose.Types.ObjectId.isValid(noteId)) {
+      return res.status(400).json({
+        status: "error",
+        message: "Invalid note id"
+      });
+    }
+
+    const deletedNote = await Note.findOneAndDelete({
+      _id: noteId,
+      userId: req.authUser.id
+    }).lean();
+
+    if (!deletedNote) {
+      return res.status(404).json({
+        status: "error",
+        message: "Note not found"
+      });
+    }
+
+    return res.status(200).json({
+      status: "success",
+      message: "Note deleted successfully"
+    });
+  } catch (error) {
+    console.error("Delete note route error:", error);
+    return res.status(500).json({
+      status: "error",
+      message: "Failed to delete note"
+    });
+  }
+});
 
 app.listen(PORT, () => {
-  console.log(`Server running on ${PORT}`);
+  console.log(`Server running on port ${PORT}`);
 });

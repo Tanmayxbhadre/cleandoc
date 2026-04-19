@@ -2,74 +2,393 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>StudyMate Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style/dashboard.css">
 </head>
 <body>
+  <svg class="icon-sprite" aria-hidden="true">
+    <symbol id="icon-grid" viewBox="0 0 24 24">
+      <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>
+    </symbol>
+    <symbol id="icon-notes" viewBox="0 0 24 24">
+      <path d="M7 3h8l4 4v14H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm7 1.5V8h3.5"/>
+      <path d="M9 12h6M9 16h6"/>
+    </symbol>
+    <symbol id="icon-upload" viewBox="0 0 24 24">
+      <path d="M12 16V6M8 10l4-4 4 4"/>
+      <path d="M5 18v1a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-1"/>
+    </symbol>
+    <symbol id="icon-sparkles" viewBox="0 0 24 24">
+      <path d="M12 3l1.8 4.7L18.5 9l-4.7 1.3L12 15l-1.8-4.7L5.5 9l4.7-1.3z"/>
+      <path d="M19 14l.9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9zM5 15l.7 1.7L7.5 17l-1.8.7L5 19.5l-.7-1.8L2.5 17l1.8-.8z"/>
+    </symbol>
+    <symbol id="icon-settings" viewBox="0 0 24 24">
+      <path d="M12 8.5A3.5 3.5 0 1 0 12 15.5 3.5 3.5 0 1 0 12 8.5z"/>
+      <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 0 1 0 2.8 2 2 0 0 1-2.8 0l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.2a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 0 1-2.8 0 2 2 0 0 1 0-2.8l.1-.1A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.2A1.7 1.7 0 0 0 4.7 9a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 0 1 0-2.8 2 2 0 0 1 2.8 0l.1.1a1.7 1.7 0 0 0 1.9.3H9A1.7 1.7 0 0 0 10 3.2V3a2 2 0 0 1 4 0v.2A1.7 1.7 0 0 0 15 4.7a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 0 1 2.8 0 2 2 0 0 1 0 2.8l-.1.1A1.7 1.7 0 0 0 19.4 9v.1A1.7 1.7 0 0 0 20.8 10H21a2 2 0 0 1 0 4h-.2a1.7 1.7 0 0 0-1.4 1z"/>
+    </symbol>
+    <symbol id="icon-log-out" viewBox="0 0 24 24">
+      <path d="M15 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/>
+      <path d="M10 17l5-5-5-5M15 12H4"/>
+    </symbol>
+    <symbol id="icon-menu" viewBox="0 0 24 24">
+      <path d="M4 7h16M4 12h16M4 17h16"/>
+    </symbol>
+    <symbol id="icon-file" viewBox="0 0 24 24">
+      <path d="M8 3h7l5 5v11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/>
+      <path d="M15 3v5h5"/>
+    </symbol>
+    <symbol id="icon-heart" viewBox="0 0 24 24">
+      <path d="M12 20s-7-4.5-9-8.8C1.2 7.4 3.5 4 7.2 4c2 0 3.2 1 4.8 2.9C13.6 5 14.8 4 16.8 4 20.5 4 22.8 7.4 21 11.2 19 15.5 12 20 12 20z"/>
+    </symbol>
+    <symbol id="icon-bolt" viewBox="0 0 24 24">
+      <path d="M13 2L4 14h6l-1 8 9-12h-6z"/>
+    </symbol>
+    <symbol id="icon-eye" viewBox="0 0 24 24">
+      <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/>
+      <path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/>
+    </symbol>
+    <symbol id="icon-trash" viewBox="0 0 24 24">
+      <path d="M4 7h16M9 7V4h6v3M8 7l1 12h6l1-12"/>
+    </symbol>
+    <symbol id="icon-cloud" viewBox="0 0 24 24">
+      <path d="M7 18a4 4 0 0 1-.4-8A6 6 0 0 1 18 9.8 3.5 3.5 0 1 1 18.5 18z"/>
+    </symbol>
+    <symbol id="icon-send" viewBox="0 0 24 24">
+      <path d="M22 2L11 13"/>
+      <path d="M22 2L15 22l-4-9-9-4z"/>
+    </symbol>
+    <symbol id="icon-star" viewBox="0 0 24 24">
+      <path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.2l-5.5 2.9 1-6.2L3 9.6l6.2-.9z"/>
+    </symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24">
+      <path d="M6 6l12 12M18 6L6 18"/>
+    </symbol>
+  </svg>
 
-<!-- DASHBOARD -->
-<div class="dashboard">
+  <div class="dashboard-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar__brand">
+        <div class="sidebar__logo-wrap">
+          <img src="images/studymate.svg" alt="StudyMate" class="sidebar__logo">
+        </div>
+        <div>
+          <p class="sidebar__eyebrow">Learning Workspace</p>
+          <h1>StudyMate</h1>
+        </div>
+      </div>
 
-  <!-- SIDEBAR -->
-  <div class="sidebar">
-    <h2>📘 StudyMate</h2>
-    <ul>
-      <li class="active">Dashboard</li>
-      <li>Upload Notes</li>
-      <li>My Notes</li>
-      <li>Search</li>
-      <li>Shared</li>
-      <li class="logout-btn" onclick="logout()">Logout</li>
-    </ul>
+      <nav class="sidebar__nav" aria-label="Dashboard navigation">
+        <button class="nav-item is-active" data-section="overview">
+          <svg><use href="#icon-grid"></use></svg>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-section="notes">
+          <svg><use href="#icon-notes"></use></svg>
+          <span>My Notes</span>
+        </button>
+        <button class="nav-item" data-section="upload">
+          <svg><use href="#icon-upload"></use></svg>
+          <span>Upload</span>
+        </button>
+        <button class="nav-item" data-section="assistant">
+          <svg><use href="#icon-sparkles"></use></svg>
+          <span>AI Assistant</span>
+        </button>
+        <button class="nav-item" data-section="settings">
+          <svg><use href="#icon-settings"></use></svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar__footer">
+        <div class="sidebar__status">
+          <span class="sidebar__status-dot"></span>
+          <div>
+            <strong>Workspace synced</strong>
+            <p>Everything ready for your next study sprint.</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="page">
+      <header class="topbar">
+        <div class="topbar__left">
+          <button class="menu-toggle" id="menuToggle" aria-label="Open navigation">
+            <svg><use href="#icon-menu"></use></svg>
+          </button>
+          <div class="topbar__logo">
+            <img src="images/studymate.svg" alt="StudyMate">
+            <div>
+              <p>StudyMate</p>
+              <span>Smart dashboard for notes, uploads, and AI study help</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="topbar__right">
+          <div class="user-chip">
+            <div class="user-chip__avatar" id="userAvatar">S</div>
+            <div>
+              <strong id="userDisplay">Student</strong>
+              <span id="userMeta">Workspace owner</span>
+            </div>
+          </div>
+          <button class="logout-button" id="logoutButton">
+            <svg><use href="#icon-log-out"></use></svg>
+            <span>Logout</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <section class="hero-card" id="overview">
+          <div>
+            <p class="hero-card__eyebrow">Today at a glance</p>
+            <h2>Build better study momentum with one calm workspace.</h2>
+            <p class="hero-card__text">
+              Track your materials, keep uploads moving, and use the AI assistant when you need a fast explanation.
+            </p>
+          </div>
+          <div class="hero-card__pillars">
+            <div>
+              <strong id="heroNotesCount">0</strong>
+              <span>active notes</span>
+            </div>
+            <div>
+              <strong id="heroFavoriteCount">0</strong>
+              <span>favorites saved</span>
+            </div>
+            <div>
+              <strong id="heroActivityCount">0</strong>
+              <span>recent actions</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="stats-grid" aria-label="Study statistics">
+          <article class="stat-card skeleton-card" data-stat-card>
+            <div class="stat-card__icon stat-card__icon--blue">
+              <svg><use href="#icon-notes"></use></svg>
+            </div>
+            <div>
+              <p>Total Notes</p>
+              <strong id="totalNotes">0</strong>
+            </div>
+          </article>
+
+          <article class="stat-card skeleton-card" data-stat-card>
+            <div class="stat-card__icon stat-card__icon--teal">
+              <svg><use href="#icon-cloud"></use></svg>
+            </div>
+            <div>
+              <p>Uploaded Files</p>
+              <strong id="uploadCount">0</strong>
+            </div>
+          </article>
+
+          <article class="stat-card skeleton-card" data-stat-card>
+            <div class="stat-card__icon stat-card__icon--orange">
+              <svg><use href="#icon-heart"></use></svg>
+            </div>
+            <div>
+              <p>Favorites</p>
+              <strong id="favoriteCount">0</strong>
+            </div>
+          </article>
+
+          <article class="stat-card skeleton-card" data-stat-card>
+            <div class="stat-card__icon stat-card__icon--violet">
+              <svg><use href="#icon-bolt"></use></svg>
+            </div>
+            <div>
+              <p>Activity</p>
+              <strong id="activityCount">0</strong>
+            </div>
+          </article>
+        </section>
+
+        <section class="panel panel--notes" id="notes">
+          <div class="panel__header">
+            <div>
+              <p class="panel__eyebrow">Knowledge Library</p>
+              <h3>My Notes</h3>
+            </div>
+            <div class="panel__meta">
+              <button class="ghost-button" id="refreshNotesButton" type="button">
+                <svg><use href="#icon-cloud"></use></svg>
+                <span>Refresh Notes</span>
+              </button>
+            </div>
+          </div>
+
+          <p class="panel__subtext">Your notes are loaded live from the backend and synced to your StudyMate account.</p>
+          <div class="status-banner" id="notesMessage" aria-live="polite"></div>
+          <div class="notes-loader" id="notesLoader" aria-live="polite" hidden>
+            <span class="spinner" aria-hidden="true"></span>
+            <p>Syncing your notes from the live StudyMate API...</p>
+          </div>
+          <div class="notes-grid" id="notesList" aria-live="polite"></div>
+        </section>
+
+        <section class="split-layout">
+          <article class="panel" id="upload">
+            <div class="panel__header">
+              <div>
+                <p class="panel__eyebrow">Live Workspace</p>
+                <h3>Create Note</h3>
+              </div>
+            </div>
+
+            <form class="note-form" id="createNoteForm">
+              <label class="field-group" for="noteTitle">
+                <span>Title</span>
+                <input
+                  type="text"
+                  id="noteTitle"
+                  name="title"
+                  maxlength="120"
+                  placeholder="Example: Thermodynamics Revision Notes"
+                  required
+                >
+              </label>
+
+              <label class="field-group" for="noteContent">
+                <span>Content</span>
+                <textarea
+                  id="noteContent"
+                  name="content"
+                  rows="7"
+                  placeholder="Write your note, summary, or study breakdown here..."
+                  required
+                ></textarea>
+              </label>
+
+              <label class="toggle-field" for="noteFavorite">
+                <input type="checkbox" id="noteFavorite" name="isFavorite">
+                <span>Mark this note as a favorite</span>
+              </label>
+
+              <div class="note-form__actions">
+                <button class="primary-button" id="createNoteButton" type="submit">
+                  <svg><use href="#icon-upload"></use></svg>
+                  <span>Save Note</span>
+                </button>
+              </div>
+            </form>
+          </article>
+
+          <article class="panel" id="assistant">
+            <div class="panel__header">
+              <div>
+                <p class="panel__eyebrow">Guided Help</p>
+                <h3>AI Assistant</h3>
+              </div>
+            </div>
+
+            <div class="assistant-card">
+              <label class="assistant-card__label" for="aiQuestion">Ask anything about your study plan</label>
+              <div class="assistant-card__composer">
+                <input
+                  type="text"
+                  id="aiQuestion"
+                  placeholder="Example: Explain the difference between mitosis and meiosis."
+                >
+                <button class="primary-button" id="askAiButton">
+                  <svg><use href="#icon-send"></use></svg>
+                  <span>Ask AI</span>
+                </button>
+              </div>
+
+              <div class="assistant-card__response" id="aiResponse">
+                <div class="assistant-empty">
+                  <svg><use href="#icon-sparkles"></use></svg>
+                  <p>Ask StudyMate AI for summaries, explanations, or quick revision prompts.</p>
+                </div>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <section class="panel panel--settings" id="settings">
+          <div class="panel__header">
+            <div>
+              <p class="panel__eyebrow">Workspace Controls</p>
+              <h3>Settings</h3>
+            </div>
+          </div>
+
+          <div class="settings-grid">
+            <article class="settings-card">
+              <h4>Profile</h4>
+              <p id="settingsUserName">Student</p>
+              <span>Signed in and synced across the dashboard.</span>
+            </article>
+            <article class="settings-card">
+              <h4>Storage</h4>
+              <p id="settingsStorage">Live Notes API</p>
+              <span>Your notes are stored in MongoDB Atlas and synced through the Railway backend.</span>
+            </article>
+            <article class="settings-card">
+              <h4>Assistant Mode</h4>
+              <p>Smart Revision</p>
+              <span>Designed for concise summaries, exam prep, and study breakdowns.</span>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
   </div>
 
-  <!-- MAIN -->
-  <div class="main">
+  <div class="overlay" id="overlay"></div>
 
-    <!-- TOPBAR -->
-    <div class="topbar">
-      <input type="text" placeholder="Search notes...">
-      <div class="user" id="userDisplay">👤 User</div>
-    </div>
-
-    <!-- CARDS -->
-    <div class="cards">
-      <div class="card">
-        <h3>Total Notes</h3>
-        <p id="totalNotes">0</p>
+  <dialog class="note-modal" id="noteModal">
+    <form class="note-modal__form" id="editNoteForm">
+      <div class="note-modal__header">
+        <div>
+          <p class="panel__eyebrow">Note Editor</p>
+          <h3 id="modalTitle">Edit Note</h3>
+        </div>
+        <button class="icon-button" id="closeModalButton" type="button" aria-label="Close editor">
+          <svg><use href="#icon-close"></use></svg>
+        </button>
       </div>
-      <div class="card">
-        <h3>Uploads</h3>
-        <p id="uploadCount">0</p>
+
+      <p class="note-modal__meta" id="modalDate">Created today</p>
+
+      <label class="field-group" for="modalTitleInput">
+        <span>Title</span>
+        <input type="text" id="modalTitleInput" maxlength="120" required>
+      </label>
+
+      <label class="field-group" for="modalContentInput">
+        <span>Content</span>
+        <textarea id="modalContentInput" rows="8" required></textarea>
+      </label>
+
+      <label class="toggle-field" for="modalFavoriteInput">
+        <input type="checkbox" id="modalFavoriteInput">
+        <span>Keep this note in favorites</span>
+      </label>
+
+      <div class="status-banner" id="modalMessage" aria-live="polite"></div>
+
+      <div class="note-modal__actions">
+        <button class="ghost-button" type="button" id="closeEditorButton">Close</button>
+        <button class="primary-button" type="submit" id="saveNoteButton">
+          <svg><use href="#icon-star"></use></svg>
+          <span>Save Changes</span>
+        </button>
       </div>
-      <div class="card">
-        <h3>Shared</h3>
-        <p id="sharedCount">0</p>
-      </div>
-    </div>
+    </form>
+  </dialog>
 
-    <!-- UPLOAD SECTION -->
-    <div class="section">
-      <h2>📤 Upload Notes</h2>
-      <div class="upload-container">
-        <input type="file" id="fileInput" class="note-input" placeholder="Select file">
-        <button id="uploadBtn" class="btn-primary">Upload</button>
-      </div>
-      <div class="upload-message" id="uploadMessage"></div>
-    </div>
+  <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="true"></div>
 
-    <!-- NOTES -->
-    <div class="section">
-      <h2>📚 My Notes</h2>
-      <div class="notes" id="notesList">
-        <div class="empty-message">No notes uploaded yet. Upload your first file!</div>
-      </div>
-    </div>
-
-  </div>
-
-</div>
-
-<script src="script/dashboard.js"></script>
+  <script src="script/dashboard.js"></script>
 </body>
 </html>
