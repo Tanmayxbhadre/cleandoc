@@ -1,5 +1,5 @@
 const LOCAL_API_BASE_URL = "http://localhost:3001";
-const PRODUCTION_API_BASE_URL = "https://study-mate-production-4101.up.railway.app";
+const PRODUCTION_API_BASE_URL = "/api";
 const API_BASE_URL_OVERRIDE_KEY = "studyMateApiBaseUrl";
 
 let resolvedApiBaseUrlPromise = null;
@@ -11,6 +11,10 @@ function normalizeBaseUrl(url) {
 
   if (!value) {
     return "";
+  }
+
+  if (value.startsWith("/")) {
+    return value;
   }
 
   if (/^https?:\/\//i.test(value)) {

@@ -1,0 +1,14 @@
+[build]
+  publish = "."
+
+[[redirects]]
+  from = "/api"
+  to = "https://study-mate-production-9634.up.railway.app/"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/*"
+  to = "https://study-mate-production-9634.up.railway.app/:splat"
+  status = 200
+  force = true
