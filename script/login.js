@@ -3,7 +3,8 @@ const isLocalEnvironment =
   window.location.hostname === "localhost" ||
   window.location.hostname === "127.0.0.1";
 
-const BASE_URL = isLocalEnvironment ? "http://localhost:3001" : "/api";
+const BASE_URL = isLocalEnvironment ? "http://localhost:3001/api" : "/api";
+const SESSION_MESSAGE_KEY = "studyMateAuthMessage";
 
 console.log("[login] Using API base URL:", BASE_URL);
 
@@ -17,6 +18,14 @@ window.addEventListener("DOMContentLoaded", () => {
   if (!form || !emailInput || !passwordInput || !errorMsg || !loginButton) {
     console.error("[login] Missing required DOM elements.");
     return;
+  }
+
+  const sessionMessage = sessionStorage.getItem(SESSION_MESSAGE_KEY);
+
+  if (sessionMessage) {
+    errorMsg.style.color = "red";
+    errorMsg.textContent = sessionMessage;
+    sessionStorage.removeItem(SESSION_MESSAGE_KEY);
   }
 
   form.addEventListener("submit", async event => {
@@ -52,11 +61,12 @@ window.addEventListener("DOMContentLoaded", () => {
 
       const data = await parseResponseSafely(response);
 
-      if (!response.ok || data.status !== "success" || !data.user) {
+      if (!response.ok || data.status !== "success" || !data.user || !data.token) {
         throw new Error(data.message || "Login failed. Please try again.");
       }
 
       localStorage.setItem("studyMateUser", JSON.stringify(data.user));
+      localStorage.setItem("studyMateToken", data.token);
       localStorage.setItem("currentUser", data.user.email);
 
       errorMsg.style.color = "green";

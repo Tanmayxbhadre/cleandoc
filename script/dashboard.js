@@ -3,21 +3,25 @@ const isLocalEnvironment =
   window.location.hostname === "localhost" ||
   window.location.hostname === "127.0.0.1";
 
-const BASE_URL = isLocalEnvironment ? "http://localhost:3001" : "/api";
+const BASE_URL = isLocalEnvironment ? "http://localhost:3001/api" : "/api";
 
 const STORAGE_KEYS = {
   userProfile: "studyMateUser",
+  sessionToken: "studyMateToken",
   currentUser: "currentUser"
 };
 
 const appState = {
   user: null,
+  token: "",
   notes: [],
-  uploads: [],
   activeNoteId: null,
+  activePreviewUrl: "",
   isLoading: true,
   loadError: "",
-  uploadsLoadError: ""
+  searchQuery: "",
+  filterMode: "all",
+  sortOrder: "latest"
 };
 
 const elements = {
@@ -25,7 +29,6 @@ const elements = {
   overlay: document.getElementById("overlay"),
   menuToggle: document.getElementById("menuToggle"),
   navItems: Array.from(document.querySelectorAll(".nav-item")),
-  welcomeTitle: document.getElementById("welcomeTitle"),
   userDisplay: document.getElementById("userDisplay"),
   userMeta: document.getElementById("userMeta"),
   userAvatar: document.getElementById("userAvatar"),
@@ -36,37 +39,47 @@ const elements = {
   uploadCount: document.getElementById("uploadCount"),
   favoriteCount: document.getElementById("favoriteCount"),
   activityCount: document.getElementById("activityCount"),
+  heroNotesCount: document.getElementById("heroNotesCount"),
+  heroFavoriteCount: document.getElementById("heroFavoriteCount"),
+  heroActivityCount: document.getElementById("heroActivityCount"),
   notesList: document.getElementById("notesList"),
   notesMessage: document.getElementById("notesMessage"),
   notesLoader: document.getElementById("notesLoader"),
   refreshNotesButton: document.getElementById("refreshNotesButton"),
+  notesSearchInput: document.getElementById("notesSearchInput"),
+  notesFilter: document.getElementById("notesFilter"),
+  notesSort: document.getElementById("notesSort"),
+  createNoteForm: document.getElementById("createNoteForm"),
+  noteTitle: document.getElementById("noteTitle"),
+  noteContent: document.getElementById("noteContent"),
+  noteFavorite: document.getElementById("noteFavorite"),
+  createNoteButton: document.getElementById("createNoteButton"),
   uploadForm: document.getElementById("uploadForm"),
+  uploadTitle: document.getElementById("uploadTitle"),
+  uploadFavorite: document.getElementById("uploadFavorite"),
   uploadDropzone: document.getElementById("uploadDropzone"),
   uploadFileInput: document.getElementById("uploadFileInput"),
   chooseFileButton: document.getElementById("chooseFileButton"),
   uploadFileButton: document.getElementById("uploadFileButton"),
   uploadFileHint: document.getElementById("uploadFileHint"),
   uploadMessage: document.getElementById("uploadMessage"),
-  uploadsList: document.getElementById("uploadsList"),
-  createNoteForm: document.getElementById("createNoteForm"),
-  noteTitle: document.getElementById("noteTitle"),
-  noteContent: document.getElementById("noteContent"),
-  noteFavorite: document.getElementById("noteFavorite"),
-  createNoteButton: document.getElementById("createNoteButton"),
   aiQuestion: document.getElementById("aiQuestion"),
   askAiButton: document.getElementById("askAiButton"),
   aiResponse: document.getElementById("aiResponse"),
   noteModal: document.getElementById("noteModal"),
-  editNoteForm: document.getElementById("editNoteForm"),
   modalTitle: document.getElementById("modalTitle"),
   modalDate: document.getElementById("modalDate"),
-  modalTitleInput: document.getElementById("modalTitleInput"),
-  modalContentInput: document.getElementById("modalContentInput"),
-  modalFavoriteInput: document.getElementById("modalFavoriteInput"),
+  modalTypeBadge: document.getElementById("modalTypeBadge"),
+  modalFileMeta: document.getElementById("modalFileMeta"),
+  modalFileName: document.getElementById("modalFileName"),
+  modalFileInfo: document.getElementById("modalFileInfo"),
+  modalPreviewBody: document.getElementById("modalPreviewBody"),
+  modalMessage: document.getElementById("modalMessage"),
+  modalFavoriteButton: document.getElementById("modalFavoriteButton"),
+  modalOpenFileButton: document.getElementById("modalOpenFileButton"),
+  modalDownloadButton: document.getElementById("modalDownloadButton"),
   closeModalButton: document.getElementById("closeModalButton"),
   closeEditorButton: document.getElementById("closeEditorButton"),
-  saveNoteButton: document.getElementById("saveNoteButton"),
-  modalMessage: document.getElementById("modalMessage"),
   toastStack: document.getElementById("toastStack"),
   statCards: Array.from(document.querySelectorAll("[data-stat-card]"))
 };
@@ -78,102 +91,106 @@ window.addEventListener("DOMContentLoaded", () => {
     console.error("[dashboard] Failed to initialize dashboard:", error);
     appState.isLoading = false;
     appState.loadError = "Unable to load notes";
-    updateStats();
-    renderNotes();
+    renderDashboard();
     renderAiPlaceholder();
-    showStatus(elements.notesMessage, "Unable to load notes", "error", { persist: true });
-    showToast(error.message || "Unable to load notes right now.", "error");
+    showStatus(elements.notesMessage, error.message || "Unable to load notes right now.", "error", {
+      persist: true
+    });
   });
+});
+
+window.addEventListener("beforeunload", () => {
+  revokeActivePreviewUrl();
 });
 
 async function initDashboard() {
   const user = getActiveUser();
+  const token = getSessionToken();
 
-  if (!user || !user.id) {
-    console.warn("[dashboard] No active user found. Redirecting to login.");
-    window.location.href = "login.html";
+  if (!user || !user.id || !token) {
+    handleSessionExpired("Please log in to continue.");
     return;
   }
 
   appState.user = user;
+  appState.token = token;
 
   bindEvents();
   renderUserProfile();
   renderAiPlaceholder();
   renderLoadingState();
-  renderUploads();
-
-  await Promise.all([
-    fetchNotes({ showLoader: true, suppressRender: true }),
-    fetchUploads({ suppressRender: true })
-  ]);
-
-  renderDashboard();
-
-  if (appState.loadError) {
-    showStatus(elements.notesMessage, "Unable to load notes", "error", { persist: true });
-  }
-
-  if (appState.uploadsLoadError) {
-    showStatus(elements.uploadMessage, appState.uploadsLoadError, "error", { persist: true });
-  }
+  await fetchNotes({ showLoader: true });
 }
 
 function bindEvents() {
-  elements.menuToggle.addEventListener("click", toggleSidebar);
-  elements.overlay.addEventListener("click", closeSidebar);
-  elements.logoutButton.addEventListener("click", handleLogout);
-
-  elements.refreshNotesButton.addEventListener("click", () => {
+  elements.menuToggle?.addEventListener("click", toggleSidebar);
+  elements.overlay?.addEventListener("click", closeSidebar);
+  elements.logoutButton?.addEventListener("click", handleLogout);
+  elements.refreshNotesButton?.addEventListener("click", () => {
     void fetchNotes({
       showLoader: true,
       toastMessage: "Notes refreshed successfully."
     });
   });
 
-  elements.uploadForm.addEventListener("submit", event => {
+  elements.notesSearchInput?.addEventListener("input", event => {
+    appState.searchQuery = String(event.target.value || "").trim().toLowerCase();
+    renderNotes();
+  });
+
+  elements.notesFilter?.addEventListener("change", event => {
+    appState.filterMode = String(event.target.value || "all");
+    renderNotes();
+  });
+
+  elements.notesSort?.addEventListener("change", event => {
+    appState.sortOrder = String(event.target.value || "latest");
+    renderNotes();
+  });
+
+  elements.createNoteForm?.addEventListener("submit", event => {
+    void handleCreateNote(event);
+  });
+
+  elements.uploadForm?.addEventListener("submit", event => {
     void handleUploadFile(event);
   });
 
-  elements.chooseFileButton.addEventListener("click", () => {
-    elements.uploadFileInput.click();
+  elements.chooseFileButton?.addEventListener("click", () => {
+    elements.uploadFileInput?.click();
   });
 
-  elements.uploadFileInput.addEventListener("change", () => {
+  elements.uploadFileInput?.addEventListener("change", () => {
     updateSelectedFileHint(elements.uploadFileInput.files[0] || null);
   });
 
-  elements.uploadDropzone.addEventListener("click", event => {
-    const clickedInteractiveElement = event.target.closest("button");
+  elements.uploadDropzone?.addEventListener("click", event => {
+    const clickedButton = event.target.closest("button");
 
-    if (!clickedInteractiveElement) {
-      elements.uploadFileInput.click();
+    if (!clickedButton) {
+      elements.uploadFileInput?.click();
     }
   });
 
-  elements.uploadsList.addEventListener("click", event => {
-    void handleUploadsListClick(event);
-  });
-
   for (const eventName of ["dragenter", "dragover"]) {
-    elements.uploadDropzone.addEventListener(eventName, event => {
+    elements.uploadDropzone?.addEventListener(eventName, event => {
       event.preventDefault();
       elements.uploadDropzone.classList.add("is-dragover");
     });
   }
 
   for (const eventName of ["dragleave", "dragend", "drop"]) {
-    elements.uploadDropzone.addEventListener(eventName, event => {
+    elements.uploadDropzone?.addEventListener(eventName, event => {
       event.preventDefault();
       elements.uploadDropzone.classList.remove("is-dragover");
     });
   }
 
-  elements.uploadDropzone.addEventListener("drop", event => {
+  elements.uploadDropzone?.addEventListener("drop", event => {
     const files = Array.from(event.dataTransfer?.files || []);
     const firstFile = files[0] || null;
 
-    if (!firstFile) {
+    if (!firstFile || !elements.uploadFileInput) {
       return;
     }
 
@@ -183,11 +200,7 @@ function bindEvents() {
     updateSelectedFileHint(firstFile);
   });
 
-  elements.createNoteForm.addEventListener("submit", event => {
-    void handleCreateNote(event);
-  });
-
-  elements.notesList.addEventListener("click", event => {
+  elements.notesList?.addEventListener("click", event => {
     void handleNotesListClick(event);
   });
 
@@ -195,21 +208,34 @@ function bindEvents() {
     item.addEventListener("click", () => handleNavigation(item));
   }
 
-  elements.askAiButton.addEventListener("click", handleAskAi);
-  elements.aiQuestion.addEventListener("keydown", event => {
+  elements.askAiButton?.addEventListener("click", handleAskAi);
+  elements.aiQuestion?.addEventListener("keydown", event => {
     if (event.key === "Enter") {
       event.preventDefault();
       handleAskAi();
     }
   });
 
-  elements.editNoteForm.addEventListener("submit", event => {
-    void handleSaveNote(event);
+  elements.closeModalButton?.addEventListener("click", closeNoteModal);
+  elements.closeEditorButton?.addEventListener("click", closeNoteModal);
+  elements.modalFavoriteButton?.addEventListener("click", () => {
+    if (appState.activeNoteId) {
+      void toggleFavorite(appState.activeNoteId, elements.modalFavoriteButton);
+    }
   });
+  elements.modalOpenFileButton?.addEventListener("click", () => {
+    void openPreviewInNewTab();
+  });
+  elements.modalDownloadButton?.addEventListener("click", () => {
+    if (appState.activeNoteId) {
+      const note = findNoteById(appState.activeNoteId);
 
-  elements.closeModalButton.addEventListener("click", closeNoteModal);
-  elements.closeEditorButton.addEventListener("click", closeNoteModal);
-  elements.noteModal.addEventListener("cancel", event => {
+      if (note) {
+        void downloadNote(note.id, elements.modalDownloadButton);
+      }
+    }
+  });
+  elements.noteModal?.addEventListener("cancel", event => {
     event.preventDefault();
     closeNoteModal();
   });
@@ -230,16 +256,33 @@ function getActiveUser() {
   return null;
 }
 
+function getSessionToken() {
+  return String(localStorage.getItem(STORAGE_KEYS.sessionToken) || "").trim();
+}
+
 function renderUserProfile() {
-  if (elements.welcomeTitle) {
-    elements.welcomeTitle.textContent = `Welcome back, ${appState.user.name}`;
+  const displayName = appState.user?.name || "Student";
+  const email = appState.user?.email || "";
+
+  if (elements.userDisplay) {
+    elements.userDisplay.textContent = displayName;
   }
 
-  elements.userDisplay.textContent = appState.user.name;
-  elements.userMeta.textContent = appState.user.email;
-  elements.settingsUserName.textContent = `${appState.user.name} (${appState.user.email})`;
-  elements.settingsStorage.textContent = "Railway API + MongoDB Atlas";
-  elements.userAvatar.textContent = appState.user.name.charAt(0).toUpperCase();
+  if (elements.userMeta) {
+    elements.userMeta.textContent = email || "Workspace owner";
+  }
+
+  if (elements.settingsUserName) {
+    elements.settingsUserName.textContent = email ? `${displayName} (${email})` : displayName;
+  }
+
+  if (elements.settingsStorage) {
+    elements.settingsStorage.textContent = "Protected Notes API + MongoDB";
+  }
+
+  if (elements.userAvatar) {
+    elements.userAvatar.textContent = displayName.charAt(0).toUpperCase();
+  }
 }
 
 function renderLoadingState() {
@@ -253,22 +296,23 @@ function renderLoadingState() {
 
   const skeletonCards = Array.from({ length: 6 }, (_, index) => `
     <article class="note-card is-loading" aria-hidden="true">
-      <div class="skeleton-line" style="width:${72 - index * 4}%; margin-bottom: 16px;"></div>
-      <div class="skeleton-line" style="width:40%; margin-bottom: 12px;"></div>
+      <div class="skeleton-line" style="width:${74 - index * 4}%; margin-bottom: 16px;"></div>
+      <div class="skeleton-line" style="width:42%; margin-bottom: 12px;"></div>
       <div class="skeleton-line" style="width:94%; margin-bottom: 10px;"></div>
       <div class="skeleton-line" style="width:84%; margin-bottom: 18px;"></div>
       <div class="skeleton-line" style="width:100%;"></div>
     </article>
   `).join("");
 
-  elements.notesList.innerHTML = skeletonCards;
+  if (elements.notesList) {
+    elements.notesList.innerHTML = skeletonCards;
+  }
 }
 
 async function fetchNotes(options = {}) {
   const {
     showLoader = true,
-    toastMessage = "",
-    suppressRender = false
+    toastMessage = ""
   } = options;
 
   if (showLoader) {
@@ -277,34 +321,22 @@ async function fetchNotes(options = {}) {
 
   try {
     const data = await apiRequest("/notes");
-    const notes = Array.isArray(data.notes) ? data.notes : [];
-
-    appState.notes = sortNotes(notes);
+    appState.notes = Array.isArray(data.notes) ? [...data.notes] : [];
     appState.isLoading = false;
     appState.loadError = "";
+    clearStatus(elements.notesMessage);
+    renderDashboard();
+
+    if (toastMessage) {
+      showToast(toastMessage, "success");
+    }
   } catch (error) {
     console.error("[dashboard] Failed to fetch notes:", error);
     appState.notes = [];
     appState.isLoading = false;
-    appState.loadError = "Unable to load notes";
-  }
-
-  if (suppressRender) {
-    return;
-  }
-
-  if (appState.loadError) {
+    appState.loadError = error.message || "Unable to load notes";
     renderDashboard();
-    showStatus(elements.notesMessage, "Unable to load notes", "error", { persist: true });
-    showToast("Unable to load notes right now.", "error");
-    return;
-  }
-
-  clearStatus(elements.notesMessage);
-  renderDashboard();
-
-  if (toastMessage) {
-    showToast(toastMessage, "success");
+    showStatus(elements.notesMessage, appState.loadError, "error", { persist: true });
   }
 }
 
@@ -312,8 +344,6 @@ function renderDashboard() {
   toggleNotesLoader(false);
   updateStats();
   renderNotes();
-  renderUploads();
-  renderAiPlaceholder();
 
   for (const card of elements.statCards) {
     card.classList.remove("is-loading");
@@ -322,268 +352,76 @@ function renderDashboard() {
 
 function updateStats() {
   const totalNotes = appState.notes.length;
-  const uploadCount = appState.uploads.length;
-  const favoriteCount = appState.notes.filter(note => note.isFavorite).length;
-  const activityCount = countRecentActivity([...appState.notes, ...appState.uploads]);
+  const uploadCount = appState.notes.filter(note => Boolean(note.fileUrl)).length;
+  const favoriteCount = appState.notes.filter(note => Boolean(note.isFavorite)).length;
+  const activityCount = countRecentActivity(appState.notes);
 
-  elements.totalNotes.textContent = String(totalNotes);
-  elements.uploadCount.textContent = String(uploadCount);
-  elements.favoriteCount.textContent = String(favoriteCount);
-  elements.activityCount.textContent = String(activityCount);
-}
-
-async function fetchUploads(options = {}) {
-  const {
-    toastMessage = "",
-    suppressRender = false
-  } = options;
-
-  try {
-    const data = await apiRequest("/uploads");
-    const uploads = Array.isArray(data.uploads) ? data.uploads : [];
-
-    appState.uploads = sortUploads(uploads);
-    appState.uploadsLoadError = "";
-  } catch (error) {
-    console.error("[dashboard] Failed to fetch uploads:", error);
-    appState.uploads = [];
-    appState.uploadsLoadError = error.message || "Unable to load uploaded files.";
-
-    if (!suppressRender) {
-      renderUploads();
-      showStatus(elements.uploadMessage, appState.uploadsLoadError, "error", {
-        persist: true
-      });
-      showToast(appState.uploadsLoadError, "error");
-    }
-
-    return;
+  if (elements.totalNotes) {
+    elements.totalNotes.textContent = String(totalNotes);
   }
 
-  if (suppressRender) {
-    return;
+  if (elements.uploadCount) {
+    elements.uploadCount.textContent = String(uploadCount);
   }
 
-  clearStatus(elements.uploadMessage);
-  updateStats();
-  renderUploads();
+  if (elements.favoriteCount) {
+    elements.favoriteCount.textContent = String(favoriteCount);
+  }
 
-  if (toastMessage) {
-    showToast(toastMessage, "success");
+  if (elements.activityCount) {
+    elements.activityCount.textContent = String(activityCount);
+  }
+
+  if (elements.heroNotesCount) {
+    elements.heroNotesCount.textContent = String(totalNotes);
+  }
+
+  if (elements.heroFavoriteCount) {
+    elements.heroFavoriteCount.textContent = String(favoriteCount);
+  }
+
+  if (elements.heroActivityCount) {
+    elements.heroActivityCount.textContent = String(activityCount);
   }
 }
 
-function renderUploads() {
-  if (!elements.uploadsList) {
-    return;
-  }
+function getVisibleNotes() {
+  const query = appState.searchQuery;
 
-  if (appState.uploads.length === 0) {
-    elements.uploadsList.innerHTML = `
-      <div class="empty-state empty-state--compact">
-        <svg><use href="#icon-upload"></use></svg>
-        <strong>No files uploaded yet</strong>
-        <p>Upload a PDF or study document and it will appear here with download access.</p>
-      </div>
-    `;
-    return;
-  }
-
-  elements.uploadsList.innerHTML = appState.uploads.map(upload => `
-    <article class="upload-item" data-upload-id="${escapeHtml(upload.id)}">
-      <div class="upload-item__meta">
-        <div class="upload-item__icon">
-          <svg><use href="#icon-file"></use></svg>
-        </div>
-        <div>
-          <h4>${escapeHtml(upload.fileName)}</h4>
-          <p>${escapeHtml(formatFileSize(upload.size))} • ${escapeHtml(formatDate(upload.createdAt))}</p>
-        </div>
-      </div>
-      <div class="upload-item__actions">
-        <button class="ghost-button" type="button" data-upload-action="download" data-upload-id="${escapeHtml(upload.id)}">
-          <svg><use href="#icon-download"></use></svg>
-          <span>Download</span>
-        </button>
-        <button class="danger-button" type="button" data-upload-action="delete" data-upload-id="${escapeHtml(upload.id)}">
-          <svg><use href="#icon-trash"></use></svg>
-          <span>Delete</span>
-        </button>
-      </div>
-    </article>
-  `).join("");
-}
-
-async function handleUploadFile(event) {
-  event.preventDefault();
-
-  const selectedFile = elements.uploadFileInput.files[0];
-
-  if (!selectedFile) {
-    showStatus(elements.uploadMessage, "Choose a file before uploading.", "error");
-    return;
-  }
-
-  const formData = new FormData();
-  formData.append("file", selectedFile);
-
-  elements.uploadFileButton.disabled = true;
-  elements.chooseFileButton.disabled = true;
-
-  try {
-    const data = await apiRequest("/uploads", {
-      method: "POST",
-      body: formData
-    });
-
-    if (!data.upload) {
-      throw new Error("The server did not return the uploaded file.");
-    }
-
-    appState.uploads = sortUploads([data.upload, ...appState.uploads]);
-    updateStats();
-    renderUploads();
-    clearStatus(elements.uploadMessage);
-    elements.uploadForm.reset();
-    updateSelectedFileHint(null);
-    showToast(data.message || "File uploaded successfully.", "success");
-  } catch (error) {
-    console.error("[dashboard] Failed to upload file:", error);
-    showStatus(elements.uploadMessage, error.message || "Unable to upload file.", "error");
-    showToast(error.message || "Unable to upload file.", "error");
-  } finally {
-    elements.uploadFileButton.disabled = false;
-    elements.chooseFileButton.disabled = false;
-  }
-}
-
-async function handleUploadsListClick(event) {
-  const button = event.target.closest("[data-upload-action]");
-
-  if (!button) {
-    return;
-  }
-
-  const uploadId = button.dataset.uploadId;
-  const action = button.dataset.uploadAction;
-
-  if (!uploadId || !action) {
-    return;
-  }
-
-  if (action === "download") {
-    await downloadUpload(uploadId, button);
-    return;
-  }
-
-  if (action === "delete") {
-    await deleteUpload(uploadId, button);
-  }
-}
-
-async function downloadUpload(uploadId, button) {
-  const upload = findUploadById(uploadId);
-
-  if (!upload) {
-    showToast("The selected file could not be found.", "error");
-    return;
-  }
-
-  button.disabled = true;
-
-  try {
-    const response = await fetch(buildApiUrl(`/uploads/${uploadId}/download`), {
-      method: "GET",
-      headers: {
-        "Accept": "application/octet-stream",
-        "X-User-Id": appState.user.id
+  return [...appState.notes]
+    .filter(note => {
+      if (appState.filterMode === "favorites" && !note.isFavorite) {
+        return false;
       }
+
+      if (query && !String(note.title || "").toLowerCase().includes(query)) {
+        return false;
+      }
+
+      return true;
+    })
+    .sort((firstNote, secondNote) => {
+      const firstDate = new Date(firstNote.createdAt).getTime();
+      const secondDate = new Date(secondNote.createdAt).getTime();
+
+      return appState.sortOrder === "oldest"
+        ? firstDate - secondDate
+        : secondDate - firstDate;
     });
-
-    if (!response.ok) {
-      const errorData = await parseResponseSafely(response);
-      throw new Error(errorData.message || "Unable to download file.");
-    }
-
-    const fileBlob = await response.blob();
-    const objectUrl = window.URL.createObjectURL(fileBlob);
-    const link = document.createElement("a");
-
-    link.href = objectUrl;
-    link.download = upload.fileName;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    window.URL.revokeObjectURL(objectUrl);
-  } catch (error) {
-    console.error("[dashboard] Failed to download file:", error);
-    showToast(error.message || "Unable to download file.", "error");
-  } finally {
-    if (document.body.contains(button)) {
-      button.disabled = false;
-    }
-  }
-}
-
-async function deleteUpload(uploadId, button) {
-  const upload = findUploadById(uploadId);
-
-  if (!upload) {
-    showToast("The selected file could not be found.", "error");
-    return;
-  }
-
-  const confirmed = window.confirm(`Delete "${upload.fileName}"? This action cannot be undone.`);
-
-  if (!confirmed) {
-    return;
-  }
-
-  button.disabled = true;
-
-  try {
-    const data = await apiRequest(`/uploads/${uploadId}`, {
-      method: "DELETE"
-    });
-
-    appState.uploads = appState.uploads.filter(item => item.id !== uploadId);
-    updateStats();
-    renderUploads();
-    showToast(data.message || "File deleted successfully.", "success");
-  } catch (error) {
-    console.error("[dashboard] Failed to delete file:", error);
-    showToast(error.message || "Unable to delete file.", "error");
-  } finally {
-    if (document.body.contains(button)) {
-      button.disabled = false;
-    }
-  }
-}
-
-function updateSelectedFileHint(file) {
-  if (!elements.uploadFileHint) {
-    return;
-  }
-
-  if (!file) {
-    elements.uploadFileHint.textContent = "No file selected yet.";
-    return;
-  }
-
-  elements.uploadFileHint.textContent = `${file.name} • ${formatFileSize(file.size)}`;
 }
 
 function renderNotes() {
-  if (appState.isLoading) {
+  if (!elements.notesList || appState.isLoading) {
     return;
   }
 
+  const visibleNotes = getVisibleNotes();
+
   if (appState.notes.length === 0) {
-    const isErrorState = Boolean(appState.loadError);
-    const title = isErrorState ? "Unable to load notes" : "No notes yet";
-    const message = isErrorState
+    const title = appState.loadError ? "Unable to load notes" : "No notes yet";
+    const message = appState.loadError
       ? "We could not fetch your notes from the backend. Try refreshing in a moment."
-      : "No notes yet. Create your first note.";
+      : "No notes yet. Upload or create one.";
 
     elements.notesList.innerHTML = `
       <div class="empty-state">
@@ -595,54 +433,209 @@ function renderNotes() {
     return;
   }
 
-  elements.notesList.innerHTML = appState.notes.map(note => `
-    <article class="note-card" data-note-id="${escapeHtml(note.id)}">
-      ${note.isFavorite ? `
-        <div class="note-card__top">
-          <span class="note-card__badge">
-            <svg><use href="#icon-heart"></use></svg>
-            <span>Favorite</span>
-          </span>
+  if (visibleNotes.length === 0) {
+    elements.notesList.innerHTML = `
+      <div class="empty-state">
+        <svg><use href="#icon-notes"></use></svg>
+        <strong>No matching notes found</strong>
+        <p>Try a different search term or switch back to all notes.</p>
+      </div>
+    `;
+    return;
+  }
+
+  elements.notesList.innerHTML = visibleNotes.map(note => {
+    const hasFile = Boolean(note.fileUrl);
+    const typeLabel = getNoteTypeLabel(note);
+    const summary = hasFile
+      ? escapeHtml(note.fileName || "Uploaded file")
+      : escapeHtml(createExcerpt(note.content, 165) || "No preview available yet.");
+
+    return `
+      <article class="note-card" data-note-id="${escapeHtml(note.id)}">
+        ${note.isFavorite ? `
+          <div class="note-card__top">
+            <span class="note-card__badge">
+              <svg><use href="#icon-heart"></use></svg>
+              <span>Favorite</span>
+            </span>
+          </div>
+        ` : ""}
+
+        <div>
+          <h4>${escapeHtml(note.title)}</h4>
+          <p class="note-card__date">${escapeHtml(formatDate(note.createdAt))}</p>
         </div>
-      ` : ""}
 
-      <div>
-        <h4>${escapeHtml(note.title)}</h4>
-        <p class="note-card__date">${formatDate(note.createdAt)}</p>
-      </div>
+        <p class="note-card__meta">
+          <strong>${escapeHtml(typeLabel)}</strong>
+          ${hasFile ? `<span>${escapeHtml(formatFileSize(note.fileSize))}</span>` : ""}
+        </p>
 
-      <p class="note-card__summary">${escapeHtml(createExcerpt(note.content, 165))}</p>
+        ${hasFile
+          ? `<p class="note-card__file">${summary}</p>`
+          : `<p class="note-card__summary">${summary}</p>`}
 
-      <div class="note-card__actions">
-        <button class="ghost-button" type="button" data-action="view" data-note-id="${escapeHtml(note.id)}">
-          <svg><use href="#icon-eye"></use></svg>
-          <span>View</span>
-        </button>
-        <button class="danger-button" type="button" data-action="delete" data-note-id="${escapeHtml(note.id)}">
-          <svg><use href="#icon-trash"></use></svg>
-          <span>Delete</span>
-        </button>
-      </div>
-    </article>
-  `).join("");
+        <div class="note-card__actions">
+          <button class="ghost-button" type="button" data-note-action="view" data-note-id="${escapeHtml(note.id)}">
+            <svg><use href="#icon-eye"></use></svg>
+            <span>View</span>
+          </button>
+          ${hasFile ? `
+            <button class="ghost-button" type="button" data-note-action="download" data-note-id="${escapeHtml(note.id)}">
+              <svg><use href="#icon-download"></use></svg>
+              <span>Download</span>
+            </button>
+          ` : ""}
+          <button
+            class="ghost-button favorite-button ${note.isFavorite ? "is-active" : ""}"
+            type="button"
+            data-note-action="favorite"
+            data-note-id="${escapeHtml(note.id)}"
+          >
+            <svg><use href="#icon-star"></use></svg>
+            <span>${note.isFavorite ? "Favorited" : "Favorite"}</span>
+          </button>
+          <button class="danger-button" type="button" data-note-action="delete" data-note-id="${escapeHtml(note.id)}">
+            <svg><use href="#icon-trash"></use></svg>
+            <span>Delete</span>
+          </button>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+async function handleCreateNote(event) {
+  event.preventDefault();
+
+  if (!elements.createNoteForm?.reportValidity()) {
+    return;
+  }
+
+  const title = String(elements.noteTitle?.value || "").trim();
+  const content = String(elements.noteContent?.value || "").trim();
+  const isFavorite = Boolean(elements.noteFavorite?.checked);
+
+  if (!title || !content) {
+    showToast("Please enter both a title and note content.", "error");
+    return;
+  }
+
+  if (elements.createNoteButton) {
+    elements.createNoteButton.disabled = true;
+  }
+
+  try {
+    const data = await apiRequest("/notes/create", {
+      method: "POST",
+      body: JSON.stringify({ title, content, isFavorite })
+    });
+
+    if (!data.note) {
+      throw new Error("The server did not return the saved note.");
+    }
+
+    upsertNote(data.note);
+    appState.loadError = "";
+    clearStatus(elements.notesMessage);
+    renderDashboard();
+    elements.createNoteForm.reset();
+    showToast(data.message || "Note created successfully.", "success");
+    document.getElementById("notes")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (error) {
+    console.error("[dashboard] Failed to create note:", error);
+    showToast(error.message || "Unable to create note.", "error");
+  } finally {
+    if (elements.createNoteButton) {
+      elements.createNoteButton.disabled = false;
+    }
+  }
+}
+
+async function handleUploadFile(event) {
+  event.preventDefault();
+
+  const selectedFile = elements.uploadFileInput?.files?.[0] || null;
+
+  if (!selectedFile) {
+    showStatus(elements.uploadMessage, "Choose a file before uploading.", "error");
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append("file", selectedFile);
+  formData.append("title", String(elements.uploadTitle?.value || "").trim());
+  formData.append("isFavorite", String(Boolean(elements.uploadFavorite?.checked)));
+
+  if (elements.uploadFileButton) {
+    elements.uploadFileButton.disabled = true;
+  }
+
+  if (elements.chooseFileButton) {
+    elements.chooseFileButton.disabled = true;
+  }
+
+  try {
+    const data = await apiRequest("/notes/upload", {
+      method: "POST",
+      body: formData
+    });
+
+    if (!data.note) {
+      throw new Error("The server did not return the uploaded note.");
+    }
+
+    upsertNote(data.note);
+    appState.loadError = "";
+    clearStatus(elements.notesMessage);
+    clearStatus(elements.uploadMessage);
+    renderDashboard();
+    elements.uploadForm?.reset();
+    updateSelectedFileHint(null);
+    showToast(data.message || "File uploaded successfully.", "success");
+    document.getElementById("notes")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (error) {
+    console.error("[dashboard] Failed to upload file:", error);
+    showStatus(elements.uploadMessage, error.message || "Unable to upload file.", "error");
+    showToast(error.message || "Unable to upload file.", "error");
+  } finally {
+    if (elements.uploadFileButton) {
+      elements.uploadFileButton.disabled = false;
+    }
+
+    if (elements.chooseFileButton) {
+      elements.chooseFileButton.disabled = false;
+    }
+  }
 }
 
 async function handleNotesListClick(event) {
-  const button = event.target.closest("[data-action]");
+  const button = event.target.closest("[data-note-action]");
 
   if (!button) {
     return;
   }
 
-  const noteId = button.dataset.noteId;
-  const action = button.dataset.action;
+  const noteId = String(button.dataset.noteId || "");
+  const action = String(button.dataset.noteAction || "");
 
   if (!noteId || !action) {
     return;
   }
 
   if (action === "view") {
-    openNoteModal(noteId);
+    await openNoteModal(noteId);
+    return;
+  }
+
+  if (action === "download") {
+    await downloadNote(noteId, button);
+    return;
+  }
+
+  if (action === "favorite") {
+    await toggleFavorite(noteId, button);
     return;
   }
 
@@ -651,119 +644,182 @@ async function handleNotesListClick(event) {
   }
 }
 
-async function handleCreateNote(event) {
-  event.preventDefault();
-
-  if (!elements.createNoteForm.reportValidity()) {
-    return;
-  }
-
-  const title = elements.noteTitle.value.trim();
-  const content = elements.noteContent.value.trim();
-  const isFavorite = elements.noteFavorite.checked;
-
-  if (!title || !content) {
-    showToast("Please enter both a title and note content.", "error");
-    return;
-  }
-
-  elements.createNoteButton.disabled = true;
-
-  try {
-    const data = await apiRequest("/notes", {
-      method: "POST",
-      body: JSON.stringify({ title, content, isFavorite })
-    });
-
-    if (!data.note) {
-      throw new Error("The server did not return the created note.");
-    }
-
-    elements.createNoteForm.reset();
-    showToast(data.message || "Note created successfully.", "success");
-
-    await fetchNotes({ showLoader: false });
-    document.getElementById("notes").scrollIntoView({ behavior: "smooth", block: "start" });
-  } catch (error) {
-    console.error("[dashboard] Failed to create note:", error);
-    showToast(error.message || "Unable to create note.", "error");
-  } finally {
-    elements.createNoteButton.disabled = false;
-  }
-}
-
-function openNoteModal(noteId) {
+async function openNoteModal(noteId) {
   const note = findNoteById(noteId);
 
-  if (!note) {
+  if (!note || !elements.noteModal) {
     showToast("The selected note could not be found.", "error");
     return;
   }
 
   appState.activeNoteId = note.id;
-  elements.modalTitle.textContent = "Edit Note";
-  elements.modalDate.textContent = `Created ${formatDate(note.createdAt)}`;
-  elements.modalTitleInput.value = note.title;
-  elements.modalContentInput.value = note.content;
-  elements.modalFavoriteInput.checked = Boolean(note.isFavorite);
+  revokeActivePreviewUrl();
   clearStatus(elements.modalMessage);
-  elements.noteModal.showModal();
+
+  if (elements.modalTitle) {
+    elements.modalTitle.textContent = note.title;
+  }
+
+  if (elements.modalDate) {
+    elements.modalDate.textContent = `Created ${formatDate(note.createdAt)}`;
+  }
+
+  if (elements.modalTypeBadge) {
+    elements.modalTypeBadge.hidden = false;
+    elements.modalTypeBadge.textContent = getNoteTypeLabel(note);
+  }
+
+  setModalFavoriteState(note.isFavorite);
+
+  if (!elements.noteModal.open) {
+    elements.noteModal.showModal();
+  }
+
+  if (!note.fileUrl) {
+    if (elements.modalFileMeta) {
+      elements.modalFileMeta.hidden = true;
+    }
+
+    if (elements.modalOpenFileButton) {
+      elements.modalOpenFileButton.hidden = true;
+    }
+
+    if (elements.modalDownloadButton) {
+      elements.modalDownloadButton.hidden = true;
+    }
+
+    renderTextPreview(note);
+    return;
+  }
+
+  if (elements.modalFileMeta) {
+    elements.modalFileMeta.hidden = false;
+  }
+
+  if (elements.modalFileName) {
+    elements.modalFileName.textContent = note.fileName || "Uploaded file";
+  }
+
+  if (elements.modalFileInfo) {
+    elements.modalFileInfo.textContent = `${getNoteTypeLabel(note)} • ${formatFileSize(note.fileSize)}`;
+  }
+
+  if (elements.modalOpenFileButton) {
+    elements.modalOpenFileButton.hidden = false;
+  }
+
+  if (elements.modalDownloadButton) {
+    elements.modalDownloadButton.hidden = false;
+  }
+
+  renderPreviewLoadingState();
+
+  try {
+    const fileBlob = await fetchNoteBlob(note.id, "view");
+
+    if (appState.activeNoteId !== note.id) {
+      return;
+    }
+
+    const objectUrl = window.URL.createObjectURL(fileBlob);
+    appState.activePreviewUrl = objectUrl;
+
+    if (note.fileType === "image") {
+      renderImagePreview(objectUrl, note);
+      return;
+    }
+
+    if (note.fileType === "pdf") {
+      renderPdfPreview(objectUrl, note);
+      return;
+    }
+
+    renderDocumentPlaceholder(note);
+  } catch (error) {
+    console.error("[dashboard] Failed to load preview:", error);
+    showStatus(elements.modalMessage, error.message || "Unable to load this file preview.", "error");
+    renderDocumentPlaceholder(note, "Preview is not available right now. You can still open or download the file.");
+  }
+}
+
+function renderTextPreview(note) {
+  if (!elements.modalPreviewBody) {
+    return;
+  }
+
+  elements.modalPreviewBody.innerHTML = "";
+
+  const content = document.createElement("p");
+  content.className = "note-modal__text";
+  content.textContent = note.content || "This note does not have any text content yet.";
+  elements.modalPreviewBody.appendChild(content);
+}
+
+function renderPreviewLoadingState() {
+  if (!elements.modalPreviewBody) {
+    return;
+  }
+
+  elements.modalPreviewBody.innerHTML = `
+    <div class="assistant-skeleton" aria-hidden="true">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+  `;
+}
+
+function renderPdfPreview(objectUrl, note) {
+  if (!elements.modalPreviewBody) {
+    return;
+  }
+
+  elements.modalPreviewBody.innerHTML = "";
+
+  const frame = document.createElement("iframe");
+  frame.className = "note-modal__iframe";
+  frame.src = objectUrl;
+  frame.title = `Preview of ${note.title}`;
+
+  elements.modalPreviewBody.appendChild(frame);
+}
+
+function renderImagePreview(objectUrl, note) {
+  if (!elements.modalPreviewBody) {
+    return;
+  }
+
+  elements.modalPreviewBody.innerHTML = "";
+
+  const image = document.createElement("img");
+  image.className = "note-modal__image";
+  image.src = objectUrl;
+  image.alt = note.title;
+
+  elements.modalPreviewBody.appendChild(image);
+}
+
+function renderDocumentPlaceholder(note, message = "This document type opens best in a separate tab or as a download.") {
+  if (!elements.modalPreviewBody) {
+    return;
+  }
+
+  elements.modalPreviewBody.innerHTML = `
+    <div class="note-modal__placeholder">
+      <svg><use href="#icon-file"></use></svg>
+      <strong>${escapeHtml(note.fileName || note.title)}</strong>
+      <p>${escapeHtml(message)}</p>
+    </div>
+  `;
 }
 
 function closeNoteModal() {
   appState.activeNoteId = null;
+  revokeActivePreviewUrl();
   clearStatus(elements.modalMessage);
 
-  if (elements.noteModal.open) {
+  if (elements.noteModal?.open) {
     elements.noteModal.close();
-  }
-}
-
-async function handleSaveNote(event) {
-  event.preventDefault();
-
-  if (!appState.activeNoteId) {
-    showStatus(elements.modalMessage, "Open a note before saving changes.", "error");
-    return;
-  }
-
-  if (!elements.editNoteForm.reportValidity()) {
-    return;
-  }
-
-  const title = elements.modalTitleInput.value.trim();
-  const content = elements.modalContentInput.value.trim();
-  const isFavorite = elements.modalFavoriteInput.checked;
-
-  if (!title || !content) {
-    showStatus(elements.modalMessage, "Title and content are required.", "error");
-    return;
-  }
-
-  elements.saveNoteButton.disabled = true;
-
-  try {
-    const data = await apiRequest(`/notes/${appState.activeNoteId}`, {
-      method: "PUT",
-      body: JSON.stringify({ title, content, isFavorite })
-    });
-
-    if (!data.note) {
-      throw new Error("The server did not return the updated note.");
-    }
-
-    appState.loadError = "";
-    upsertNote(data.note);
-    updateStats();
-    renderNotes();
-    closeNoteModal();
-    clearStatus(elements.notesMessage);
-    showToast(data.message || "Note updated successfully.", "success");
-  } catch (error) {
-    console.error("[dashboard] Failed to update note:", error);
-    showStatus(elements.modalMessage, error.message || "Unable to update note.", "error");
-  } finally {
-    elements.saveNoteButton.disabled = false;
   }
 }
 
@@ -781,7 +837,9 @@ async function deleteNote(noteId, button) {
     return;
   }
 
-  button.disabled = true;
+  if (button) {
+    button.disabled = true;
+  }
 
   try {
     const data = await apiRequest(`/notes/${noteId}`, {
@@ -789,21 +847,20 @@ async function deleteNote(noteId, button) {
     });
 
     appState.notes = appState.notes.filter(item => item.id !== noteId);
+    appState.loadError = "";
+    clearStatus(elements.notesMessage);
 
     if (appState.activeNoteId === noteId) {
       closeNoteModal();
     }
 
-    appState.loadError = "";
-    clearStatus(elements.notesMessage);
-    updateStats();
-    renderNotes();
+    renderDashboard();
     showToast(data.message || "Note deleted successfully.", "success");
   } catch (error) {
     console.error("[dashboard] Failed to delete note:", error);
     showToast(error.message || "Unable to delete note.", "error");
   } finally {
-    if (document.body.contains(button)) {
+    if (button && document.body.contains(button)) {
       button.disabled = false;
     }
   }
@@ -817,25 +874,26 @@ async function toggleFavorite(noteId, button) {
     return;
   }
 
-  button.disabled = true;
+  if (button) {
+    button.disabled = true;
+  }
 
   try {
-    const data = await apiRequest(`/notes/${noteId}`, {
-      method: "PUT",
-      body: JSON.stringify({ isFavorite: !note.isFavorite })
+    const data = await apiRequest(`/notes/favorite/${noteId}`, {
+      method: "PUT"
     });
 
     if (!data.note) {
       throw new Error("The server did not return the updated note.");
     }
 
-    appState.loadError = "";
     upsertNote(data.note);
-    updateStats();
-    renderNotes();
+    appState.loadError = "";
+    clearStatus(elements.notesMessage);
+    renderDashboard();
 
-    if (elements.noteModal.open && appState.activeNoteId === noteId) {
-      elements.modalFavoriteInput.checked = Boolean(data.note.isFavorite);
+    if (appState.activeNoteId === noteId) {
+      setModalFavoriteState(data.note.isFavorite);
     }
 
     showToast(
@@ -846,13 +904,120 @@ async function toggleFavorite(noteId, button) {
     console.error("[dashboard] Failed to toggle favorite:", error);
     showToast(error.message || "Unable to update favorite state.", "error");
   } finally {
-    if (document.body.contains(button)) {
+    if (button && document.body.contains(button)) {
       button.disabled = false;
     }
   }
 }
 
+async function downloadNote(noteId, button) {
+  const note = findNoteById(noteId);
+
+  if (!note || !note.fileUrl) {
+    showToast("This note does not have a downloadable file.", "error");
+    return;
+  }
+
+  if (button) {
+    button.disabled = true;
+  }
+
+  try {
+    const fileBlob = await fetchNoteBlob(noteId, "download");
+    const objectUrl = window.URL.createObjectURL(fileBlob);
+    const link = document.createElement("a");
+
+    link.href = objectUrl;
+    link.download = note.fileName || `${note.title}.file`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(objectUrl);
+  } catch (error) {
+    console.error("[dashboard] Failed to download note:", error);
+    showToast(error.message || "Unable to download the selected file.", "error");
+  } finally {
+    if (button && document.body.contains(button)) {
+      button.disabled = false;
+    }
+  }
+}
+
+async function openPreviewInNewTab() {
+  const note = appState.activeNoteId ? findNoteById(appState.activeNoteId) : null;
+
+  if (!note || !note.fileUrl) {
+    return;
+  }
+
+  if (!appState.activePreviewUrl) {
+    try {
+      const fileBlob = await fetchNoteBlob(note.id, "view");
+      appState.activePreviewUrl = window.URL.createObjectURL(fileBlob);
+    } catch (error) {
+      showStatus(elements.modalMessage, error.message || "Unable to open this file.", "error");
+      return;
+    }
+  }
+
+  window.open(appState.activePreviewUrl, "_blank", "noopener,noreferrer");
+}
+
+function setModalFavoriteState(isFavorite) {
+  if (!elements.modalFavoriteButton) {
+    return;
+  }
+
+  elements.modalFavoriteButton.classList.toggle("is-active", Boolean(isFavorite));
+  elements.modalFavoriteButton.querySelector("span").textContent = isFavorite
+    ? "Favorited"
+    : "Favorite";
+}
+
+async function fetchNoteBlob(noteId, mode) {
+  const endpoint = mode === "download"
+    ? `/notes/${noteId}/download`
+    : `/notes/${noteId}/view`;
+  const response = await fetch(buildApiUrl(endpoint), {
+    method: "GET",
+    headers: {
+      "Accept": "application/octet-stream",
+      "Authorization": `Bearer ${appState.token}`
+    }
+  });
+
+  if (response.status === 401) {
+    const data = await parseResponseSafely(response);
+    handleSessionExpired(data.message || "Your session expired. Please log in again.");
+    throw new Error(data.message || "Your session expired. Please log in again.");
+  }
+
+  if (!response.ok) {
+    const errorData = await parseResponseSafely(response);
+    throw new Error(errorData.message || "Unable to load the selected file.");
+  }
+
+  return response.blob();
+}
+
+function updateSelectedFileHint(file) {
+  if (!elements.uploadFileHint) {
+    return;
+  }
+
+  if (!file) {
+    elements.uploadFileHint.textContent = "No file selected yet.";
+    return;
+  }
+
+  elements.uploadFileHint.textContent = `${file.name} • ${formatFileSize(file.size)}`;
+}
+
 function renderAiPlaceholder() {
+  if (!elements.aiResponse) {
+    return;
+  }
+
   elements.aiResponse.innerHTML = `
     <div class="assistant-empty">
       <svg><use href="#icon-sparkles"></use></svg>
@@ -862,7 +1027,11 @@ function renderAiPlaceholder() {
 }
 
 function handleAskAi() {
-  const question = elements.aiQuestion.value.trim();
+  const question = String(elements.aiQuestion?.value || "").trim();
+
+  if (!elements.aiResponse || !elements.askAiButton) {
+    return;
+  }
 
   if (!question) {
     elements.aiResponse.innerHTML = `
@@ -893,7 +1062,7 @@ function handleAskAi() {
           <svg><use href="#icon-sparkles"></use></svg>
           <span>AI Endpoint Pending</span>
         </div>
-        <p class="assistant-response__text">The AI panel UI is ready, but it is not connected to a live backend route yet. Your notes are already live and synced; AI just needs its own API integration next.</p>
+        <p class="assistant-response__text">The AI panel UI is ready, but it is not connected to a live backend route yet. Your notes and uploads are already live and synced.</p>
       </div>
     `;
     elements.askAiButton.disabled = false;
@@ -902,7 +1071,7 @@ function handleAskAi() {
 
 function handleNavigation(item) {
   const sectionId = item.dataset.section;
-  const target = document.getElementById(sectionId);
+  const target = sectionId ? document.getElementById(sectionId) : null;
 
   if (!target) {
     return;
@@ -917,18 +1086,34 @@ function handleNavigation(item) {
 }
 
 function toggleSidebar() {
-  const willOpen = !elements.sidebar.classList.contains("is-open");
-  elements.sidebar.classList.toggle("is-open", willOpen);
-  elements.overlay.classList.toggle("is-visible", willOpen);
+  const willOpen = !elements.sidebar?.classList.contains("is-open");
+  elements.sidebar?.classList.toggle("is-open", willOpen);
+  elements.overlay?.classList.toggle("is-visible", willOpen);
 }
 
 function closeSidebar() {
-  elements.sidebar.classList.remove("is-open");
-  elements.overlay.classList.remove("is-visible");
+  elements.sidebar?.classList.remove("is-open");
+  elements.overlay?.classList.remove("is-visible");
 }
 
 function handleLogout() {
-  localStorage.clear();
+  clearStoredSession();
+  window.location.href = "login.html";
+}
+
+function clearStoredSession() {
+  localStorage.removeItem(STORAGE_KEYS.userProfile);
+  localStorage.removeItem(STORAGE_KEYS.sessionToken);
+  localStorage.removeItem(STORAGE_KEYS.currentUser);
+}
+
+function handleSessionExpired(message) {
+  clearStoredSession();
+
+  if (message) {
+    sessionStorage.setItem("studyMateAuthMessage", message);
+  }
+
   window.location.href = "login.html";
 }
 
@@ -938,15 +1123,14 @@ function buildApiUrl(path) {
 }
 
 async function apiRequest(path, options = {}) {
-  const url = buildApiUrl(path);
   const headers = {
     "Accept": "application/json",
     ...(options.headers || {})
   };
   const isFormDataRequest = typeof FormData !== "undefined" && options.body instanceof FormData;
 
-  if (appState.user?.id) {
-    headers["X-User-Id"] = appState.user.id;
+  if (appState.token) {
+    headers.Authorization = `Bearer ${appState.token}`;
   }
 
   if (options.body && !headers["Content-Type"] && !isFormDataRequest) {
@@ -956,7 +1140,7 @@ async function apiRequest(path, options = {}) {
   let response;
 
   try {
-    response = await fetch(url, {
+    response = await fetch(buildApiUrl(path), {
       method: options.method || "GET",
       headers,
       body: options.body
@@ -969,8 +1153,7 @@ async function apiRequest(path, options = {}) {
   const data = await parseResponseSafely(response);
 
   if (response.status === 401) {
-    localStorage.clear();
-    window.location.href = "login.html";
+    handleSessionExpired(data.message || "Your session expired. Please log in again.");
     throw new Error(data.message || "Your session expired. Please log in again.");
   }
 
@@ -1013,36 +1196,40 @@ function upsertNote(updatedNote) {
   const existingIndex = appState.notes.findIndex(note => note.id === updatedNote.id);
 
   if (existingIndex === -1) {
-    appState.notes = sortNotes([updatedNote, ...appState.notes]);
+    appState.notes = [updatedNote, ...appState.notes];
     return;
   }
 
   appState.notes[existingIndex] = updatedNote;
-  appState.notes = sortNotes(appState.notes);
 }
 
 function findNoteById(noteId) {
   return appState.notes.find(note => note.id === noteId) || null;
 }
 
-function findUploadById(uploadId) {
-  return appState.uploads.find(upload => upload.id === uploadId) || null;
+function revokeActivePreviewUrl() {
+  if (!appState.activePreviewUrl) {
+    return;
+  }
+
+  window.URL.revokeObjectURL(appState.activePreviewUrl);
+  appState.activePreviewUrl = "";
 }
 
-function sortNotes(notes) {
-  return [...notes].sort((firstNote, secondNote) => {
-    const firstDate = new Date(firstNote.createdAt).getTime();
-    const secondDate = new Date(secondNote.createdAt).getTime();
-    return secondDate - firstDate;
-  });
-}
+function getNoteTypeLabel(note) {
+  if (note.fileType === "pdf") {
+    return "PDF file";
+  }
 
-function sortUploads(uploads) {
-  return [...uploads].sort((firstUpload, secondUpload) => {
-    const firstDate = new Date(firstUpload.createdAt).getTime();
-    const secondDate = new Date(secondUpload.createdAt).getTime();
-    return secondDate - firstDate;
-  });
+  if (note.fileType === "doc") {
+    return "Document file";
+  }
+
+  if (note.fileType === "image") {
+    return "Image file";
+  }
+
+  return "Text note";
 }
 
 function countRecentActivity(notes) {
@@ -1070,7 +1257,6 @@ function showStatus(target, message, type, options = {}) {
   }
 
   const persist = Boolean(options.persist);
-
   target.textContent = message;
   target.className = `status-banner is-visible ${type === "error" ? "is-error" : "is-success"}`;
 
