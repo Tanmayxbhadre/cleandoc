@@ -25,6 +25,7 @@ const elements = {
   overlay: document.getElementById("overlay"),
   menuToggle: document.getElementById("menuToggle"),
   navItems: Array.from(document.querySelectorAll(".nav-item")),
+  welcomeTitle: document.getElementById("welcomeTitle"),
   userDisplay: document.getElementById("userDisplay"),
   userMeta: document.getElementById("userMeta"),
   userAvatar: document.getElementById("userAvatar"),
@@ -35,9 +36,6 @@ const elements = {
   uploadCount: document.getElementById("uploadCount"),
   favoriteCount: document.getElementById("favoriteCount"),
   activityCount: document.getElementById("activityCount"),
-  heroNotesCount: document.getElementById("heroNotesCount"),
-  heroFavoriteCount: document.getElementById("heroFavoriteCount"),
-  heroActivityCount: document.getElementById("heroActivityCount"),
   notesList: document.getElementById("notesList"),
   notesMessage: document.getElementById("notesMessage"),
   notesLoader: document.getElementById("notesLoader"),
@@ -233,6 +231,10 @@ function getActiveUser() {
 }
 
 function renderUserProfile() {
+  if (elements.welcomeTitle) {
+    elements.welcomeTitle.textContent = `Welcome back, ${appState.user.name}`;
+  }
+
   elements.userDisplay.textContent = appState.user.name;
   elements.userMeta.textContent = appState.user.email;
   elements.settingsUserName.textContent = `${appState.user.name} (${appState.user.email})`;
@@ -328,9 +330,6 @@ function updateStats() {
   elements.uploadCount.textContent = String(uploadCount);
   elements.favoriteCount.textContent = String(favoriteCount);
   elements.activityCount.textContent = String(activityCount);
-  elements.heroNotesCount.textContent = String(totalNotes);
-  elements.heroFavoriteCount.textContent = String(favoriteCount);
-  elements.heroActivityCount.textContent = String(activityCount);
 }
 
 async function fetchUploads(options = {}) {
@@ -584,7 +583,7 @@ function renderNotes() {
     const title = isErrorState ? "Unable to load notes" : "No notes yet";
     const message = isErrorState
       ? "We could not fetch your notes from the backend. Try refreshing in a moment."
-      : "Create your first note and it will appear here instantly with live MongoDB data.";
+      : "No notes yet. Create your first note.";
 
     elements.notesList.innerHTML = `
       <div class="empty-state">
@@ -598,21 +597,14 @@ function renderNotes() {
 
   elements.notesList.innerHTML = appState.notes.map(note => `
     <article class="note-card" data-note-id="${escapeHtml(note.id)}">
-      <div class="note-card__top">
-        <span class="note-card__badge">
-          <svg><use href="${note.isFavorite ? "#icon-heart" : "#icon-file"}"></use></svg>
-          <span>${note.isFavorite ? "Favorite" : "Saved Note"}</span>
-        </span>
-        <button
-          class="icon-button note-card__favorite ${note.isFavorite ? "is-active" : ""}"
-          type="button"
-          data-action="favorite"
-          data-note-id="${escapeHtml(note.id)}"
-          aria-label="${note.isFavorite ? "Remove from favorites" : "Add to favorites"}"
-        >
-          <svg><use href="#icon-star"></use></svg>
-        </button>
-      </div>
+      ${note.isFavorite ? `
+        <div class="note-card__top">
+          <span class="note-card__badge">
+            <svg><use href="#icon-heart"></use></svg>
+            <span>Favorite</span>
+          </span>
+        </div>
+      ` : ""}
 
       <div>
         <h4>${escapeHtml(note.title)}</h4>
@@ -656,11 +648,6 @@ async function handleNotesListClick(event) {
 
   if (action === "delete") {
     await deleteNote(noteId, button);
-    return;
-  }
-
-  if (action === "favorite") {
-    await toggleFavorite(noteId, button);
   }
 }
 
@@ -869,7 +856,7 @@ function renderAiPlaceholder() {
   elements.aiResponse.innerHTML = `
     <div class="assistant-empty">
       <svg><use href="#icon-sparkles"></use></svg>
-      <p>Your notes are live now. Connect an AI backend route when you are ready to enable real assistant responses.</p>
+      <p>AI answers will appear here once the assistant endpoint is connected.</p>
     </div>
   `;
 }

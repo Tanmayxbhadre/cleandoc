@@ -3,178 +3,94 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>StudyMate | AI-Powered Study Workspace</title>
+  <title>StudyMate | Study Notes, Organized</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="page-shell">
-    <header class="site-header">
-      <a class="brand" href="index.html" aria-label="StudyMate home">
-        <span class="brand__mark">
-          <img src="images/studymate.svg" alt="StudyMate logo">
-        </span>
-        <span class="brand__text">
-          <strong>StudyMate</strong>
-          <small>AI-powered study workspace</small>
-        </span>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand" aria-label="StudyMate home">
+        <img src="images/studymate.svg" alt="StudyMate logo" class="brand-logo">
+        <span class="brand-text">StudyMate</span>
       </a>
 
       <nav class="site-nav" aria-label="Primary navigation">
         <a href="login.html" class="nav-link">Login</a>
-        <a href="signup.html" class="button button--ghost">Sign Up</a>
+        <a href="signup.html" class="button button-primary">Sign Up</a>
       </nav>
-    </header>
+    </div>
+  </header>
 
-    <main>
-      <section class="hero">
-        <div class="hero__copy">
-          <span class="eyebrow">For focused students, fast learners, and exam prep</span>
-          <h1>Turn scattered notes and PDFs into a study system that answers back.</h1>
-          <p class="hero__text">
-            StudyMate helps you upload notes and PDFs, organize your study material, ask AI questions from your own content, and generate instant summaries without leaving one clean workspace.
-          </p>
-
-          <div class="hero__actions">
-            <a href="signup.html" class="button button--primary">Start Free</a>
-            <a href="login.html" class="button button--secondary">Open Workspace</a>
-          </div>
-
-          <div class="hero__stats glass-card">
-            <div>
-              <strong>Live Notes</strong>
-              <span>Store and sync notes through Railway + MongoDB Atlas.</span>
-            </div>
-            <div>
-              <strong>AI Ready</strong>
-              <span>Ask questions, extract insights, and summarize faster.</span>
-            </div>
-            <div>
-              <strong>Built for Clarity</strong>
-              <span>One dashboard for uploads, review, and revision momentum.</span>
-            </div>
-          </div>
+  <main>
+    <section class="hero">
+      <div class="container hero-inner">
+        <h1>All your study notes in one place</h1>
+        <p class="hero-text">Create, organize, and understand your notes with AI assistance.</p>
+        <div class="hero-actions">
+          <a href="signup.html" class="button button-primary">Get Started</a>
+          <a href="login.html" class="button button-secondary">Login</a>
         </div>
+      </div>
+    </section>
 
-        <div class="hero__visual">
-          <article class="glass-card preview-card preview-card--main">
-            <p class="preview-card__label">Study Flow</p>
-            <h2>Upload. Organize. Ask. Revise.</h2>
-            <ul class="preview-list">
-              <li>
-                <span class="preview-pill preview-pill--blue">PDF Imported</span>
-                <p>Cell Biology Chapter 5 ready for summary and AI Q&A.</p>
-              </li>
-              <li>
-                <span class="preview-pill preview-pill--teal">AI Summary</span>
-                <p>Condensed into key definitions, exam points, and quick review bullets.</p>
-              </li>
-              <li>
-                <span class="preview-pill preview-pill--orange">Revision Mode</span>
-                <p>Favorites and recent notes stay visible when you need them most.</p>
-              </li>
-            </ul>
-          </article>
-
-          <article class="glass-card preview-card preview-card--side">
-            <p class="preview-card__label">Instant Output</p>
-            <blockquote>
-              "Summarize osmosis from my chapter notes in 5 clear points."
-            </blockquote>
-            <div class="summary-chip">
-              <strong>StudyMate AI</strong>
-              <span>Delivers revision-friendly summaries from your uploaded material.</span>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <section class="feature-section">
+    <section class="section">
+      <div class="container">
         <div class="section-heading">
-          <span class="eyebrow">Features</span>
-          <h2>Everything your study workflow needs in one place.</h2>
-          <p>Built to feel simple on the surface and powerful when your workload starts to grow.</p>
+          <h2>Features</h2>
         </div>
 
         <div class="feature-grid">
-          <article class="glass-card feature-card">
-            <span class="feature-icon feature-icon--blue">01</span>
-            <h3>Upload Notes & PDFs</h3>
-            <p>Bring in your handwritten notes, typed notes, or academic PDFs and keep them connected to one live account.</p>
+          <article class="card">
+            <h3>Notes Management</h3>
+            <p>Create and organize your study notes easily.</p>
           </article>
 
-          <article class="glass-card feature-card">
-            <span class="feature-icon feature-icon--teal">02</span>
-            <h3>Organize Study Material</h3>
-            <p>Keep subjects tidy, favorite important notes, and review everything from a clear dashboard instead of a messy folder pile.</p>
+          <article class="card">
+            <h3>AI Assistant</h3>
+            <p>Ask questions and get instant answers from your notes.</p>
           </article>
 
-          <article class="glass-card feature-card">
-            <span class="feature-icon feature-icon--orange">03</span>
-            <h3>Ask AI From Your Notes</h3>
-            <p>Use AI to explain tough concepts, answer revision questions, and pull meaning directly from the material you uploaded.</p>
-          </article>
-
-          <article class="glass-card feature-card">
-            <span class="feature-icon feature-icon--gold">04</span>
-            <h3>Get Instant Summaries</h3>
-            <p>Convert long chapters into quick study guides, recap sheets, and bite-sized summaries when time is tight.</p>
+          <article class="card">
+            <h3>Upload PDFs</h3>
+            <p>Upload your study materials and access them anytime.</p>
           </article>
         </div>
-      </section>
-
-      <section class="workflow-section">
-        <div class="section-heading">
-          <span class="eyebrow">How It Works</span>
-          <h2>From raw material to smarter revision in four fast steps.</h2>
-        </div>
-
-        <div class="workflow-grid">
-          <article class="workflow-step glass-card">
-            <span>1</span>
-            <h3>Create your account</h3>
-            <p>Sign up, log in, and access your personal StudyMate dashboard.</p>
-          </article>
-
-          <article class="workflow-step glass-card">
-            <span>2</span>
-            <h3>Upload or write notes</h3>
-            <p>Add fresh notes, save key content, and keep your study material stored live in MongoDB.</p>
-          </article>
-
-          <article class="workflow-step glass-card">
-            <span>3</span>
-            <h3>Organize what matters</h3>
-            <p>Favorite high-priority topics, review recent activity, and find your notes in seconds.</p>
-          </article>
-
-          <article class="workflow-step glass-card">
-            <span>4</span>
-            <h3>Ask AI and summarize</h3>
-            <p>Use your own material as context for explanations, summaries, and revision prep.</p>
-          </article>
-        </div>
-      </section>
-
-      <section class="cta-banner glass-card">
-        <div>
-          <span class="eyebrow">Ready To Start</span>
-          <h2>Build a calmer, smarter study routine with StudyMate.</h2>
-          <p>Move from scattered files to a real full-stack study product with live notes, clean organization, and AI-ready workflows.</p>
-        </div>
-        <a href="signup.html" class="button button--primary">Create Your Account</a>
-      </section>
-    </main>
-
-    <footer class="site-footer">
-      <p>© 2026 StudyMate. Designed for better study focus, faster revision, and real-time learning workflows.</p>
-      <div class="site-footer__links">
-        <a href="login.html">Login</a>
-        <a href="signup.html">Sign Up</a>
       </div>
-    </footer>
-  </div>
+    </section>
+
+    <section class="section section-muted">
+      <div class="container">
+        <div class="section-heading">
+          <h2>How It Works</h2>
+        </div>
+
+        <div class="steps-grid">
+          <article class="step">
+            <span class="step-number">1</span>
+            <h3>Create or upload notes</h3>
+          </article>
+
+          <article class="step">
+            <span class="step-number">2</span>
+            <h3>Organize your content</h3>
+          </article>
+
+          <article class="step">
+            <span class="step-number">3</span>
+            <h3>Ask AI for help</h3>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>© 2026 StudyMate | Made by ❤️ of Tanmay</p>
+    </div>
+  </footer>
 </body>
 </html>
