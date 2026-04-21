@@ -19,6 +19,10 @@ const noteSchema = new mongoose.Schema(
       default: "",
       trim: true
     },
+    file: {
+      type: String,
+      default: ""
+    },
     fileUrl: {
       type: String,
       default: ""

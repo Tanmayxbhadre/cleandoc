@@ -5,8 +5,55 @@ const Note = require("../models/Note");
 
 const uploadRoot = path.join(process.cwd(), "uploads");
 
-function sanitizeNote(note) {
+function normalizePublicFilePath(filePath) {
+  const rawPath = String(filePath || "").trim().replace(/\\/g, "/").replace(/^\/+/, "");
+
+  if (!rawPath) {
+    return "";
+  }
+
+  const segments = rawPath.split("/").filter(Boolean);
+  const uploadsIndex = segments.indexOf("uploads");
+
+  if (uploadsIndex !== -1) {
+    return segments.slice(uploadsIndex).join("/");
+  }
+
+  return `uploads/${segments[segments.length - 1]}`;
+}
+
+function getStoredFilePath(note) {
+  return String(note?.storagePath || "").trim() || normalizePublicFilePath(note?.file);
+}
+
+function buildRequestOrigin(req) {
+  if (!req) {
+    return "";
+  }
+
+  return `${req.protocol}://${req.get("host")}`;
+}
+
+function buildFileUrl(req, filePath, fallbackUrl = "") {
+  const publicFilePath = normalizePublicFilePath(filePath);
+
+  if (!publicFilePath) {
+    return String(fallbackUrl || "");
+  }
+
+  const requestOrigin = buildRequestOrigin(req);
+
+  if (!requestOrigin) {
+    return String(fallbackUrl || `/${publicFilePath}`);
+  }
+
+  return new URL(publicFilePath, `${requestOrigin}/`).toString();
+}
+
+function sanitizeNote(note, req) {
   const noteId = String(note._id);
+  const publicFilePath = normalizePublicFilePath(note.file || note.storagePath);
+  const fallbackFileName = publicFilePath ? path.basename(publicFilePath) : "";
 
   return {
     id: noteId,
@@ -14,8 +61,9 @@ function sanitizeNote(note) {
     userId: String(note.userId),
     title: note.title,
     content: note.content || "",
-    fileUrl: note.fileUrl || "",
-    fileName: note.fileName || "",
+    file: publicFilePath,
+    fileUrl: buildFileUrl(req, publicFilePath, note.fileUrl),
+    fileName: note.fileName || fallbackFileName,
     fileType: note.fileType || "",
     fileSize: Number(note.fileSize || 0),
     isFavorite: Boolean(note.isFavorite),
@@ -48,7 +96,7 @@ function inferFileType(file) {
 }
 
 function getMimeTypeFromNote(note) {
-  const extension = path.extname(String(note.fileName || "")).toLowerCase();
+  const extension = path.extname(String(note.fileName || note.file || "")).toLowerCase();
 
   if (note.fileType === "pdf" || extension === ".pdf") {
     return "application/pdf";
@@ -110,11 +158,12 @@ async function getNotes(req, res) {
   try {
     const notes = await Note.find({ userId: req.authUser.id })
       .sort({ createdAt: -1 })
+      .select("+storagePath")
       .lean();
 
     return res.status(200).json({
       status: "success",
-      notes: notes.map(sanitizeNote)
+      notes: notes.map(note => sanitizeNote(note, req))
     });
   } catch (error) {
     console.error("Get notes route error:", error);
@@ -143,6 +192,7 @@ async function createNote(req, res) {
       content,
       isFavorite,
       userId: req.authUser.id,
+      file: "",
       fileUrl: "",
       fileName: "",
       fileType: "",
@@ -152,7 +202,7 @@ async function createNote(req, res) {
     return res.status(201).json({
       status: "success",
       message: "Note created successfully",
-      note: sanitizeNote(note)
+      note: sanitizeNote(note, req)
     });
   } catch (error) {
     console.error("Create note route error:", error);
@@ -174,7 +224,7 @@ async function uploadNote(req, res) {
   const customTitle = typeof req.body?.title === "string" ? req.body.title.trim() : "";
   const baseFileName = req.file.originalname.replace(/\.[^/.]+$/, "").trim();
   const noteId = new mongoose.Types.ObjectId();
-  const storagePath = path.join("uploads", req.file.filename);
+  const storagePath = path.posix.join("uploads", req.file.filename);
 
   try {
     const fileType = inferFileType(req.file);
@@ -182,7 +232,8 @@ async function uploadNote(req, res) {
       _id: noteId,
       title: customTitle || baseFileName || req.file.originalname,
       content: "",
-      fileUrl: `/api/notes/${noteId}/view`,
+      file: storagePath,
+      fileUrl: "",
       fileName: req.file.originalname,
       fileType,
       fileSize: req.file.size,
@@ -194,7 +245,7 @@ async function uploadNote(req, res) {
     return res.status(201).json({
       status: "success",
       message: "File uploaded successfully",
-      note: sanitizeNote(note)
+      note: sanitizeNote(note, req)
     });
   } catch (error) {
     await removeStoredFile(storagePath);
@@ -231,7 +282,7 @@ async function deleteNote(req, res) {
       });
     }
 
-    await removeStoredFile(deletedNote.storagePath);
+    await removeStoredFile(getStoredFilePath(deletedNote));
 
     return res.status(200).json({
       status: "success",
@@ -260,7 +311,7 @@ async function toggleFavorite(req, res) {
     const note = await Note.findOne({
       _id: noteId,
       userId: req.authUser.id
-    });
+    }).select("+storagePath");
 
     if (!note) {
       return res.status(404).json({
@@ -275,7 +326,7 @@ async function toggleFavorite(req, res) {
     return res.status(200).json({
       status: "success",
       message: note.isFavorite ? "Note added to favorites" : "Note removed from favorites",
-      note: sanitizeNote(note)
+      note: sanitizeNote(note, req)
     });
   } catch (error) {
     console.error("Toggle favorite route error:", error);
@@ -302,14 +353,16 @@ async function streamNoteFile(req, res) {
       userId: req.authUser.id
     }).select("+storagePath");
 
-    if (!note || !note.storagePath) {
+    const storedFilePath = getStoredFilePath(note);
+
+    if (!note || !storedFilePath) {
       return res.status(404).json({
         status: "error",
         message: "File not found"
       });
     }
 
-    const absolutePath = resolveStoredFilePath(note.storagePath);
+    const absolutePath = resolveStoredFilePath(storedFilePath);
     await fs.promises.access(absolutePath);
 
     res.setHeader("Content-Type", getMimeTypeFromNote(note));
@@ -342,14 +395,16 @@ async function downloadNoteFile(req, res) {
       userId: req.authUser.id
     }).select("+storagePath");
 
-    if (!note || !note.storagePath) {
+    const storedFilePath = getStoredFilePath(note);
+
+    if (!note || !storedFilePath) {
       return res.status(404).json({
         status: "error",
         message: "File not found"
       });
     }
 
-    const absolutePath = resolveStoredFilePath(note.storagePath);
+    const absolutePath = resolveStoredFilePath(storedFilePath);
     await fs.promises.access(absolutePath);
 
     return res.download(absolutePath, note.fileName);

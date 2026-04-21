@@ -314,6 +314,7 @@ async function fetchNotes(options = {}) {
     showLoader = true,
     toastMessage = ""
   } = options;
+  const previousNotes = [...appState.notes];
 
   if (showLoader) {
     renderLoadingState();
@@ -321,7 +322,14 @@ async function fetchNotes(options = {}) {
 
   try {
     const data = await apiRequest("/notes");
-    appState.notes = Array.isArray(data.notes) ? [...data.notes] : [];
+
+    if (!Array.isArray(data.notes)) {
+      throw new Error("The server returned an invalid notes response.");
+    }
+
+    appState.notes = data.notes
+      .map(normalizeNote)
+      .filter(note => Boolean(note.id));
     appState.isLoading = false;
     appState.loadError = "";
     clearStatus(elements.notesMessage);
@@ -332,7 +340,7 @@ async function fetchNotes(options = {}) {
     }
   } catch (error) {
     console.error("[dashboard] Failed to fetch notes:", error);
-    appState.notes = [];
+    appState.notes = previousNotes;
     appState.isLoading = false;
     appState.loadError = error.message || "Unable to load notes";
     renderDashboard();
@@ -476,6 +484,17 @@ function renderNotes() {
           ? `<p class="note-card__file">${summary}</p>`
           : `<p class="note-card__summary">${summary}</p>`}
 
+        ${hasFile ? `
+          <a
+            class="note-card__link"
+            href="${escapeHtml(note.fileUrl)}"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Open uploaded file
+          </a>
+        ` : ""}
+
         <div class="note-card__actions">
           <button class="ghost-button" type="button" data-note-action="view" data-note-id="${escapeHtml(note.id)}">
             <svg><use href="#icon-eye"></use></svg>
@@ -532,11 +551,14 @@ async function handleCreateNote(event) {
       body: JSON.stringify({ title, content, isFavorite })
     });
 
-    if (!data.note) {
+    const savedNote = normalizeNote(data.note);
+
+    if (!savedNote.id) {
       throw new Error("The server did not return the saved note.");
     }
 
-    upsertNote(data.note);
+    upsertNote(savedNote);
+    showNewestNotes();
     appState.loadError = "";
     clearStatus(elements.notesMessage);
     renderDashboard();
@@ -582,11 +604,14 @@ async function handleUploadFile(event) {
       body: formData
     });
 
-    if (!data.note) {
+    const uploadedNote = normalizeNote(data.note);
+
+    if (!uploadedNote.id) {
       throw new Error("The server did not return the uploaded note.");
     }
 
-    upsertNote(data.note);
+    upsertNote(uploadedNote);
+    showNewestNotes();
     appState.loadError = "";
     clearStatus(elements.notesMessage);
     clearStatus(elements.uploadMessage);
@@ -946,7 +971,12 @@ async function downloadNote(noteId, button) {
 async function openPreviewInNewTab() {
   const note = appState.activeNoteId ? findNoteById(appState.activeNoteId) : null;
 
-  if (!note || !note.fileUrl) {
+  if (!note) {
+    return;
+  }
+
+  if (note.fileUrl) {
+    window.open(note.fileUrl, "_blank", "noopener,noreferrer");
     return;
   }
 
@@ -1193,14 +1223,20 @@ function toggleNotesLoader(isVisible) {
 }
 
 function upsertNote(updatedNote) {
-  const existingIndex = appState.notes.findIndex(note => note.id === updatedNote.id);
+  const normalizedNote = normalizeNote(updatedNote);
 
-  if (existingIndex === -1) {
-    appState.notes = [updatedNote, ...appState.notes];
+  if (!normalizedNote.id) {
     return;
   }
 
-  appState.notes[existingIndex] = updatedNote;
+  const existingIndex = appState.notes.findIndex(note => note.id === normalizedNote.id);
+
+  if (existingIndex === -1) {
+    appState.notes = [normalizedNote, ...appState.notes];
+    return;
+  }
+
+  appState.notes[existingIndex] = normalizedNote;
 }
 
 function findNoteById(noteId) {
@@ -1239,6 +1275,112 @@ function countRecentActivity(notes) {
     const createdAt = new Date(note.createdAt).getTime();
     return Number.isFinite(createdAt) && createdAt >= sevenDaysAgo;
   }).length;
+}
+
+function showNewestNotes() {
+  appState.searchQuery = "";
+  appState.filterMode = "all";
+  appState.sortOrder = "latest";
+
+  if (elements.notesSearchInput) {
+    elements.notesSearchInput.value = "";
+  }
+
+  if (elements.notesFilter) {
+    elements.notesFilter.value = "all";
+  }
+
+  if (elements.notesSort) {
+    elements.notesSort.value = "latest";
+  }
+}
+
+function normalizeNote(note) {
+  const normalizedNote = note && typeof note === "object" ? note : {};
+  const id = String(normalizedNote.id || normalizedNote._id || "").trim();
+  const file = normalizeFilePath(normalizedNote.file || normalizedNote.storagePath);
+  const fileName = String(
+    normalizedNote.fileName ||
+    (file ? file.split("/").pop() : "") ||
+    ""
+  ).trim();
+
+  return {
+    id,
+    _id: id,
+    userId: normalizedNote.userId ? String(normalizedNote.userId) : "",
+    title: String(normalizedNote.title || fileName || "Untitled note").trim(),
+    content: String(normalizedNote.content || ""),
+    file,
+    fileUrl: normalizeFileUrl(normalizedNote.fileUrl, file),
+    fileName,
+    fileType: normalizeFileType(normalizedNote.fileType, fileName),
+    fileSize: Number(normalizedNote.fileSize || 0),
+    isFavorite: Boolean(normalizedNote.isFavorite),
+    createdAt: normalizedNote.createdAt || normalizedNote.updatedAt || new Date().toISOString()
+  };
+}
+
+function normalizeFilePath(filePath) {
+  return String(filePath || "").trim().replace(/\\/g, "/").replace(/^\/+/, "");
+}
+
+function normalizeFileUrl(fileUrl, filePath) {
+  const normalizedFileUrl = String(fileUrl || "").trim();
+
+  if (/^https?:\/\//i.test(normalizedFileUrl)) {
+    return normalizedFileUrl;
+  }
+
+  if (normalizedFileUrl.startsWith("/")) {
+    try {
+      return new URL(normalizedFileUrl, getApiOrigin()).toString();
+    } catch (error) {
+      return normalizedFileUrl;
+    }
+  }
+
+  if (filePath) {
+    try {
+      return new URL(`/${filePath}`, getApiOrigin()).toString();
+    } catch (error) {
+      return `/${filePath}`;
+    }
+  }
+
+  return "";
+}
+
+function getApiOrigin() {
+  if (/^https?:\/\//i.test(BASE_URL)) {
+    return BASE_URL.replace(/\/api\/?$/, "");
+  }
+
+  return window.location.origin;
+}
+
+function normalizeFileType(fileType, fileName) {
+  const normalizedFileType = String(fileType || "").trim().toLowerCase();
+
+  if (normalizedFileType === "pdf" || normalizedFileType === "doc" || normalizedFileType === "image") {
+    return normalizedFileType;
+  }
+
+  const extension = String(fileName || "").toLowerCase().split(".").pop();
+
+  if (extension === "pdf") {
+    return "pdf";
+  }
+
+  if (extension === "doc" || extension === "docx") {
+    return "doc";
+  }
+
+  if (["jpg", "jpeg", "png", "gif", "webp"].includes(extension)) {
+    return "image";
+  }
+
+  return "";
 }
 
 function createExcerpt(text, maxLength) {

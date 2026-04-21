@@ -499,6 +499,7 @@ svg {
   padding: 0 14px;
   border-radius: var(--radius-sm);
   font-weight: 600;
+  text-decoration: none;
   cursor: pointer;
   transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
 }
@@ -614,6 +615,19 @@ svg {
   color: var(--text-soft);
   line-height: 1.6;
   font-size: 0.94rem;
+}
+
+.note-card__link {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  color: var(--brand);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.note-card__link:hover {
+  color: #4338ca;
 }
 
 .note-card__actions {
