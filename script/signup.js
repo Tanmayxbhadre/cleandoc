@@ -3,7 +3,9 @@ const isLocalEnvironment =
   window.location.hostname === "localhost" ||
   window.location.hostname === "127.0.0.1";
 
-const BASE_URL = isLocalEnvironment ? "http://localhost:3001/api" : "/api";
+const DEFAULT_REMOTE_API_ORIGIN = "https://study-mate-production-9634.up.railway.app";
+const API_ORIGIN = getConfiguredApiOrigin();
+const BASE_URL = isLocalEnvironment ? "http://localhost:3001/api" : `${API_ORIGIN}/api`;
 
 console.log("[signup] Using API base URL:", BASE_URL);
 
@@ -58,9 +60,10 @@ window.addEventListener("DOMContentLoaded", () => {
       });
 
       const data = await parseResponseSafely(response);
+      const errorMessage = getResponseErrorMessage(response, data, "Signup failed. Please try again.");
 
       if (!response.ok || data.status !== "success") {
-        throw new Error(data.message || "Signup failed. Please try again.");
+        throw new Error(errorMessage || "Signup failed. Please try again.");
       }
 
       errorMsg.style.color = "green";
@@ -94,4 +97,52 @@ async function parseResponseSafely(response) {
 
   const text = await response.text();
   return { message: text || "The server returned an empty response." };
+}
+
+function getConfiguredApiOrigin() {
+  const configuredOrigin = normalizeApiOrigin(
+    window.STUDYMATE_API_ORIGIN ||
+    document.querySelector('meta[name="studymate-api-origin"]')?.content ||
+    localStorage.getItem("studyMateApiOrigin")
+  );
+
+  return configuredOrigin || DEFAULT_REMOTE_API_ORIGIN;
+}
+
+function normalizeApiOrigin(originValue) {
+  const rawOrigin = String(originValue || "").trim();
+
+  if (!rawOrigin) {
+    return "";
+  }
+
+  const normalizedOrigin = /^https?:\/\//i.test(rawOrigin)
+    ? rawOrigin
+    : `https://${rawOrigin}`;
+
+  try {
+    return new URL(normalizedOrigin).origin;
+  } catch (error) {
+    return "";
+  }
+}
+
+function getResponseErrorMessage(response, data, fallbackMessage) {
+  const rawMessage = String(data?.message || "").trim();
+  const contentType = response.headers.get("content-type") || "";
+
+  if (looksLikeHtml(rawMessage) || contentType.includes("text/html")) {
+    if (response.status === 404) {
+      return "The deployed frontend could not find the StudyMate API route. Redeploy Netlify or point the frontend to Railway.";
+    }
+
+    return "The server returned an HTML error page instead of the expected signup response.";
+  }
+
+  return rawMessage || fallbackMessage;
+}
+
+function looksLikeHtml(value) {
+  const text = String(value || "");
+  return /<!doctype html/i.test(text) || /<html[\s>]/i.test(text);
 }

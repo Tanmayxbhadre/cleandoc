@@ -3,7 +3,9 @@ const isLocalEnvironment =
   window.location.hostname === "localhost" ||
   window.location.hostname === "127.0.0.1";
 
-const BASE_URL = isLocalEnvironment ? "http://localhost:3001/api" : "/api";
+const DEFAULT_REMOTE_API_ORIGIN = "https://study-mate-production-9634.up.railway.app";
+const API_ORIGIN = getConfiguredApiOrigin();
+const BASE_URL = isLocalEnvironment ? "http://localhost:3001/api" : `${API_ORIGIN}/api`;
 
 const STORAGE_KEYS = {
   userProfile: "studyMateUser",
@@ -1018,13 +1020,24 @@ async function fetchNoteBlob(noteId, mode) {
 
   if (response.status === 401) {
     const data = await parseResponseSafely(response);
-    handleSessionExpired(data.message || "Your session expired. Please log in again.");
-    throw new Error(data.message || "Your session expired. Please log in again.");
+    const errorMessage = getResponseErrorMessage(
+      response,
+      data,
+      "Your session expired. Please log in again."
+    );
+    handleSessionExpired(errorMessage || "Your session expired. Please log in again.");
+    throw new Error(errorMessage || "Your session expired. Please log in again.");
   }
 
   if (!response.ok) {
     const errorData = await parseResponseSafely(response);
-    throw new Error(errorData.message || "Unable to load the selected file.");
+    throw new Error(
+      getResponseErrorMessage(
+        response,
+        errorData,
+        "Unable to load the selected file."
+      )
+    );
   }
 
   return response.blob();
@@ -1181,18 +1194,23 @@ async function apiRequest(path, options = {}) {
   }
 
   const data = await parseResponseSafely(response);
+  const errorMessage = getResponseErrorMessage(
+    response,
+    data,
+    "Unable to reach the StudyMate API."
+  );
 
   if (response.status === 401) {
-    handleSessionExpired(data.message || "Your session expired. Please log in again.");
-    throw new Error(data.message || "Your session expired. Please log in again.");
+    handleSessionExpired(errorMessage || "Your session expired. Please log in again.");
+    throw new Error(errorMessage || "Your session expired. Please log in again.");
   }
 
   if (!response.ok) {
-    throw new Error(data.message || `Request failed with status ${response.status}`);
+    throw new Error(errorMessage || `Request failed with status ${response.status}`);
   }
 
   if (data.status && data.status !== "success") {
-    throw new Error(data.message || "The server returned an unexpected response.");
+    throw new Error(errorMessage || "The server returned an unexpected response.");
   }
 
   return data;
@@ -1212,6 +1230,26 @@ async function parseResponseSafely(response) {
 
   const text = await response.text();
   return { message: text || "The server returned an empty response." };
+}
+
+function getResponseErrorMessage(response, data, fallbackMessage) {
+  const rawMessage = String(data?.message || "").trim();
+  const contentType = response.headers.get("content-type") || "";
+
+  if (looksLikeHtml(rawMessage) || contentType.includes("text/html")) {
+    if (response.status === 404) {
+      return "The deployed frontend could not find the StudyMate API route. Redeploy Netlify or point the frontend to Railway.";
+    }
+
+    return "The server returned an HTML error page instead of the expected API response.";
+  }
+
+  return rawMessage || fallbackMessage;
+}
+
+function looksLikeHtml(value) {
+  const text = String(value || "");
+  return /<!doctype html/i.test(text) || /<html[\s>]/i.test(text);
 }
 
 function toggleNotesLoader(isVisible) {
@@ -1326,6 +1364,14 @@ function normalizeFilePath(filePath) {
 }
 
 function normalizeFileUrl(fileUrl, filePath) {
+  if (filePath) {
+    try {
+      return new URL(`/${filePath}`, getApiOrigin()).toString();
+    } catch (error) {
+      return `/${filePath}`;
+    }
+  }
+
   const normalizedFileUrl = String(fileUrl || "").trim();
 
   if (/^https?:\/\//i.test(normalizedFileUrl)) {
@@ -1340,14 +1386,6 @@ function normalizeFileUrl(fileUrl, filePath) {
     }
   }
 
-  if (filePath) {
-    try {
-      return new URL(`/${filePath}`, getApiOrigin()).toString();
-    } catch (error) {
-      return `/${filePath}`;
-    }
-  }
-
   return "";
 }
 
@@ -1357,6 +1395,34 @@ function getApiOrigin() {
   }
 
   return window.location.origin;
+}
+
+function getConfiguredApiOrigin() {
+  const configuredOrigin = normalizeApiOrigin(
+    window.STUDYMATE_API_ORIGIN ||
+    document.querySelector('meta[name="studymate-api-origin"]')?.content ||
+    localStorage.getItem("studyMateApiOrigin")
+  );
+
+  return configuredOrigin || DEFAULT_REMOTE_API_ORIGIN;
+}
+
+function normalizeApiOrigin(originValue) {
+  const rawOrigin = String(originValue || "").trim();
+
+  if (!rawOrigin) {
+    return "";
+  }
+
+  const normalizedOrigin = /^https?:\/\//i.test(rawOrigin)
+    ? rawOrigin
+    : `https://${rawOrigin}`;
+
+  try {
+    return new URL(normalizedOrigin).origin;
+  } catch (error) {
+    return "";
+  }
 }
 
 function normalizeFileType(fileType, fileName) {

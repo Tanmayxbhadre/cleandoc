@@ -5,6 +5,44 @@ const Note = require("../models/Note");
 
 const uploadRoot = path.join(process.cwd(), "uploads");
 
+function normalizeOrigin(originValue) {
+  const rawOrigin = String(originValue || "").trim();
+
+  if (!rawOrigin) {
+    return "";
+  }
+
+  const normalizedOrigin = /^https?:\/\//i.test(rawOrigin)
+    ? rawOrigin
+    : `https://${rawOrigin}`;
+
+  try {
+    return new URL(normalizedOrigin).origin;
+  } catch (error) {
+    return "";
+  }
+}
+
+function getConfiguredPublicOrigin() {
+  const originCandidates = [
+    process.env.PUBLIC_SERVER_URL,
+    process.env.BACKEND_PUBLIC_URL,
+    process.env.API_PUBLIC_URL,
+    process.env.APP_URL,
+    process.env.RAILWAY_STATIC_URL
+  ];
+
+  for (const candidate of originCandidates) {
+    const normalizedCandidate = normalizeOrigin(candidate);
+
+    if (normalizedCandidate) {
+      return normalizedCandidate;
+    }
+  }
+
+  return "";
+}
+
 function normalizePublicFilePath(filePath) {
   const rawPath = String(filePath || "").trim().replace(/\\/g, "/").replace(/^\/+/, "");
 
@@ -27,6 +65,12 @@ function getStoredFilePath(note) {
 }
 
 function buildRequestOrigin(req) {
+  const configuredOrigin = getConfiguredPublicOrigin();
+
+  if (configuredOrigin) {
+    return configuredOrigin;
+  }
+
   if (!req) {
     return "";
   }
