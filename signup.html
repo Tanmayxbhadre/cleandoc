@@ -3,53 +3,152 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>StudyMate - Sign Up</title>
-  <link rel="stylesheet" href="style/signup.css">
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <title>StudyMate — Sign Up</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #0d1117;
+      color: #e6edf3;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      -webkit-font-smoothing: antialiased;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 400px;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 14px;
+      padding: 2.25rem 2rem;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+    .brand-icon {
+      width: 44px; height: 44px;
+      background: linear-gradient(135deg, #4f46e5, #3b82f6);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 1.25rem;
+      color: #fff;
+    }
+    h2 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 0.35rem;
+    }
+    .tagline {
+      font-size: 0.85rem;
+      color: #8b949e;
+      text-align: center;
+      margin-bottom: 1.75rem;
+    }
+    .form-group {
+      margin-bottom: 1.1rem;
+    }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #8b949e;
+      margin-bottom: 0.35rem;
+    }
+    input {
+      width: 100%;
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 0.7rem 0.875rem;
+      color: #e6edf3;
+      font-size: 0.875rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input:focus {
+      border-color: #4f46e5;
+    }
+    button[type="submit"] {
+      width: 100%;
+      padding: 0.75rem;
+      background: #4f46e5;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      margin-top: 0.5rem;
+      transition: background 0.15s;
+    }
+    button[type="submit"]:hover {
+      background: #4338ca;
+    }
+    button[type="submit"]:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    #errorMsg {
+      font-size: 0.82rem;
+      text-align: center;
+      margin-top: 1rem;
+      min-height: 1.25rem;
+    }
+    .auth-footer {
+      text-align: center;
+      margin-top: 1.5rem;
+      font-size: 0.85rem;
+      color: #8b949e;
+    }
+    .auth-footer a {
+      color: #58a6ff;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .auth-footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
 </head>
 <body>
-  <div class="container">
-    <img src="images/studymate.svg" alt="StudyMate" class="logo">
+  <div class="auth-card">
+    <div class="brand-icon">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+      </svg>
+    </div>
     <h2>Create Account</h2>
-    <p class="tagline">Join our community of learners</p>
+    <p class="tagline">Sign up to start organizing your lab practicals</p>
 
     <form id="signupForm">
-      <input
-        type="text"
-        id="name"
-        name="name"
-        placeholder="Full Name"
-        autocomplete="name"
-        required
-      >
-      <input
-        type="email"
-        id="email"
-        name="email"
-        placeholder="Email Address"
-        autocomplete="email"
-        required
-      >
-      <input
-        type="password"
-        id="password"
-        name="password"
-        placeholder="Password"
-        autocomplete="new-password"
-        required
-      >
+      <div class="form-group">
+        <label for="name">Full Name</label>
+        <input type="text" id="name" name="name" placeholder="John Doe" autocomplete="name" required>
+      </div>
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email" placeholder="student@example.com" autocomplete="email" required>
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="At least 6 characters" autocomplete="new-password" required>
+      </div>
       <button type="submit" id="signupButton">Sign Up</button>
     </form>
 
-    <p id="errorMsg" aria-live="polite"></p>
+    <div id="errorMsg" aria-live="polite"></div>
 
-    <p class="login">
-      Already have an account? 
-      <a href="login.html">Login</a>
-    </p>
-    <p class="home-link">
-      <a href="index.html">Back to Home</a>
-    </p>
+    <div class="auth-footer">
+      Already have an account? <a href="login.html">Sign In</a>
+    </div>
   </div>
 
   <script src="script/signup.js"></script>

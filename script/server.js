@@ -2,6 +2,7 @@ const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
 const multer = require("multer");
+const path = require("path");
 require("dotenv").config();
 
 const User = require("../models/User");
@@ -150,10 +151,7 @@ async function handleLogin(req, res) {
 }
 
 app.get("/", (req, res) => {
-  res.json({
-    status: "success",
-    message: "StudyMate API is running."
-  });
+  res.sendFile(path.join(__dirname, "..", "index.html"));
 });
 
 app.get("/api", (req, res) => {
@@ -163,10 +161,10 @@ app.get("/api", (req, res) => {
   });
 });
 
-const path = require("path");
 const subjectsRouter = require("../routes/subjects");
 const practicalsRouter = require("../routes/practicals");
 const aiRouter = require("../routes/ai");
+const dropboxRouter = require("../routes/dropbox");
 
 app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
 app.use(express.static(path.join(__dirname, "..")));
@@ -180,6 +178,7 @@ app.use("/api/notes", notesRouter);
 app.use("/api/subjects", subjectsRouter);
 app.use("/api/practicals", practicalsRouter);
 app.use("/api/ai", aiRouter);
+app.use("/api/dropbox", dropboxRouter);
 
 app.use((error, req, res, next) => {
   if (error instanceof multer.MulterError) {
@@ -196,7 +195,13 @@ app.use((error, req, res, next) => {
     });
   }
 
-  if (error && error.message === "Only PDF, DOC, DOCX, JPG, PNG, GIF, and WEBP files are supported.") {
+  if (
+    error &&
+    (
+      error.message === "Only PDF, DOC, DOCX, JPG, PNG, GIF, and WEBP files are supported." ||
+      error.message === "Only documents, PDFs, images, code files, text files, and ZIP files are supported."
+    )
+  ) {
     return res.status(400).json({
       status: "error",
       message: error.message

@@ -3,173 +3,785 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>StudyMate PracticalHub | Structured Digital Lab Book</title>
-  <meta name="description" content="Replace messy Word files with a structured digital lab book for college practicals. Auto-generate college-formatted DOCX & PDF journals, track submission statuses, and prep for vivas.">
+  <title>StudyMate Dropbox</title>
+  <meta name="description" content="Simple student document dropbox with automatic practical sorting.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-</head>
-<body class="landing-body">
-  <!-- Navigation Header -->
-  <header class="site-header">
-    <div class="container header-inner">
-      <a href="index.html" class="brand" aria-label="StudyMate PracticalHub home">
-        <div class="brand-icon">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-            <path d="M8 7h8"></path>
-            <path d="M8 11h8"></path>
-            <path d="M8 15h5"></path>
-          </svg>
-        </div>
-        <div class="brand-text-container">
-          <span class="brand-text">StudyMate</span>
-          <span class="brand-badge">PracticalHub</span>
-        </div>
-      </a>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ── Reset & Base Styles ────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-      <nav class="site-nav" aria-label="Primary navigation">
-        <a href="dashboard.html" class="nav-link">Demo Dashboard</a>
-        <a href="login.html" class="nav-link">Login</a>
-        <a href="dashboard.html" class="button button-primary button-glow">Open PracticalHub</a>
-      </nav>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #0d1117;
+      color: #e6edf3;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* ── Container ──────────────────────────────────── */
+    .page-container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 4rem;
+    }
+
+    /* ── Header Nav ─────────────────────────────────── */
+    .site-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 1.25rem;
+      margin-bottom: 2rem;
+      border-bottom: 1px solid #21262d;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, #4f46e5, #3b82f6);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: #8b949e;
+    }
+
+    .user-box {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .user-info {
+      font-size: 0.82rem;
+      color: #8b949e;
+      text-align: right;
+    }
+
+    .user-name {
+      font-weight: 600;
+      color: #e6edf3;
+    }
+
+    .btn-logout {
+      background: #21262d;
+      color: #f87171;
+      border: 1px solid #30363d;
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn-logout:hover {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: rgba(239, 68, 68, 0.3);
+    }
+
+    /* ── Dropzone Card ──────────────────────────────── */
+    .dropzone-card {
+      background: #161b22;
+      border: 2px dashed #30363d;
+      border-radius: 14px;
+      padding: 2.5rem 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+      transition: border-color 0.15s, background 0.15s;
+      margin-bottom: 1.5rem;
+    }
+
+    .dropzone-card:hover,
+    .dropzone-card.drag-active {
+      border-color: #4f46e5;
+      background: rgba(79, 70, 229, 0.08);
+    }
+
+    .dropzone-card input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .drop-icon-wrap {
+      width: 52px;
+      height: 52px;
+      background: rgba(79, 70, 229, 0.15);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1rem;
+      color: #818cf8;
+    }
+
+    .drop-heading {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+
+    .drop-subtext {
+      font-size: 0.82rem;
+      color: #8b949e;
+      margin-bottom: 1rem;
+    }
+
+    .supported-badges {
+      display: flex;
+      gap: 0.4rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .badge-chip {
+      background: #21262d;
+      border: 1px solid #30363d;
+      border-radius: 99px;
+      padding: 2px 10px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #8b949e;
+    }
+
+    /* ── Status Banner ──────────────────────────────── */
+    #status-area {
+      margin-bottom: 1.5rem;
+    }
+
+    .status-alert {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .status-alert.info { background: #161b22; border: 1px solid #30363d; color: #8b949e; }
+    .status-alert.loading { background: rgba(79,70,229,0.12); border: 1px solid rgba(79,70,229,0.3); color: #a5b4fc; }
+    .status-alert.success { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); color: #34d399; }
+    .status-alert.error { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.25); color: #f87171; }
+
+    .loading-spinner {
+      width: 16px; height: 16px;
+      border: 2px solid rgba(165,180,252,0.3);
+      border-top-color: #a5b4fc;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Files List Section ─────────────────────────── */
+    .files-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+    }
+
+    .files-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .files-total-badge {
+      font-size: 0.8rem;
+      color: #8b949e;
+      background: #21262d;
+      padding: 2px 8px;
+      border-radius: 99px;
+    }
+
+    .subject-section {
+      margin-bottom: 2rem;
+    }
+
+    .subject-title-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: #818cf8;
+      margin-bottom: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .subject-title-bar::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: #21262d;
+    }
+
+    .practical-block {
+      margin-bottom: 1rem;
+    }
+
+    .practical-header {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #38bdf8;
+      margin-left: 0.25rem;
+      margin-bottom: 0.4rem;
+    }
+
+    /* ── File Item Card ─────────────────────────────── */
+    .file-card {
+      background: #161b22;
+      border: 1px solid #21262d;
+      border-radius: 10px;
+      padding: 0.875rem 1rem;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      transition: border-color 0.15s;
+    }
+
+    .file-card:hover {
+      border-color: #30363d;
+    }
+
+    .file-main-info {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .file-type-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .file-type-icon.doc { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
+    .file-type-icon.pdf { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+    .file-type-icon.img { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+    .file-type-icon.code { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+    .file-type-icon.archive { background: rgba(139, 92, 246, 0.15); color: #a78bfa; }
+    .file-type-icon.other { background: rgba(107, 114, 128, 0.15); color: #9ca3af; }
+
+    .file-details {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .file-name-text {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #e6edf3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 0.2rem;
+    }
+
+    .file-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.76rem;
+      color: #8b949e;
+      flex-wrap: wrap;
+    }
+
+    .file-tag {
+      background: #21262d;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 500;
+    }
+
+    .file-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    .btn-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.4rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s;
+      min-height: 36px;
+    }
+
+    .btn-view {
+      background: transparent;
+      color: #818cf8;
+      border: 1px solid rgba(129, 140, 248, 0.3);
+    }
+
+    .btn-view:hover {
+      background: rgba(129, 140, 248, 0.12);
+      border-color: #818cf8;
+    }
+
+    .btn-dl {
+      background: #4f46e5;
+      color: #fff;
+      border: 1px solid transparent;
+    }
+
+    .btn-dl:hover {
+      background: #4338ca;
+    }
+
+    /* ── Empty State ────────────────────────────────── */
+    .empty-placeholder {
+      text-align: center;
+      padding: 3rem 1.5rem;
+      background: #161b22;
+      border: 1px solid #21262d;
+      border-radius: 12px;
+      color: #8b949e;
+    }
+
+    .empty-placeholder svg {
+      color: #484f58;
+      margin-bottom: 0.75rem;
+    }
+
+    .empty-placeholder p {
+      font-size: 0.9rem;
+    }
+
+    /* ── Mobile Optimization ────────────────────────── */
+    @media (max-width: 480px) {
+      .page-container { padding: 1rem 0.75rem 3rem; }
+
+      .site-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+      }
+
+      .user-box {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .user-info { text-align: left; }
+
+      .dropzone-card { padding: 1.75rem 1rem; }
+
+      .file-card {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+      }
+
+      .file-main-info {
+        width: 100%;
+      }
+
+      .file-actions {
+        width: 100%;
+        justify-content: flex-end;
+        border-top: 1px solid #21262d;
+        padding-top: 0.5rem;
+      }
+
+      .btn-action {
+        flex: 1;
+        justify-content: center;
+      }
+
+      .supported-badges { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-container">
+
+  <!-- ── Header ────────────────────────────────────── -->
+  <header class="site-header">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">StudyMate Dropbox</div>
+        <div class="brand-sub">Practical & Lab Document Manager</div>
+      </div>
+    </div>
+
+    <div class="user-box">
+      <div class="user-info">
+        Logged in as <span class="user-name" id="user-display">Student</span>
+      </div>
+      <button class="btn-logout" id="btn-logout">Sign Out</button>
     </div>
   </header>
 
-  <main>
-    <!-- Hero Section -->
-    <section class="hero">
-      <div class="container hero-inner">
-        <div class="hero-badge">
-          <span class="pulse-dot"></span> Replaces messy <code>Final(2).docx</code> files forever
-        </div>
-        <h1 class="hero-title">The Structured Digital Lab Book for College Students</h1>
-        <p class="hero-subtitle">
-          Create, track, and format your engineering practicals from day one. Section-by-section lab content, automated college template exports to DOCX & PDF, status tracking, and Viva prep.
-        </p>
-        <div class="hero-actions">
-          <a href="dashboard.html" class="button button-primary button-lg button-glow">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
-            Launch PracticalHub Demo
-          </a>
-          <a href="#features" class="button button-secondary button-lg">Explore Features</a>
-        </div>
+  <!-- ── Upload Box ────────────────────────────────── -->
+  <div class="dropzone-card" id="dropzone">
+    <input type="file" id="file-input" multiple
+      accept=".doc,.docx,.pdf,.png,.jpg,.jpeg,.gif,.webp,.c,.cpp,.h,.hpp,.java,.py,.js,.html,.css,.txt,.zip"
+      aria-label="Upload lab documents">
 
-        <!-- App Preview Teaser -->
-        <div class="hero-preview-card">
-          <div class="preview-header">
-            <div class="window-controls">
-              <span class="control red"></span>
-              <span class="control yellow"></span>
-              <span class="control green"></span>
-            </div>
-            <div class="preview-title">Data Structures — Practical #7: Singly Linked List</div>
-            <div class="preview-status-pill badge-submitted">Status: Performed & Checked</div>
-          </div>
-          <div class="preview-body">
-            <div class="preview-sidebar">
-              <div class="preview-step active">1. Aim & Theory</div>
-              <div class="preview-step active">2. Algorithm</div>
-              <div class="preview-step active">3. C++ Source Code</div>
-              <div class="preview-step active">4. Output Media</div>
-              <div class="preview-step">5. Viva Notes (4)</div>
-            </div>
-            <div class="preview-content-box">
-              <div class="preview-code-header"><span>linked_list.cpp</span> <span class="action-btn">One-Click DOCX Export</span></div>
-              <pre class="preview-code"><code>struct Node {
-    int data;
-    Node* next;
-};
-void insertAtHead(Node*& head, int val) {
-    Node* n = new Node{val, head};
-    head = n;
-}</code></pre>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Core Features Section -->
-    <section class="section" id="features">
-      <div class="container">
-        <div class="section-heading text-center">
-          <span class="section-tag">Built for Engineering & Science Students</span>
-          <h2>Everything You Need for Lab Submissions</h2>
-          <p>Stop juggling loose files before deadlines. PracticalHub manages the entire practical lifecycle.</p>
-        </div>
-
-        <div class="feature-grid">
-          <article class="card feature-card">
-            <div class="feature-icon icon-blue">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
-            </div>
-            <h3>Structured Digital Pages</h3>
-            <p>Every practical has standard sections: Aim, Theory, Algorithm, Code, Output Screenshots, Conclusion, and Viva Notes.</p>
-          </article>
-
-          <article class="card feature-card">
-            <div class="feature-icon icon-green">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-            </div>
-            <h3>1-Click College DOCX & PDF</h3>
-            <p>Generate print-ready Word and PDF journals formatted with college titles, headers, roll numbers, and signature blocks.</p>
-          </article>
-
-          <article class="card feature-card">
-            <div class="feature-icon icon-purple">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-            </div>
-            <h3>Lifecycle Status Tracking</h3>
-            <p>Granular progress tracking: Performed, Checked by Faculty, Signed, Submitted, and Missing flags per subject.</p>
-          </article>
-
-          <article class="card feature-card">
-            <div class="feature-icon icon-amber">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-            </div>
-            <h3>Viva Voce Preparation</h3>
-            <p>Store conceptual Q&As and generate AI-driven Viva questions for external oral examinations.</p>
-          </article>
-
-          <article class="card feature-card">
-            <div class="feature-icon icon-rose">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
-            </div>
-            <h3>Output Gallery</h3>
-            <p>Upload lab screenshots, terminal logs, and execution outputs directly linked to your code sections.</p>
-          </article>
-
-          <article class="card feature-card">
-            <div class="feature-icon icon-indigo">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-            </div>
-            <h3>Version History</h3>
-            <p>Never lose lab edits. Revert to previous snapshots with built-in practical revision control.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- Call to Action -->
-    <section class="section section-cta">
-      <div class="container text-center">
-        <h2>Ready to upgrade your lab journal workflow?</h2>
-        <p>No installation required. Experience PracticalHub in your browser today.</p>
-        <div class="cta-actions">
-          <a href="dashboard.html" class="button button-primary button-lg button-glow">Launch Semester Dashboard</a>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <p>© 2026 StudyMate PracticalHub | Designed by Tanmay</p>
-      <p><a href="https://createwithtanmay.in" target="_blank" rel="noopener noreferrer">Connect with Developer</a></p>
+    <div class="drop-icon-wrap">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="16 16 12 12 8 16"/>
+        <line x1="12" y1="12" x2="12" y2="21"/>
+        <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/>
+      </svg>
     </div>
-  </footer>
+    <div class="drop-heading">Drop your lab documents here</div>
+    <div class="drop-subtext">or tap to select files — documents are automatically sorted into sections</div>
+
+    <div class="supported-badges">
+      <span class="badge-chip">DOC / DOCX</span>
+      <span class="badge-chip">PDF</span>
+      <span class="badge-chip">Images</span>
+      <span class="badge-chip">Code Files</span>
+      <span class="badge-chip">ZIP</span>
+    </div>
+  </div>
+
+  <!-- ── Status Message Area ───────────────────────── -->
+  <div id="status-area"></div>
+
+  <!-- ── Files Section ─────────────────────────────── -->
+  <section class="files-container">
+    <div class="files-header">
+      <h3 class="files-title">Uploaded Lab Documents</h3>
+      <span class="files-total-badge" id="total-count">0 files</span>
+    </div>
+
+    <div id="files-list">
+      <div class="empty-placeholder">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+        </svg>
+        <p>No documents uploaded yet. Upload your first file above!</p>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  /* Auth Guard */
+  const token = localStorage.getItem('studyMateToken');
+  const user  = JSON.parse(localStorage.getItem('studyMateUser') || 'null');
+
+  if (!token) {
+    window.location.href = 'login.html';
+    return;
+  }
+
+  // Set user display
+  if (user && user.name) {
+    document.getElementById('user-display').textContent = user.name;
+  }
+
+  // Logout handler
+  document.getElementById('btn-logout').addEventListener('click', () => {
+    localStorage.removeItem('studyMateToken');
+    localStorage.removeItem('studyMateUser');
+    window.location.href = 'login.html';
+  });
+
+  /* DOM refs */
+  const dropzone   = document.getElementById('dropzone');
+  const fileInput  = document.getElementById('file-input');
+  const statusArea = document.getElementById('status-area');
+  const filesList  = document.getElementById('files-list');
+  const totalCount = document.getElementById('total-count');
+
+  /* Status helper */
+  function showStatus(type, message, isLoading) {
+    if (!message) { statusArea.innerHTML = ''; return; }
+    statusArea.innerHTML = `
+      <div class="status-alert ${type}">
+        ${isLoading ? '<div class="loading-spinner"></div>' : ''}
+        <span>${escHtml(message)}</span>
+      </div>`;
+  }
+
+  /* Helpers */
+  function escHtml(str) {
+    return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function fmtBytes(bytes) {
+    if (!bytes) return '';
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+  }
+
+  function fmtDate(dateStr) {
+    if (!dateStr) return '';
+    const d = new Date(dateStr);
+    return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  }
+
+  function getFileIcon(type) {
+    const map = { document: 'doc', pdf: 'pdf', image: 'img', code: 'code', archive: 'archive' };
+    const labels = { document: 'DOC', pdf: 'PDF', image: 'IMG', code: '</>', archive: 'ZIP' };
+    const cls = map[type] || 'other';
+    const lbl = labels[type] || 'FILE';
+    return `<div class="file-type-icon ${cls}">${lbl}</div>`;
+  }
+
+  /* Load files API */
+  async function fetchUserFiles() {
+    try {
+      const res = await fetch('/api/dropbox/files', {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+
+      if (res.status === 401) {
+        localStorage.removeItem('studyMateToken');
+        window.location.href = 'login.html';
+        return;
+      }
+
+      const data = await res.json();
+      if (data.status === 'success') {
+        renderGroupedFiles(data.files || []);
+      } else {
+        throw new Error(data.message || 'Failed to fetch files');
+      }
+    } catch (err) {
+      showStatus('error', `Error loading files: ${err.message}`);
+    }
+  }
+
+  /* Render files grouped by Subject -> Practical */
+  function renderGroupedFiles(files) {
+    totalCount.textContent = `${files.length} file${files.length === 1 ? '' : 's'}`;
+
+    if (files.length === 0) {
+      filesList.innerHTML = `
+        <div class="empty-placeholder">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+          </svg>
+          <p>No documents uploaded yet. Upload your first file above!</p>
+        </div>`;
+      return;
+    }
+
+    // Grouping
+    const subjectMap = {};
+    files.forEach(f => {
+      const sKey = f.subjectKey || 'unsorted';
+      const sName = f.subjectName || 'Unsorted';
+      const pNum = f.practicalNumber;
+      const pKey = pNum != null ? `Practical ${pNum}` : 'General';
+
+      if (!subjectMap[sKey]) {
+        subjectMap[sKey] = { name: sName, practicals: {} };
+      }
+      if (!subjectMap[sKey].practicals[pKey]) {
+        subjectMap[sKey].practicals[pKey] = [];
+      }
+      subjectMap[sKey].practicals[pKey].push(f);
+    });
+
+    const definedOrder = ['data-structures', 'operating-systems', 'python-programming', 'software-engineering', 'environmental-studies', 'unsorted'];
+    const sortedSubjects = Object.entries(subjectMap).sort(([a], [b]) => {
+      const idxA = definedOrder.indexOf(a), idxB = definedOrder.indexOf(b);
+      if (idxA === -1 && idxB === -1) return a.localeCompare(b);
+      if (idxA === -1) return 1;
+      if (idxB === -1) return -1;
+      return idxA - idxB;
+    });
+
+    let html = '';
+    sortedSubjects.forEach(([, subObj]) => {
+      html += `<div class="subject-section">`;
+      html += `<div class="subject-title-bar">${escHtml(subObj.name)}</div>`;
+
+      const sortedPracs = Object.entries(subObj.practicals).sort(([a], [b]) => {
+        if (a === 'General') return 1;
+        if (b === 'General') return -1;
+        const numA = parseInt(a.replace('Practical ', '')) || 0;
+        const numB = parseInt(b.replace('Practical ', '')) || 0;
+        return numA - numB;
+      });
+
+      sortedPracs.forEach(([pracName, pracFiles]) => {
+        html += `<div class="practical-block">`;
+        if (pracName !== 'General' || Object.keys(subObj.practicals).length > 1) {
+          html += `<div class="practical-header">${escHtml(pracName)}</div>`;
+        }
+
+        pracFiles.forEach(f => {
+          const viewUrlWithToken = `${f.viewUrl}?token=${encodeURIComponent(token)}`;
+          const dlUrlWithToken = `${f.downloadUrl}?token=${encodeURIComponent(token)}`;
+          const sizeStr = fmtBytes(f.fileSize);
+          const dateStr = fmtDate(f.uploadedAt);
+
+          let sectionTag = subObj.name;
+          if (f.practicalNumber != null) {
+            sectionTag += ` / Practical ${f.practicalNumber}`;
+          } else if (subObj.name !== 'Unsorted') {
+            sectionTag += ` / General`;
+          }
+
+          html += `
+            <div class="file-card">
+              <div class="file-main-info">
+                ${getFileIcon(f.fileType)}
+                <div class="file-details">
+                  <div class="file-name-text" title="${escHtml(f.originalName)}">${escHtml(f.originalName)}</div>
+                  <div class="file-meta-row">
+                    <span class="file-tag">${escHtml(sectionTag)}</span>
+                    ${sizeStr ? `<span>${sizeStr}</span>` : ''}
+                    ${dateStr ? `<span>${dateStr}</span>` : ''}
+                  </div>
+                </div>
+              </div>
+              <div class="file-actions">
+                <a class="btn-action btn-view" href="${viewUrlWithToken}" target="_blank" rel="noopener">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                  View
+                </a>
+                <a class="btn-action btn-dl" href="${dlUrlWithToken}" download="${escHtml(f.originalName)}">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="7 10 12 15 17 10"/>
+                    <line x1="12" y1="15" x2="12" y2="3"/>
+                  </svg>
+                  Download
+                </a>
+              </div>
+            </div>`;
+        });
+
+        html += `</div>`;
+      });
+
+      html += `</div>`;
+    });
+
+    filesList.innerHTML = html;
+  }
+
+  /* Upload logic */
+  async function uploadFiles(filesListObj) {
+    if (!filesListObj || filesListObj.length === 0) return;
+
+    showStatus('loading', `Uploading ${filesListObj.length} file(s)...`, true);
+
+    const formData = new FormData();
+    Array.from(filesListObj).forEach(f => formData.append('files', f));
+
+    try {
+      const res = await fetch('/api/dropbox/upload', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`
+        },
+        body: formData
+      });
+
+      const data = await res.json();
+
+      if (res.ok && data.status === 'success') {
+        showStatus('success', `✓ Successfully uploaded and auto-sorted ${data.files.length} document(s).`);
+        await fetchUserFiles();
+        setTimeout(() => showStatus('info', ''), 4000);
+      } else {
+        throw new Error(data.message || 'Upload failed');
+      }
+    } catch (err) {
+      showStatus('error', `Upload failed: ${err.message}`);
+    }
+
+    fileInput.value = '';
+  }
+
+  /* Drag and drop handlers */
+  dropzone.addEventListener('dragover', e => {
+    e.preventDefault();
+    dropzone.classList.add('drag-active');
+  });
+
+  dropzone.addEventListener('dragleave', () => {
+    dropzone.classList.remove('drag-active');
+  });
+
+  dropzone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropzone.classList.remove('drag-active');
+    uploadFiles(e.dataTransfer.files);
+  });
+
+  fileInput.addEventListener('change', () => {
+    uploadFiles(fileInput.files);
+  });
+
+  /* Init */
+  fetchUserFiles();
+})();
+</script>
 </body>
 </html>

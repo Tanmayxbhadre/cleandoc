@@ -13,11 +13,15 @@ function sanitizeUser(user) {
 function getBearerToken(req) {
   const authorizationHeader = req.header("authorization") || "";
 
-  if (!authorizationHeader.toLowerCase().startsWith("bearer ")) {
-    return "";
+  if (authorizationHeader.toLowerCase().startsWith("bearer ")) {
+    return authorizationHeader.slice(7).trim();
   }
 
-  return authorizationHeader.slice(7).trim();
+  if (req.query && req.query.token) {
+    return String(req.query.token).trim();
+  }
+
+  return "";
 }
 
 async function requireAuthenticatedUser(req, res, next) {
@@ -50,6 +54,7 @@ async function requireAuthenticatedUser(req, res, next) {
     }
 
     req.authUser = sanitizeUser(user);
+    req.user = sanitizeUser(user);
     return next();
   } catch (error) {
     console.error("Authentication middleware error:", error);
