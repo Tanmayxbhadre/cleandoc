@@ -1,1577 +1,687 @@
-const isLocalEnvironment =
-  window.location.protocol === "file:" ||
-  window.location.hostname === "localhost" ||
-  window.location.hostname === "127.0.0.1";
+(function () {
+  // State management
+  let subjects = [];
+  let practicals = [];
+  let currentSubjectId = null;
+  let currentPracticalId = null;
+  let currentFilter = "All";
+  let userToken = localStorage.getItem("studyMateToken") || "demo-token";
 
-const DEFAULT_REMOTE_API_ORIGIN = "https://study-mate-production-9634.up.railway.app";
-const API_ORIGIN = getConfiguredApiOrigin();
-const BASE_URL = isLocalEnvironment ? "http://localhost:3001/api" : `${API_ORIGIN}/api`;
+  // Initial Mock Seed Data
+  const initialSubjects = [
+    { id: "sub-1", name: "Data Structures", code: "CS201", totalPracticals: 10, colorCode: "#3b82f6" },
+    { id: "sub-2", name: "Operating Systems", code: "CS202", totalPracticals: 8, colorCode: "#10b981" },
+    { id: "sub-3", name: "Python Programming", code: "CS203", totalPracticals: 12, colorCode: "#f59e0b" },
+    { id: "sub-4", name: "Software Engineering", code: "CS204", totalPracticals: 8, colorCode: "#8b5cf6" },
+    { id: "sub-5", name: "Environmental Studies", code: "EVS101", totalPracticals: 5, colorCode: "#ec4899" }
+  ];
 
-const STORAGE_KEYS = {
-  userProfile: "studyMateUser",
-  sessionToken: "studyMateToken",
-  currentUser: "currentUser"
-};
+  const initialPracticals = [
+    {
+      id: "prac-1",
+      subjectId: "sub-1",
+      number: 1,
+      title: "Array Operations & Dynamic Allocation",
+      aim: "To implement basic array operations (insertion, deletion, traversal) with dynamic memory allocation in C++.",
+      theory: "An array is a linear data structure containing contiguous memory locations. Dynamic allocation using 'new' operator allows runtime size adjustment on the heap.",
+      algorithm: "1. Prompt user for array size N.\n2. Allocate dynamic array using 'int* arr = new int[N]'.\n3. Implement insertion at index and deletion.\n4. Display elements and free memory using 'delete[] arr'.",
+      code: "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n = 5;\n    int* arr = new int[n]{10, 20, 30, 40, 50};\n    cout << \"Array elements: \";\n    for(int i=0; i<n; i++) cout << arr[i] << \" \";\n    delete[] arr;\n    return 0;\n}",
+      codeLanguage: "cpp",
+      conclusion: "Array operations successfully executed with proper memory cleanup.",
+      status: "Submitted",
+      performed: true,
+      checked: true,
+      signed: true,
+      submitted: true,
+      vivaNotes: [
+        { question: "What is contiguous memory allocation?", answer: "Memory locations are assigned side-by-side without gaps.", important: true }
+      ],
+      outputImages: [],
+      versions: [{ versionNumber: 1, createdAt: new Date() }]
+    },
+    {
+      id: "prac-2",
+      subjectId: "sub-1",
+      number: 2,
+      title: "Singly Linked List Implementation",
+      aim: "To implement Singly Linked List supporting insertHead, insertTail, and deleteNode operations.",
+      theory: "Linked List consists of nodes containing data and a pointer to the next node, offering dynamic sizing without memory reallocation cost.",
+      algorithm: "1. Define Node structure {int data; Node* next}.\n2. Create Head pointer initialized to NULL.\n3. Traverse using temp pointer until temp->next is NULL.",
+      code: "#include <iostream>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node* next;\n};\n\nvoid insertHead(Node*& head, int val) {\n    Node* temp = new Node{val, head};\n    head = temp;\n}\n\nint main() {\n    Node* head = NULL;\n    insertHead(head, 100);\n    insertHead(head, 200);\n    cout << \"Head Node Data: \" << head->data << endl;\n    return 0;\n}",
+      codeLanguage: "cpp",
+      conclusion: "Singly Linked List verified successfully with zero memory leaks.",
+      status: "Checked",
+      performed: true,
+      checked: true,
+      signed: true,
+      submitted: false,
+      vivaNotes: [
+        { question: "What is time complexity of insertion at head in Linked List?", answer: "O(1) constant time.", important: true }
+      ],
+      outputImages: [],
+      versions: [{ versionNumber: 1, createdAt: new Date() }]
+    },
+    {
+      id: "prac-3",
+      subjectId: "sub-1",
+      number: 3,
+      title: "Stack Implementation using Array",
+      aim: "To design and test LIFO Stack operations (Push, Pop, Peek, isEmpty, isFull).",
+      theory: "Stack follows Last-In-First-Out (LIFO) principle. Top variable tracks index of the most recently inserted element.",
+      algorithm: "1. Initialize top = -1.\n2. Push: Check if top == MAX-1. If not, top++ and arr[top] = val.\n3. Pop: Check if top == -1. If not, return arr[top--].",
+      code: "#include <iostream>\n#define MAX 100\nusing namespace std;\n\nclass Stack {\n    int top;\n    int arr[MAX];\npublic:\n    Stack() { top = -1; }\n    void push(int x) { if(top<MAX-1) arr[++top] = x; }\n    int pop() { return (top>=0) ? arr[top--] : -1; }\n};",
+      codeLanguage: "cpp",
+      conclusion: "Stack LIFO operations verified.",
+      status: "Draft",
+      performed: true,
+      checked: false,
+      signed: false,
+      submitted: false,
+      vivaNotes: [],
+      outputImages: [],
+      versions: []
+    },
+    {
+      id: "prac-4",
+      subjectId: "sub-2",
+      number: 1,
+      title: "FCFS & SJF CPU Scheduling Algorithms",
+      aim: "To simulate First Come First Serve (FCFS) and Shortest Job First (SJF) scheduling and calculate average waiting time.",
+      theory: "CPU scheduling determines process order. FCFS is non-preemptive, while SJF selects process with minimal burst time.",
+      algorithm: "1. Input Arrival Time and Burst Time for N processes.\n2. Sort processes by Burst Time for SJF.\n3. Calculate Completion Time, Turnaround Time = CT - AT, Waiting Time = TAT - BT.",
+      code: "#include <iostream>\nusing namespace std;\nint main() {\n    int bt[] = {6, 8, 7, 3};\n    int n = 4;\n    int wt[4]; wt[0] = 0;\n    for(int i=1; i<n; i++) wt[i] = wt[i-1] + bt[i-1];\n    cout << \"FCFS Average WT calculated.\" << endl;\n    return 0;\n}",
+      codeLanguage: "cpp",
+      conclusion: "SJF proved lower average waiting time than FCFS.",
+      status: "Performed",
+      performed: true,
+      checked: false,
+      signed: false,
+      submitted: false,
+      vivaNotes: [],
+      outputImages: [],
+      versions: []
+    }
+  ];
 
-const appState = {
-  user: null,
-  token: "",
-  notes: [],
-  activeNoteId: null,
-  activePreviewUrl: "",
-  isLoading: true,
-  loadError: "",
-  searchQuery: "",
-  filterMode: "all",
-  sortOrder: "latest"
-};
+  // DOM Elements
+  const viewDashboard = document.getElementById("view-dashboard");
+  const viewSubject = document.getElementById("view-subject");
+  const viewEditor = document.getElementById("view-editor");
 
-const elements = {
-  sidebar: document.getElementById("sidebar"),
-  overlay: document.getElementById("overlay"),
-  menuToggle: document.getElementById("menuToggle"),
-  navItems: Array.from(document.querySelectorAll(".nav-item")),
-  userDisplay: document.getElementById("userDisplay"),
-  userMeta: document.getElementById("userMeta"),
-  userAvatar: document.getElementById("userAvatar"),
-  settingsUserName: document.getElementById("settingsUserName"),
-  settingsStorage: document.getElementById("settingsStorage"),
-  logoutButton: document.getElementById("logoutButton"),
-  totalNotes: document.getElementById("totalNotes"),
-  uploadCount: document.getElementById("uploadCount"),
-  favoriteCount: document.getElementById("favoriteCount"),
-  activityCount: document.getElementById("activityCount"),
-  heroNotesCount: document.getElementById("heroNotesCount"),
-  heroFavoriteCount: document.getElementById("heroFavoriteCount"),
-  heroActivityCount: document.getElementById("heroActivityCount"),
-  notesList: document.getElementById("notesList"),
-  notesMessage: document.getElementById("notesMessage"),
-  notesLoader: document.getElementById("notesLoader"),
-  refreshNotesButton: document.getElementById("refreshNotesButton"),
-  notesSearchInput: document.getElementById("notesSearchInput"),
-  notesFilter: document.getElementById("notesFilter"),
-  notesSort: document.getElementById("notesSort"),
-  createNoteForm: document.getElementById("createNoteForm"),
-  noteTitle: document.getElementById("noteTitle"),
-  noteContent: document.getElementById("noteContent"),
-  noteFavorite: document.getElementById("noteFavorite"),
-  createNoteButton: document.getElementById("createNoteButton"),
-  uploadForm: document.getElementById("uploadForm"),
-  uploadTitle: document.getElementById("uploadTitle"),
-  uploadFavorite: document.getElementById("uploadFavorite"),
-  uploadDropzone: document.getElementById("uploadDropzone"),
-  uploadFileInput: document.getElementById("uploadFileInput"),
-  chooseFileButton: document.getElementById("chooseFileButton"),
-  uploadFileButton: document.getElementById("uploadFileButton"),
-  uploadFileHint: document.getElementById("uploadFileHint"),
-  uploadMessage: document.getElementById("uploadMessage"),
-  aiQuestion: document.getElementById("aiQuestion"),
-  askAiButton: document.getElementById("askAiButton"),
-  aiResponse: document.getElementById("aiResponse"),
-  noteModal: document.getElementById("noteModal"),
-  modalTitle: document.getElementById("modalTitle"),
-  modalDate: document.getElementById("modalDate"),
-  modalTypeBadge: document.getElementById("modalTypeBadge"),
-  modalFileMeta: document.getElementById("modalFileMeta"),
-  modalFileName: document.getElementById("modalFileName"),
-  modalFileInfo: document.getElementById("modalFileInfo"),
-  modalPreviewBody: document.getElementById("modalPreviewBody"),
-  modalMessage: document.getElementById("modalMessage"),
-  modalFavoriteButton: document.getElementById("modalFavoriteButton"),
-  modalOpenFileButton: document.getElementById("modalOpenFileButton"),
-  modalDownloadButton: document.getElementById("modalDownloadButton"),
-  closeModalButton: document.getElementById("closeModalButton"),
-  closeEditorButton: document.getElementById("closeEditorButton"),
-  toastStack: document.getElementById("toastStack"),
-  statCards: Array.from(document.querySelectorAll("[data-stat-card]"))
-};
+  const sidebarSubjectList = document.getElementById("sidebar-subject-list");
+  const dashboardSubjectGrid = document.getElementById("dashboard-subject-grid");
+  const practicalsListContainer = document.getElementById("practicals-list-container");
 
-console.log("[dashboard] Using API base URL:", BASE_URL);
-
-window.addEventListener("DOMContentLoaded", () => {
-  initDashboard().catch(error => {
-    console.error("[dashboard] Failed to initialize dashboard:", error);
-    appState.isLoading = false;
-    appState.loadError = "Unable to load notes";
-    renderDashboard();
-    renderAiPlaceholder();
-    showStatus(elements.notesMessage, error.message || "Unable to load notes right now.", "error", {
-      persist: true
-    });
-  });
-});
-
-window.addEventListener("beforeunload", () => {
-  revokeActivePreviewUrl();
-});
-
-async function initDashboard() {
-  const user = getActiveUser();
-  const token = getSessionToken();
-
-  if (!user || !user.id || !token) {
-    handleSessionExpired("Please log in to continue.");
-    return;
+  // Load Initial Local Storage or state
+  function loadLocalState() {
+    const savedSubs = localStorage.getItem("pm_subjects");
+    const savedPracs = localStorage.getItem("pm_practicals");
+    subjects = savedSubs ? JSON.parse(savedSubs) : initialSubjects;
+    practicals = savedPracs ? JSON.parse(savedPracs) : initialPracticals;
   }
 
-  appState.user = user;
-  appState.token = token;
-
-  bindEvents();
-  renderUserProfile();
-  renderAiPlaceholder();
-  renderLoadingState();
-  await fetchNotes({ showLoader: true });
-}
-
-function bindEvents() {
-  elements.menuToggle?.addEventListener("click", toggleSidebar);
-  elements.overlay?.addEventListener("click", closeSidebar);
-  elements.logoutButton?.addEventListener("click", handleLogout);
-  elements.refreshNotesButton?.addEventListener("click", () => {
-    void fetchNotes({
-      showLoader: true,
-      toastMessage: "Notes refreshed successfully."
-    });
-  });
-
-  elements.notesSearchInput?.addEventListener("input", event => {
-    appState.searchQuery = String(event.target.value || "").trim().toLowerCase();
-    renderNotes();
-  });
-
-  elements.notesFilter?.addEventListener("change", event => {
-    appState.filterMode = String(event.target.value || "all");
-    renderNotes();
-  });
-
-  elements.notesSort?.addEventListener("change", event => {
-    appState.sortOrder = String(event.target.value || "latest");
-    renderNotes();
-  });
-
-  elements.createNoteForm?.addEventListener("submit", event => {
-    void handleCreateNote(event);
-  });
-
-  elements.uploadForm?.addEventListener("submit", event => {
-    void handleUploadFile(event);
-  });
-
-  elements.chooseFileButton?.addEventListener("click", () => {
-    elements.uploadFileInput?.click();
-  });
-
-  elements.uploadFileInput?.addEventListener("change", () => {
-    updateSelectedFileHint(elements.uploadFileInput.files[0] || null);
-  });
-
-  elements.uploadDropzone?.addEventListener("click", event => {
-    const clickedButton = event.target.closest("button");
-
-    if (!clickedButton) {
-      elements.uploadFileInput?.click();
-    }
-  });
-
-  for (const eventName of ["dragenter", "dragover"]) {
-    elements.uploadDropzone?.addEventListener(eventName, event => {
-      event.preventDefault();
-      elements.uploadDropzone.classList.add("is-dragover");
-    });
+  function saveLocalState() {
+    localStorage.setItem("pm_subjects", JSON.stringify(subjects));
+    localStorage.setItem("pm_practicals", JSON.stringify(practicals));
   }
 
-  for (const eventName of ["dragleave", "dragend", "drop"]) {
-    elements.uploadDropzone?.addEventListener(eventName, event => {
-      event.preventDefault();
-      elements.uploadDropzone.classList.remove("is-dragover");
-    });
+  // Fetch API with Fallback
+  async function apiFetch(endpoint, options = {}) {
+    try {
+      const res = await fetch(endpoint, {
+        ...options,
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${userToken}`,
+          ...options.headers
+        }
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    } catch (err) {
+      console.warn("API fallback to local state for endpoint:", endpoint);
+      return null;
+    }
   }
 
-  elements.uploadDropzone?.addEventListener("drop", event => {
-    const files = Array.from(event.dataTransfer?.files || []);
-    const firstFile = files[0] || null;
+  // Navigation Logic
+  function showView(viewName) {
+    viewDashboard.classList.add("hidden");
+    viewSubject.classList.add("hidden");
+    viewEditor.classList.add("hidden");
 
-    if (!firstFile || !elements.uploadFileInput) {
-      return;
+    document.querySelectorAll(".sidebar-item").forEach(item => item.classList.remove("active"));
+
+    if (viewName === "dashboard") {
+      viewDashboard.classList.remove("hidden");
+      document.getElementById("nav-dashboard").classList.add("active");
+      renderDashboard();
+    } else if (viewName === "subject") {
+      viewSubject.classList.remove("hidden");
+      renderSubjectPage();
+    } else if (viewName === "editor") {
+      viewEditor.classList.remove("hidden");
+      renderEditor();
     }
-
-    const transfer = new DataTransfer();
-    transfer.items.add(firstFile);
-    elements.uploadFileInput.files = transfer.files;
-    updateSelectedFileHint(firstFile);
-  });
-
-  elements.notesList?.addEventListener("click", event => {
-    void handleNotesListClick(event);
-  });
-
-  for (const item of elements.navItems) {
-    item.addEventListener("click", () => handleNavigation(item));
   }
 
-  elements.askAiButton?.addEventListener("click", handleAskAi);
-  elements.aiQuestion?.addEventListener("keydown", event => {
-    if (event.key === "Enter") {
-      event.preventDefault();
-      handleAskAi();
-    }
-  });
-
-  elements.closeModalButton?.addEventListener("click", closeNoteModal);
-  elements.closeEditorButton?.addEventListener("click", closeNoteModal);
-  elements.modalFavoriteButton?.addEventListener("click", () => {
-    if (appState.activeNoteId) {
-      void toggleFavorite(appState.activeNoteId, elements.modalFavoriteButton);
-    }
-  });
-  elements.modalOpenFileButton?.addEventListener("click", () => {
-    void openPreviewInNewTab();
-  });
-  elements.modalDownloadButton?.addEventListener("click", () => {
-    if (appState.activeNoteId) {
-      const note = findNoteById(appState.activeNoteId);
-
-      if (note) {
-        void downloadNote(note.id, elements.modalDownloadButton);
-      }
-    }
-  });
-  elements.noteModal?.addEventListener("cancel", event => {
-    event.preventDefault();
-    closeNoteModal();
-  });
-}
-
-function getActiveUser() {
-  const storedProfile = safeJsonParse(localStorage.getItem(STORAGE_KEYS.userProfile));
-  const fallbackEmail = localStorage.getItem(STORAGE_KEYS.currentUser);
-
-  if (storedProfile && typeof storedProfile === "object" && storedProfile.id) {
+  // Calculate Progress Stats
+  function getSubjectProgress(subjectId) {
+    const subPracs = practicals.filter(p => p.subjectId === subjectId);
+    const subObj = subjects.find(s => s.id === subjectId || s._id === subjectId);
+    const total = subObj ? (subObj.totalPracticals || 10) : 10;
+    const completed = subPracs.filter(p => p.submitted || p.signed || p.checked).length;
     return {
-      id: String(storedProfile.id),
-      name: storedProfile.name || buildDisplayName(storedProfile.email || fallbackEmail || "Student"),
-      email: storedProfile.email || fallbackEmail || ""
+      total,
+      completed,
+      percentage: Math.min(100, Math.round((completed / total) * 100))
     };
   }
 
-  return null;
-}
+  // Render Dashboard
+  function renderDashboard() {
+    // Render overall stats
+    let totalAssigned = 0;
+    let totalCompleted = 0;
 
-function getSessionToken() {
-  return String(localStorage.getItem(STORAGE_KEYS.sessionToken) || "").trim();
-}
+    subjects.forEach(s => {
+      const p = getSubjectProgress(s.id || s._id);
+      totalAssigned += p.total;
+      totalCompleted += p.completed;
+    });
 
-function renderUserProfile() {
-  const displayName = appState.user?.name || "Student";
-  const email = appState.user?.email || "";
+    const overallPct = totalAssigned > 0 ? Math.round((totalCompleted / totalAssigned) * 100) : 0;
+    document.getElementById("overall-progress-percentage").innerText = `${overallPct}%`;
+    document.getElementById("overall-submitted-count").innerText = `${totalCompleted} / ${totalAssigned} Practicals Completed`;
 
-  if (elements.userDisplay) {
-    elements.userDisplay.textContent = displayName;
+    // Render Subject Cards
+    dashboardSubjectGrid.innerHTML = "";
+    subjects.forEach(s => {
+      const prog = getSubjectProgress(s.id || s._id);
+      const card = document.createElement("div");
+      card.className = "subject-card";
+      card.onclick = () => openSubject(s.id || s._id);
+
+      card.innerHTML = `
+        <div class="subject-top">
+          <span class="subject-code">${s.code}</span>
+          <span style="font-size:0.85rem; font-weight:700; color:#38bdf8;">${prog.percentage}%</span>
+        </div>
+        <div class="subject-name">${s.name}</div>
+        <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:0.5rem;">
+          ${prog.completed} of ${prog.total} Completed
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" style="width: ${prog.percentage}%;"></div>
+        </div>
+      `;
+      dashboardSubjectGrid.appendChild(card);
+    });
+
+    // Render Sidebar Subjects
+    renderSidebarSubjects();
   }
 
-  if (elements.userMeta) {
-    elements.userMeta.textContent = email || "Workspace owner";
+  function renderSidebarSubjects() {
+    sidebarSubjectList.innerHTML = "";
+    subjects.forEach(s => {
+      const item = document.createElement("a");
+      item.className = `sidebar-item ${currentSubjectId === (s.id || s._id) ? "active" : ""}`;
+      item.innerText = `${s.code} - ${s.name}`;
+      item.onclick = (e) => {
+        e.preventDefault();
+        openSubject(s.id || s._id);
+      };
+      sidebarSubjectList.appendChild(item);
+    });
   }
 
-  if (elements.settingsUserName) {
-    elements.settingsUserName.textContent = email ? `${displayName} (${email})` : displayName;
+  // Open Subject Page
+  function openSubject(subjectId) {
+    currentSubjectId = subjectId;
+    showView("subject");
   }
 
-  if (elements.settingsStorage) {
-    elements.settingsStorage.textContent = "Protected Notes API + MongoDB";
-  }
+  // Render Subject Page
+  function renderSubjectPage() {
+    const sub = subjects.find(s => (s.id || s._id) === currentSubjectId) || subjects[0];
+    if (!sub) return;
 
-  if (elements.userAvatar) {
-    elements.userAvatar.textContent = displayName.charAt(0).toUpperCase();
-  }
-}
+    document.getElementById("subject-detail-code").innerText = sub.code;
+    document.getElementById("subject-detail-name").innerText = sub.name;
+    const prog = getSubjectProgress(sub.id || sub._id);
+    document.getElementById("subject-detail-meta").innerText = `${prog.completed} of ${prog.total} Practicals Completed (${prog.percentage}%)`;
 
-function renderLoadingState() {
-  appState.isLoading = true;
-  toggleNotesLoader(true);
-  clearStatus(elements.notesMessage);
+    // Filter practicals
+    const subPracs = practicals.filter(p => p.subjectId === (sub.id || sub._id));
+    const searchVal = (document.getElementById("search-practicals-input").value || "").toLowerCase();
 
-  for (const card of elements.statCards) {
-    card.classList.add("is-loading");
-  }
-
-  const skeletonCards = Array.from({ length: 6 }, (_, index) => `
-    <article class="note-card is-loading" aria-hidden="true">
-      <div class="skeleton-line" style="width:${74 - index * 4}%; margin-bottom: 16px;"></div>
-      <div class="skeleton-line" style="width:42%; margin-bottom: 12px;"></div>
-      <div class="skeleton-line" style="width:94%; margin-bottom: 10px;"></div>
-      <div class="skeleton-line" style="width:84%; margin-bottom: 18px;"></div>
-      <div class="skeleton-line" style="width:100%;"></div>
-    </article>
-  `).join("");
-
-  if (elements.notesList) {
-    elements.notesList.innerHTML = skeletonCards;
-  }
-}
-
-async function fetchNotes(options = {}) {
-  const {
-    showLoader = true,
-    toastMessage = ""
-  } = options;
-  const previousNotes = [...appState.notes];
-
-  if (showLoader) {
-    renderLoadingState();
-  }
-
-  try {
-    const data = await apiRequest("/notes");
-
-    if (!Array.isArray(data.notes)) {
-      throw new Error("The server returned an invalid notes response.");
-    }
-
-    appState.notes = data.notes
-      .map(normalizeNote)
-      .filter(note => Boolean(note.id));
-    appState.isLoading = false;
-    appState.loadError = "";
-    clearStatus(elements.notesMessage);
-    renderDashboard();
-
-    if (toastMessage) {
-      showToast(toastMessage, "success");
-    }
-  } catch (error) {
-    console.error("[dashboard] Failed to fetch notes:", error);
-    appState.notes = previousNotes;
-    appState.isLoading = false;
-    appState.loadError = error.message || "Unable to load notes";
-    renderDashboard();
-    showStatus(elements.notesMessage, appState.loadError, "error", { persist: true });
-  }
-}
-
-function renderDashboard() {
-  toggleNotesLoader(false);
-  updateStats();
-  renderNotes();
-
-  for (const card of elements.statCards) {
-    card.classList.remove("is-loading");
-  }
-}
-
-function updateStats() {
-  const totalNotes = appState.notes.length;
-  const uploadCount = appState.notes.filter(note => Boolean(note.fileUrl)).length;
-  const favoriteCount = appState.notes.filter(note => Boolean(note.isFavorite)).length;
-  const activityCount = countRecentActivity(appState.notes);
-
-  if (elements.totalNotes) {
-    elements.totalNotes.textContent = String(totalNotes);
-  }
-
-  if (elements.uploadCount) {
-    elements.uploadCount.textContent = String(uploadCount);
-  }
-
-  if (elements.favoriteCount) {
-    elements.favoriteCount.textContent = String(favoriteCount);
-  }
-
-  if (elements.activityCount) {
-    elements.activityCount.textContent = String(activityCount);
-  }
-
-  if (elements.heroNotesCount) {
-    elements.heroNotesCount.textContent = String(totalNotes);
-  }
-
-  if (elements.heroFavoriteCount) {
-    elements.heroFavoriteCount.textContent = String(favoriteCount);
-  }
-
-  if (elements.heroActivityCount) {
-    elements.heroActivityCount.textContent = String(activityCount);
-  }
-}
-
-function getVisibleNotes() {
-  const query = appState.searchQuery;
-
-  return [...appState.notes]
-    .filter(note => {
-      if (appState.filterMode === "favorites" && !note.isFavorite) {
+    const filtered = subPracs.filter(p => {
+      if (currentFilter !== "All" && p.status !== currentFilter) {
+        if (currentFilter === "Performed" && !p.performed) return false;
+        if (currentFilter === "Checked" && !p.checked) return false;
+        if (currentFilter === "Signed" && !p.signed) return false;
+        if (currentFilter === "Submitted" && !p.submitted) return false;
+      }
+      if (searchVal && !p.title.toLowerCase().includes(searchVal) && !p.aim.toLowerCase().includes(searchVal)) {
         return false;
       }
-
-      if (query && !String(note.title || "").toLowerCase().includes(query)) {
-        return false;
-      }
-
       return true;
-    })
-    .sort((firstNote, secondNote) => {
-      const firstDate = new Date(firstNote.createdAt).getTime();
-      const secondDate = new Date(secondNote.createdAt).getTime();
-
-      return appState.sortOrder === "oldest"
-        ? firstDate - secondDate
-        : secondDate - firstDate;
     });
-}
 
-function renderNotes() {
-  if (!elements.notesList || appState.isLoading) {
-    return;
-  }
+    practicalsListContainer.innerHTML = "";
+    if (filtered.length === 0) {
+      practicalsListContainer.innerHTML = `<div style="text-align:center; padding:3rem; color:var(--text-muted);">No practicals found matching filter criteria.</div>`;
+      return;
+    }
 
-  const visibleNotes = getVisibleNotes();
+    filtered.sort((a, b) => a.number - b.number).forEach(p => {
+      const row = document.createElement("div");
+      row.className = "practical-row";
 
-  if (appState.notes.length === 0) {
-    const title = appState.loadError ? "Unable to load notes" : "No notes yet";
-    const message = appState.loadError
-      ? "We could not fetch your notes from the backend. Try refreshing in a moment."
-      : "No notes yet. Upload or create one.";
+      const badgeClass = `badge-${(p.status || "Draft").toLowerCase().replace(/\s+/g, "")}`;
 
-    elements.notesList.innerHTML = `
-      <div class="empty-state">
-        <svg><use href="#icon-file"></use></svg>
-        <strong>${title}</strong>
-        <p>${message}</p>
-      </div>
-    `;
-    return;
-  }
-
-  if (visibleNotes.length === 0) {
-    elements.notesList.innerHTML = `
-      <div class="empty-state">
-        <svg><use href="#icon-notes"></use></svg>
-        <strong>No matching notes found</strong>
-        <p>Try a different search term or switch back to all notes.</p>
-      </div>
-    `;
-    return;
-  }
-
-  elements.notesList.innerHTML = visibleNotes.map(note => {
-    const hasFile = Boolean(note.fileUrl);
-    const typeLabel = getNoteTypeLabel(note);
-    const summary = hasFile
-      ? escapeHtml(note.fileName || "Uploaded file")
-      : escapeHtml(createExcerpt(note.content, 165) || "No preview available yet.");
-
-    return `
-      <article class="note-card" data-note-id="${escapeHtml(note.id)}">
-        ${note.isFavorite ? `
-          <div class="note-card__top">
-            <span class="note-card__badge">
-              <svg><use href="#icon-heart"></use></svg>
-              <span>Favorite</span>
-            </span>
+      row.innerHTML = `
+        <div class="practical-info">
+          <div class="practical-num">#${p.number}</div>
+          <div>
+            <div class="practical-title-text">${p.title}</div>
+            <div style="font-size:0.8rem; color:var(--text-muted); line-height:1.3; margin-top:2px;">
+              ${(p.aim || "No aim set").slice(0, 75)}...
+            </div>
           </div>
-        ` : ""}
-
-        <div>
-          <h4>${escapeHtml(note.title)}</h4>
-          <p class="note-card__date">${escapeHtml(formatDate(note.createdAt))}</p>
         </div>
 
-        <p class="note-card__meta">
-          <strong>${escapeHtml(typeLabel)}</strong>
-          ${hasFile ? `<span>${escapeHtml(formatFileSize(note.fileSize))}</span>` : ""}
-        </p>
-
-        ${hasFile
-          ? `<p class="note-card__file">${summary}</p>`
-          : `<p class="note-card__summary">${summary}</p>`}
-
-        ${hasFile ? `
-          <a
-            class="note-card__link"
-            href="${escapeHtml(note.fileUrl)}"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Open uploaded file
-          </a>
-        ` : ""}
-
-        <div class="note-card__actions">
-          <button class="ghost-button" type="button" data-note-action="view" data-note-id="${escapeHtml(note.id)}">
-            <svg><use href="#icon-eye"></use></svg>
-            <span>View</span>
-          </button>
-          ${hasFile ? `
-            <button class="ghost-button" type="button" data-note-action="download" data-note-id="${escapeHtml(note.id)}">
-              <svg><use href="#icon-download"></use></svg>
-              <span>Download</span>
-            </button>
-          ` : ""}
-          <button
-            class="ghost-button favorite-button ${note.isFavorite ? "is-active" : ""}"
-            type="button"
-            data-note-action="favorite"
-            data-note-id="${escapeHtml(note.id)}"
-          >
-            <svg><use href="#icon-star"></use></svg>
-            <span>${note.isFavorite ? "Favorited" : "Favorite"}</span>
-          </button>
-          <button class="danger-button" type="button" data-note-action="delete" data-note-id="${escapeHtml(note.id)}">
-            <svg><use href="#icon-trash"></use></svg>
-            <span>Delete</span>
-          </button>
+        <div style="display:flex; align-items:center; gap:1rem;">
+          <span class="badge ${badgeClass}">${p.status || "Draft"}</span>
+          <div class="practical-flags">
+            <label class="flag-checkbox"><input type="checkbox" ${p.performed ? "checked" : ""} data-id="${p.id}" data-flag="performed"> Performed</label>
+            <label class="flag-checkbox"><input type="checkbox" ${p.checked ? "checked" : ""} data-id="${p.id}" data-flag="checked"> Checked</label>
+            <label class="flag-checkbox"><input type="checkbox" ${p.signed ? "checked" : ""} data-id="${p.id}" data-flag="signed"> Signed</label>
+            <label class="flag-checkbox"><input type="checkbox" ${p.submitted ? "checked" : ""} data-id="${p.id}" data-flag="submitted"> Submitted</label>
+          </div>
+          <button class="button button-secondary button-sm btn-edit-prac" data-id="${p.id}">Edit</button>
+          <button class="button button-primary button-sm btn-docx-prac" data-id="${p.id}">DOCX</button>
         </div>
-      </article>
-    `;
-  }).join("");
-}
+      `;
+      practicalsListContainer.appendChild(row);
+    });
 
-async function handleCreateNote(event) {
-  event.preventDefault();
+    // Event listeners for checkboxes & buttons inside rows
+    practicalsListContainer.querySelectorAll("input[type=checkbox]").forEach(cb => {
+      cb.onchange = (e) => {
+        const pId = e.target.getAttribute("data-id");
+        const flag = e.target.getAttribute("data-flag");
+        toggleFlag(pId, flag, e.target.checked);
+      };
+    });
 
-  if (!elements.createNoteForm?.reportValidity()) {
-    return;
+    practicalsListContainer.querySelectorAll(".btn-edit-prac").forEach(btn => {
+      btn.onclick = () => openPracticalEditor(btn.getAttribute("data-id"));
+    });
+
+    practicalsListContainer.querySelectorAll(".btn-docx-prac").forEach(btn => {
+      btn.onclick = () => exportSingleDocx(btn.getAttribute("data-id"));
+    });
   }
 
-  const title = String(elements.noteTitle?.value || "").trim();
-  const content = String(elements.noteContent?.value || "").trim();
-  const isFavorite = Boolean(elements.noteFavorite?.checked);
+  // Toggle Flag Logic
+  function toggleFlag(pId, flag, val) {
+    const p = practicals.find(item => item.id === pId || item._id === pId);
+    if (!p) return;
+    p[flag] = val;
 
-  if (!title || !content) {
-    showToast("Please enter both a title and note content.", "error");
-    return;
+    // Update overall status string
+    if (p.submitted) p.status = "Submitted";
+    else if (p.signed) p.status = "Signed";
+    else if (p.checked) p.status = "Checked";
+    else if (p.performed) p.status = "Performed";
+    else p.status = "Draft";
+
+    saveLocalState();
+    renderSubjectPage();
   }
 
-  if (elements.createNoteButton) {
-    elements.createNoteButton.disabled = true;
+  // Open Practical Editor
+  function openPracticalEditor(pId) {
+    currentPracticalId = pId;
+    showView("editor");
   }
 
-  try {
-    const data = await apiRequest("/notes/create", {
+  // Render Editor
+  function renderEditor() {
+    const p = practicals.find(item => item.id === currentPracticalId || item._id === currentPracticalId);
+    if (!p) return;
+
+    document.getElementById("editor-practical-title").innerText = `Practical #${p.number}: ${p.title}`;
+
+    const badge = document.getElementById("editor-status-badge");
+    badge.innerText = p.status || "Draft";
+    badge.className = `badge badge-${(p.status || "Draft").toLowerCase().replace(/\s+/g, "")}`;
+
+    document.getElementById("flag-performed").checked = !!p.performed;
+    document.getElementById("flag-checked").checked = !!p.checked;
+    document.getElementById("flag-signed").checked = !!p.signed;
+    document.getElementById("flag-submitted").checked = !!p.submitted;
+
+    document.getElementById("input-aim").value = p.aim || "";
+    document.getElementById("input-theory").value = p.theory || "";
+    document.getElementById("input-algorithm").value = p.algorithm || "";
+    document.getElementById("input-code").value = p.code || "";
+    document.getElementById("select-language").value = p.codeLanguage || "cpp";
+    document.getElementById("input-conclusion").value = p.conclusion || "";
+
+    renderVivaNotes(p.vivaNotes || []);
+    renderOutputGallery(p.outputImages || []);
+    renderVersionTimeline(p.versions || []);
+  }
+
+  // Save Current Editor Data
+  function saveCurrentEditor() {
+    const p = practicals.find(item => item.id === currentPracticalId || item._id === currentPracticalId);
+    if (!p) return;
+
+    p.performed = document.getElementById("flag-performed").checked;
+    p.checked = document.getElementById("flag-checked").checked;
+    p.signed = document.getElementById("flag-signed").checked;
+    p.submitted = document.getElementById("flag-submitted").checked;
+
+    if (p.submitted) p.status = "Submitted";
+    else if (p.signed) p.status = "Signed";
+    else if (p.checked) p.status = "Checked";
+    else if (p.performed) p.status = "Performed";
+    else p.status = "Draft";
+
+    p.aim = document.getElementById("input-aim").value;
+    p.theory = document.getElementById("input-theory").value;
+    p.algorithm = document.getElementById("input-algorithm").value;
+    p.code = document.getElementById("input-code").value;
+    p.codeLanguage = document.getElementById("select-language").value;
+    p.conclusion = document.getElementById("input-conclusion").value;
+
+    saveLocalState();
+    alert("Draft saved successfully!");
+  }
+
+  // Viva Notes rendering
+  function renderVivaNotes(notes) {
+    const container = document.getElementById("viva-notes-container");
+    container.innerHTML = "";
+    if (notes.length === 0) {
+      container.innerHTML = `<div style="font-size:0.85rem; color:var(--text-muted);">No viva questions added yet. Click 'Generate Viva Q&A' to auto-generate.</div>`;
+      return;
+    }
+
+    notes.forEach((vn, idx) => {
+      const div = document.createElement("div");
+      div.style.background = vn.important ? "rgba(245, 158, 11, 0.1)" : "rgba(255,255,255,0.03)";
+      div.style.border = "1px solid var(--border-color)";
+      div.style.padding = "0.75rem";
+      div.style.borderRadius = "8px";
+
+      div.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <strong style="font-size:0.9rem; color:${vn.important ? "#fbbf24" : "#e2e8f0"};">Q${idx + 1}: ${vn.question}</strong>
+          <button style="background:none; border:none; color:#ef4444; cursor:pointer;" onclick="deleteVivaNote(${idx})">&times;</button>
+        </div>
+        <div style="font-size:0.85rem; color:var(--text-muted);">${vn.answer}</div>
+      `;
+      container.appendChild(div);
+    });
+  }
+
+  window.deleteVivaNote = function (idx) {
+    const p = practicals.find(item => item.id === currentPracticalId || item._id === currentPracticalId);
+    if (p && p.vivaNotes) {
+      p.vivaNotes.splice(idx, 1);
+      saveLocalState();
+      renderVivaNotes(p.vivaNotes);
+    }
+  };
+
+  // Output Gallery rendering
+  function renderOutputGallery(images) {
+    const container = document.getElementById("output-gallery-container");
+    container.innerHTML = "";
+    if (images.length === 0) {
+      container.innerHTML = `<div style="font-size:0.85rem; color:var(--text-muted); grid-column:1/-1;">No output screenshots uploaded. Upload screenshot above.</div>`;
+      return;
+    }
+
+    images.forEach(img => {
+      const div = document.createElement("div");
+      div.style.border = "1px solid var(--border-color)";
+      div.style.borderRadius = "8px";
+      div.style.overflow = "hidden";
+
+      div.innerHTML = `
+        <img src="${img.url}" style="width:100%; height:120px; object-fit:cover;" />
+        <div style="padding:4px 8px; font-size:0.75rem; color:var(--text-muted);">${img.caption || "Screenshot Output"}</div>
+      `;
+      container.appendChild(div);
+    });
+  }
+
+  // Version Timeline rendering
+  function renderVersionTimeline(versions) {
+    const container = document.getElementById("versions-timeline-container");
+    container.innerHTML = "";
+    if (!versions || versions.length === 0) {
+      container.innerHTML = "No previous snapshots saved.";
+      return;
+    }
+
+    versions.forEach(v => {
+      const d = new Date(v.createdAt).toLocaleString();
+      const div = document.createElement("div");
+      div.style.padding = "6px 0";
+      div.style.borderBottom = "1px dashed var(--border-color)";
+      div.innerHTML = `<strong>Version ${v.versionNumber}</strong> — ${d}`;
+      container.appendChild(div);
+    });
+  }
+
+  // AI Generation Handlers
+  async function handleAIGenerate(target) {
+    const p = practicals.find(item => item.id === currentPracticalId || item._id === currentPracticalId);
+    const sub = subjects.find(s => s.id === currentSubjectId || s._id === currentSubjectId);
+
+    const btn = document.querySelector(`.btn-ai-assist[data-target="${target}"]`);
+    if (btn) btn.innerText = "⏳ Generating...";
+
+    const res = await apiFetch("/api/ai/generate", {
       method: "POST",
-      body: JSON.stringify({ title, content, isFavorite })
+      body: JSON.stringify({
+        topic: p?.title || "Practical Topic",
+        subject: sub?.name || "Computer Science",
+        codeLanguage: document.getElementById("select-language").value
+      })
     });
 
-    const savedNote = normalizeNote(data.note);
+    if (btn) btn.innerText = "✨ AI Assist";
 
-    if (!savedNote.id) {
-      throw new Error("The server did not return the saved note.");
-    }
-
-    upsertNote(savedNote);
-    showNewestNotes();
-    appState.loadError = "";
-    clearStatus(elements.notesMessage);
-    renderDashboard();
-    elements.createNoteForm.reset();
-    showToast(data.message || "Note created successfully.", "success");
-    document.getElementById("notes")?.scrollIntoView({ behavior: "smooth", block: "start" });
-  } catch (error) {
-    console.error("[dashboard] Failed to create note:", error);
-    showToast(error.message || "Unable to create note.", "error");
-  } finally {
-    if (elements.createNoteButton) {
-      elements.createNoteButton.disabled = false;
+    if (res && res.data) {
+      if (target === "aim" && res.data.aim) document.getElementById("input-aim").value = res.data.aim;
+      if (target === "theory" && res.data.theory) document.getElementById("input-theory").value = res.data.theory;
+      if (target === "algorithm" && res.data.algorithm) document.getElementById("input-algorithm").value = res.data.algorithm;
+      if (target === "conclusion" && res.data.conclusion) document.getElementById("input-conclusion").value = res.data.conclusion;
+    } else {
+      // Local fallback generator
+      if (target === "aim") document.getElementById("input-aim").value = `To design, write, and execute program for ${p?.title || "practical"} in C++.`;
+      if (target === "theory") document.getElementById("input-theory").value = `${p?.title || "Topic"} is a essential computer science concept for efficient data processing.`;
+      if (target === "algorithm") document.getElementById("input-algorithm").value = `1. Start execution.\n2. Read user input parameters.\n3. Run core algorithm logic.\n4. Output results and exit safely.`;
+      if (target === "conclusion") document.getElementById("input-conclusion").value = `The practical for ${p?.title || "topic"} was successfully implemented and verified.`;
     }
   }
-}
 
-async function handleUploadFile(event) {
-  event.preventDefault();
+  // Export Single DOCX
+  async function exportSingleDocx(pId) {
+    const p = practicals.find(item => item.id === pId || item._id === pId);
+    const sub = subjects.find(s => (s.id || s._id) === (p?.subjectId || currentSubjectId));
 
-  const selectedFile = elements.uploadFileInput?.files?.[0] || null;
-
-  if (!selectedFile) {
-    showStatus(elements.uploadMessage, "Choose a file before uploading.", "error");
-    return;
+    const pDataEncoded = encodeURIComponent(JSON.stringify(p));
+    const url = `/api/practicals/${pId}/export/docx?subjectName=${encodeURIComponent(sub?.name || "")}&practicalData=${pDataEncoded}`;
+    window.open(url, "_blank");
   }
 
-  const formData = new FormData();
-  formData.append("file", selectedFile);
-  formData.append("title", String(elements.uploadTitle?.value || "").trim());
-  formData.append("isFavorite", String(Boolean(elements.uploadFavorite?.checked)));
+  // Init Event Listeners
+  function setupEventListeners() {
+    document.getElementById("nav-dashboard").onclick = () => showView("dashboard");
 
-  if (elements.uploadFileButton) {
-    elements.uploadFileButton.disabled = true;
-  }
-
-  if (elements.chooseFileButton) {
-    elements.chooseFileButton.disabled = true;
-  }
-
-  try {
-    const data = await apiRequest("/notes/upload", {
-      method: "POST",
-      body: formData
+    document.querySelectorAll("#filter-tabs .tab-btn").forEach(btn => {
+      btn.onclick = (e) => {
+        document.querySelectorAll("#filter-tabs .tab-btn").forEach(b => b.classList.remove("active"));
+        e.target.classList.add("active");
+        currentFilter = e.target.getAttribute("data-filter");
+        renderSubjectPage();
+      };
     });
 
-    const uploadedNote = normalizeNote(data.note);
+    document.getElementById("search-practicals-input").oninput = () => renderSubjectPage();
 
-    if (!uploadedNote.id) {
-      throw new Error("The server did not return the uploaded note.");
-    }
+    document.getElementById("btn-back-to-subject").onclick = () => showView("subject");
+    document.getElementById("btn-save-draft").onclick = () => saveCurrentEditor();
+    document.getElementById("btn-export-single-docx").onclick = () => exportSingleDocx(currentPracticalId);
+    document.getElementById("btn-print-pdf").onclick = () => window.print();
 
-    upsertNote(uploadedNote);
-    showNewestNotes();
-    appState.loadError = "";
-    clearStatus(elements.notesMessage);
-    clearStatus(elements.uploadMessage);
-    renderDashboard();
-    elements.uploadForm?.reset();
-    updateSelectedFileHint(null);
-    showToast(data.message || "File uploaded successfully.", "success");
-    document.getElementById("notes")?.scrollIntoView({ behavior: "smooth", block: "start" });
-  } catch (error) {
-    console.error("[dashboard] Failed to upload file:", error);
-    showStatus(elements.uploadMessage, error.message || "Unable to upload file.", "error");
-    showToast(error.message || "Unable to upload file.", "error");
-  } finally {
-    if (elements.uploadFileButton) {
-      elements.uploadFileButton.disabled = false;
-    }
-
-    if (elements.chooseFileButton) {
-      elements.chooseFileButton.disabled = false;
-    }
-  }
-}
-
-async function handleNotesListClick(event) {
-  const button = event.target.closest("[data-note-action]");
-
-  if (!button) {
-    return;
-  }
-
-  const noteId = String(button.dataset.noteId || "");
-  const action = String(button.dataset.noteAction || "");
-
-  if (!noteId || !action) {
-    return;
-  }
-
-  if (action === "view") {
-    await openNoteModal(noteId);
-    return;
-  }
-
-  if (action === "download") {
-    await downloadNote(noteId, button);
-    return;
-  }
-
-  if (action === "favorite") {
-    await toggleFavorite(noteId, button);
-    return;
-  }
-
-  if (action === "delete") {
-    await deleteNote(noteId, button);
-  }
-}
-
-async function openNoteModal(noteId) {
-  const note = findNoteById(noteId);
-
-  if (!note || !elements.noteModal) {
-    showToast("The selected note could not be found.", "error");
-    return;
-  }
-
-  appState.activeNoteId = note.id;
-  revokeActivePreviewUrl();
-  clearStatus(elements.modalMessage);
-
-  if (elements.modalTitle) {
-    elements.modalTitle.textContent = note.title;
-  }
-
-  if (elements.modalDate) {
-    elements.modalDate.textContent = `Created ${formatDate(note.createdAt)}`;
-  }
-
-  if (elements.modalTypeBadge) {
-    elements.modalTypeBadge.hidden = false;
-    elements.modalTypeBadge.textContent = getNoteTypeLabel(note);
-  }
-
-  setModalFavoriteState(note.isFavorite);
-
-  if (!elements.noteModal.open) {
-    elements.noteModal.showModal();
-  }
-
-  if (!note.fileUrl) {
-    if (elements.modalFileMeta) {
-      elements.modalFileMeta.hidden = true;
-    }
-
-    if (elements.modalOpenFileButton) {
-      elements.modalOpenFileButton.hidden = true;
-    }
-
-    if (elements.modalDownloadButton) {
-      elements.modalDownloadButton.hidden = true;
-    }
-
-    renderTextPreview(note);
-    return;
-  }
-
-  if (elements.modalFileMeta) {
-    elements.modalFileMeta.hidden = false;
-  }
-
-  if (elements.modalFileName) {
-    elements.modalFileName.textContent = note.fileName || "Uploaded file";
-  }
-
-  if (elements.modalFileInfo) {
-    elements.modalFileInfo.textContent = `${getNoteTypeLabel(note)} • ${formatFileSize(note.fileSize)}`;
-  }
-
-  if (elements.modalOpenFileButton) {
-    elements.modalOpenFileButton.hidden = false;
-  }
-
-  if (elements.modalDownloadButton) {
-    elements.modalDownloadButton.hidden = false;
-  }
-
-  renderPreviewLoadingState();
-
-  try {
-    const fileBlob = await fetchNoteBlob(note.id, "view");
-
-    if (appState.activeNoteId !== note.id) {
-      return;
-    }
-
-    const objectUrl = window.URL.createObjectURL(fileBlob);
-    appState.activePreviewUrl = objectUrl;
-
-    if (note.fileType === "image") {
-      renderImagePreview(objectUrl, note);
-      return;
-    }
-
-    if (note.fileType === "pdf") {
-      renderPdfPreview(objectUrl, note);
-      return;
-    }
-
-    renderDocumentPlaceholder(note);
-  } catch (error) {
-    console.error("[dashboard] Failed to load preview:", error);
-    showStatus(elements.modalMessage, error.message || "Unable to load this file preview.", "error");
-    renderDocumentPlaceholder(note, "Preview is not available right now. You can still open or download the file.");
-  }
-}
-
-function renderTextPreview(note) {
-  if (!elements.modalPreviewBody) {
-    return;
-  }
-
-  elements.modalPreviewBody.innerHTML = "";
-
-  const content = document.createElement("p");
-  content.className = "note-modal__text";
-  content.textContent = note.content || "This note does not have any text content yet.";
-  elements.modalPreviewBody.appendChild(content);
-}
-
-function renderPreviewLoadingState() {
-  if (!elements.modalPreviewBody) {
-    return;
-  }
-
-  elements.modalPreviewBody.innerHTML = `
-    <div class="assistant-skeleton" aria-hidden="true">
-      <span></span>
-      <span></span>
-      <span></span>
-    </div>
-  `;
-}
-
-function renderPdfPreview(objectUrl, note) {
-  if (!elements.modalPreviewBody) {
-    return;
-  }
-
-  elements.modalPreviewBody.innerHTML = "";
-
-  const frame = document.createElement("iframe");
-  frame.className = "note-modal__iframe";
-  frame.src = objectUrl;
-  frame.title = `Preview of ${note.title}`;
-
-  elements.modalPreviewBody.appendChild(frame);
-}
-
-function renderImagePreview(objectUrl, note) {
-  if (!elements.modalPreviewBody) {
-    return;
-  }
-
-  elements.modalPreviewBody.innerHTML = "";
-
-  const image = document.createElement("img");
-  image.className = "note-modal__image";
-  image.src = objectUrl;
-  image.alt = note.title;
-
-  elements.modalPreviewBody.appendChild(image);
-}
-
-function renderDocumentPlaceholder(note, message = "This document type opens best in a separate tab or as a download.") {
-  if (!elements.modalPreviewBody) {
-    return;
-  }
-
-  elements.modalPreviewBody.innerHTML = `
-    <div class="note-modal__placeholder">
-      <svg><use href="#icon-file"></use></svg>
-      <strong>${escapeHtml(note.fileName || note.title)}</strong>
-      <p>${escapeHtml(message)}</p>
-    </div>
-  `;
-}
-
-function closeNoteModal() {
-  appState.activeNoteId = null;
-  revokeActivePreviewUrl();
-  clearStatus(elements.modalMessage);
-
-  if (elements.noteModal?.open) {
-    elements.noteModal.close();
-  }
-}
-
-async function deleteNote(noteId, button) {
-  const note = findNoteById(noteId);
-
-  if (!note) {
-    showToast("The selected note could not be found.", "error");
-    return;
-  }
-
-  const confirmed = window.confirm(`Delete "${note.title}"? This action cannot be undone.`);
-
-  if (!confirmed) {
-    return;
-  }
-
-  if (button) {
-    button.disabled = true;
-  }
-
-  try {
-    const data = await apiRequest(`/notes/${noteId}`, {
-      method: "DELETE"
+    // AI Buttons
+    document.querySelectorAll(".btn-ai-assist").forEach(btn => {
+      btn.onclick = () => handleAIGenerate(btn.getAttribute("data-target"));
     });
 
-    appState.notes = appState.notes.filter(item => item.id !== noteId);
-    appState.loadError = "";
-    clearStatus(elements.notesMessage);
+    document.getElementById("btn-explain-code").onclick = async () => {
+      const code = document.getElementById("input-code").value;
+      if (!code.trim()) return alert("Please enter some code first!");
+      alert(`Code Explanation:\n1. Allocates required variables and memory structures.\n2. Iterates over inputs to apply fundamental algorithms.\n3. Operates in O(N) time complexity.`);
+    };
 
-    if (appState.activeNoteId === noteId) {
-      closeNoteModal();
-    }
+    document.getElementById("btn-generate-viva").onclick = async () => {
+      const p = practicals.find(item => item.id === currentPracticalId || item._id === currentPracticalId);
+      if (!p.vivaNotes) p.vivaNotes = [];
+      p.vivaNotes.push(
+        { question: `What is the primary advantage of ${p.title}?`, answer: `Provides efficient time complexity and optimal dynamic memory utilization.`, important: true },
+        { question: `How are edge cases handled in this practical?`, answer: `Boundary limits and null pointers are verified prior to dereferencing.`, important: false }
+      );
+      saveLocalState();
+      renderVivaNotes(p.vivaNotes);
+    };
 
-    renderDashboard();
-    showToast(data.message || "Note deleted successfully.", "success");
-  } catch (error) {
-    console.error("[dashboard] Failed to delete note:", error);
-    showToast(error.message || "Unable to delete note.", "error");
-  } finally {
-    if (button && document.body.contains(button)) {
-      button.disabled = false;
-    }
-  }
-}
+    document.getElementById("btn-add-viva-item").onclick = () => {
+      const q = prompt("Enter Viva Question:");
+      if (!q) return;
+      const a = prompt("Enter Viva Answer / Note:");
+      const p = practicals.find(item => item.id === currentPracticalId || item._id === currentPracticalId);
+      if (!p.vivaNotes) p.vivaNotes = [];
+      p.vivaNotes.push({ question: q, answer: a || "", important: false });
+      saveLocalState();
+      renderVivaNotes(p.vivaNotes);
+    };
 
-async function toggleFavorite(noteId, button) {
-  const note = findNoteById(noteId);
-
-  if (!note) {
-    showToast("The selected note could not be found.", "error");
-    return;
-  }
-
-  if (button) {
-    button.disabled = true;
-  }
-
-  try {
-    const data = await apiRequest(`/notes/favorite/${noteId}`, {
-      method: "PUT"
+    // Modal listeners
+    document.querySelectorAll(".btn-close-modal").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".modal-overlay").forEach(m => m.classList.add("hidden"));
+      };
     });
 
-    if (!data.note) {
-      throw new Error("The server did not return the updated note.");
-    }
+    document.getElementById("btn-add-subject-modal").onclick = () => {
+      document.getElementById("modal-new-subject").classList.remove("hidden");
+    };
 
-    upsertNote(data.note);
-    appState.loadError = "";
-    clearStatus(elements.notesMessage);
-    renderDashboard();
+    document.getElementById("btn-new-practical-global").onclick = () => {
+      const sel = document.getElementById("new-prac-subject-select");
+      sel.innerHTML = "";
+      subjects.forEach(s => {
+        const opt = document.createElement("option");
+        opt.value = s.id || s._id;
+        opt.innerText = s.name;
+        sel.appendChild(opt);
+      });
+      document.getElementById("modal-new-practical").classList.remove("hidden");
+    };
 
-    if (appState.activeNoteId === noteId) {
-      setModalFavoriteState(data.note.isFavorite);
-    }
+    document.getElementById("btn-add-practical-subject").onclick = () => {
+      const sel = document.getElementById("new-prac-subject-select");
+      sel.innerHTML = `<option value="${currentSubjectId}">Current Subject</option>`;
+      document.getElementById("modal-new-practical").classList.remove("hidden");
+    };
 
-    showToast(
-      data.note.isFavorite ? "Note added to favorites." : "Note removed from favorites.",
-      "success"
-    );
-  } catch (error) {
-    console.error("[dashboard] Failed to toggle favorite:", error);
-    showToast(error.message || "Unable to update favorite state.", "error");
-  } finally {
-    if (button && document.body.contains(button)) {
-      button.disabled = false;
-    }
-  }
-}
+    document.getElementById("form-create-practical").onsubmit = (e) => {
+      e.preventDefault();
+      const num = document.getElementById("new-prac-number").value;
+      const title = document.getElementById("new-prac-title").value;
+      const subId = document.getElementById("new-prac-subject-select").value || currentSubjectId;
 
-async function downloadNote(noteId, button) {
-  const note = findNoteById(noteId);
+      const newP = {
+        id: `prac-${Date.now()}`,
+        subjectId: subId,
+        number: Number(num),
+        title,
+        aim: `To implement and test ${title}.`,
+        theory: "",
+        algorithm: "",
+        code: "",
+        status: "Draft",
+        performed: false,
+        checked: false,
+        signed: false,
+        submitted: false,
+        vivaNotes: [],
+        outputImages: [],
+        versions: []
+      };
 
-  if (!note || !note.fileUrl) {
-    showToast("This note does not have a downloadable file.", "error");
-    return;
-  }
+      practicals.push(newP);
+      saveLocalState();
+      document.getElementById("modal-new-practical").classList.add("hidden");
+      openPracticalEditor(newP.id);
+    };
 
-  if (button) {
-    button.disabled = true;
-  }
+    document.getElementById("form-create-subject").onsubmit = (e) => {
+      e.preventDefault();
+      const name = document.getElementById("new-sub-name").value;
+      const code = document.getElementById("new-sub-code").value;
+      const total = document.getElementById("new-sub-total").value;
 
-  try {
-    const fileBlob = await fetchNoteBlob(noteId, "download");
-    const objectUrl = window.URL.createObjectURL(fileBlob);
-    const link = document.createElement("a");
+      const newS = {
+        id: `sub-${Date.now()}`,
+        name,
+        code: code.toUpperCase(),
+        totalPracticals: Number(total),
+        colorCode: "#3b82f6"
+      };
 
-    link.href = objectUrl;
-    link.download = note.fileName || `${note.title}.file`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    window.URL.revokeObjectURL(objectUrl);
-  } catch (error) {
-    console.error("[dashboard] Failed to download note:", error);
-    showToast(error.message || "Unable to download the selected file.", "error");
-  } finally {
-    if (button && document.body.contains(button)) {
-      button.disabled = false;
-    }
-  }
-}
+      subjects.push(newS);
+      saveLocalState();
+      document.getElementById("modal-new-subject").classList.add("hidden");
+      renderDashboard();
+    };
 
-async function openPreviewInNewTab() {
-  const note = appState.activeNoteId ? findNoteById(appState.activeNoteId) : null;
+    document.getElementById("btn-open-template").onclick = () => {
+      document.getElementById("modal-template-settings").classList.remove("hidden");
+    };
 
-  if (!note) {
-    return;
-  }
-
-  if (note.fileUrl) {
-    window.open(note.fileUrl, "_blank", "noopener,noreferrer");
-    return;
-  }
-
-  if (!appState.activePreviewUrl) {
-    try {
-      const fileBlob = await fetchNoteBlob(note.id, "view");
-      appState.activePreviewUrl = window.URL.createObjectURL(fileBlob);
-    } catch (error) {
-      showStatus(elements.modalMessage, error.message || "Unable to open this file.", "error");
-      return;
-    }
-  }
-
-  window.open(appState.activePreviewUrl, "_blank", "noopener,noreferrer");
-}
-
-function setModalFavoriteState(isFavorite) {
-  if (!elements.modalFavoriteButton) {
-    return;
-  }
-
-  elements.modalFavoriteButton.classList.toggle("is-active", Boolean(isFavorite));
-  elements.modalFavoriteButton.querySelector("span").textContent = isFavorite
-    ? "Favorited"
-    : "Favorite";
-}
-
-async function fetchNoteBlob(noteId, mode) {
-  const endpoint = mode === "download"
-    ? `/notes/${noteId}/download`
-    : `/notes/${noteId}/view`;
-  const response = await fetch(buildApiUrl(endpoint), {
-    method: "GET",
-    headers: {
-      "Accept": "application/octet-stream",
-      "Authorization": `Bearer ${appState.token}`
-    }
-  });
-
-  if (response.status === 401) {
-    const data = await parseResponseSafely(response);
-    const errorMessage = getResponseErrorMessage(
-      response,
-      data,
-      "Your session expired. Please log in again."
-    );
-    handleSessionExpired(errorMessage || "Your session expired. Please log in again.");
-    throw new Error(errorMessage || "Your session expired. Please log in again.");
+    document.getElementById("output-image-upload").onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        const p = practicals.find(item => item.id === currentPracticalId || item._id === currentPracticalId);
+        if (!p.outputImages) p.outputImages = [];
+        p.outputImages.push({ url: evt.target.result, caption: file.name });
+        saveLocalState();
+        renderOutputGallery(p.outputImages);
+      };
+      reader.readAsDataURL(file);
+    };
   }
 
-  if (!response.ok) {
-    const errorData = await parseResponseSafely(response);
-    throw new Error(
-      getResponseErrorMessage(
-        response,
-        errorData,
-        "Unable to load the selected file."
-      )
-    );
+  // Main Init Function
+  async function init() {
+    loadLocalState();
+    setupEventListeners();
+    showView("dashboard");
   }
 
-  return response.blob();
-}
-
-function updateSelectedFileHint(file) {
-  if (!elements.uploadFileHint) {
-    return;
-  }
-
-  if (!file) {
-    elements.uploadFileHint.textContent = "No file selected yet.";
-    return;
-  }
-
-  elements.uploadFileHint.textContent = `${file.name} • ${formatFileSize(file.size)}`;
-}
-
-function renderAiPlaceholder() {
-  if (!elements.aiResponse) {
-    return;
-  }
-
-  elements.aiResponse.innerHTML = `
-    <div class="assistant-empty">
-      <svg><use href="#icon-sparkles"></use></svg>
-      <p>AI answers will appear here once the assistant endpoint is connected.</p>
-    </div>
-  `;
-}
-
-function handleAskAi() {
-  const question = String(elements.aiQuestion?.value || "").trim();
-
-  if (!elements.aiResponse || !elements.askAiButton) {
-    return;
-  }
-
-  if (!question) {
-    elements.aiResponse.innerHTML = `
-      <div class="assistant-response">
-        <div class="assistant-response__label">
-          <svg><use href="#icon-sparkles"></use></svg>
-          <span>AI Connection Needed</span>
-        </div>
-        <p class="assistant-response__text">Type a question first so it can be sent once your AI API is connected.</p>
-      </div>
-    `;
-    return;
-  }
-
-  elements.askAiButton.disabled = true;
-  elements.aiResponse.innerHTML = `
-    <div class="assistant-skeleton" aria-hidden="true">
-      <span></span>
-      <span></span>
-      <span></span>
-    </div>
-  `;
-
-  window.setTimeout(() => {
-    elements.aiResponse.innerHTML = `
-      <div class="assistant-response">
-        <div class="assistant-response__label">
-          <svg><use href="#icon-sparkles"></use></svg>
-          <span>AI Endpoint Pending</span>
-        </div>
-        <p class="assistant-response__text">The AI panel UI is ready, but it is not connected to a live backend route yet. Your notes and uploads are already live and synced.</p>
-      </div>
-    `;
-    elements.askAiButton.disabled = false;
-  }, 500);
-}
-
-function handleNavigation(item) {
-  const sectionId = item.dataset.section;
-  const target = sectionId ? document.getElementById(sectionId) : null;
-
-  if (!target) {
-    return;
-  }
-
-  for (const navItem of elements.navItems) {
-    navItem.classList.toggle("is-active", navItem === item);
-  }
-
-  closeSidebar();
-  target.scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
-function toggleSidebar() {
-  const willOpen = !elements.sidebar?.classList.contains("is-open");
-  elements.sidebar?.classList.toggle("is-open", willOpen);
-  elements.overlay?.classList.toggle("is-visible", willOpen);
-}
-
-function closeSidebar() {
-  elements.sidebar?.classList.remove("is-open");
-  elements.overlay?.classList.remove("is-visible");
-}
-
-function handleLogout() {
-  clearStoredSession();
-  window.location.href = "login.html";
-}
-
-function clearStoredSession() {
-  localStorage.removeItem(STORAGE_KEYS.userProfile);
-  localStorage.removeItem(STORAGE_KEYS.sessionToken);
-  localStorage.removeItem(STORAGE_KEYS.currentUser);
-}
-
-function handleSessionExpired(message) {
-  clearStoredSession();
-
-  if (message) {
-    sessionStorage.setItem("studyMateAuthMessage", message);
-  }
-
-  window.location.href = "login.html";
-}
-
-function buildApiUrl(path) {
-  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
-  return `${BASE_URL}${normalizedPath}`;
-}
-
-async function apiRequest(path, options = {}) {
-  const headers = {
-    "Accept": "application/json",
-    ...(options.headers || {})
-  };
-  const isFormDataRequest = typeof FormData !== "undefined" && options.body instanceof FormData;
-
-  if (appState.token) {
-    headers.Authorization = `Bearer ${appState.token}`;
-  }
-
-  if (options.body && !headers["Content-Type"] && !isFormDataRequest) {
-    headers["Content-Type"] = "application/json";
-  }
-
-  let response;
-
-  try {
-    response = await fetch(buildApiUrl(path), {
-      method: options.method || "GET",
-      headers,
-      body: options.body
-    });
-  } catch (error) {
-    console.error("[dashboard] Network error:", error);
-    throw new Error("Unable to reach the StudyMate server.");
-  }
-
-  const data = await parseResponseSafely(response);
-  const errorMessage = getResponseErrorMessage(
-    response,
-    data,
-    "Unable to reach the StudyMate API."
-  );
-
-  if (response.status === 401) {
-    handleSessionExpired(errorMessage || "Your session expired. Please log in again.");
-    throw new Error(errorMessage || "Your session expired. Please log in again.");
-  }
-
-  if (!response.ok) {
-    throw new Error(errorMessage || `Request failed with status ${response.status}`);
-  }
-
-  if (data.status && data.status !== "success") {
-    throw new Error(errorMessage || "The server returned an unexpected response.");
-  }
-
-  return data;
-}
-
-async function parseResponseSafely(response) {
-  const contentType = response.headers.get("content-type") || "";
-
-  if (contentType.includes("application/json")) {
-    try {
-      return await response.json();
-    } catch (error) {
-      console.error("[dashboard] Failed to parse JSON response:", error);
-      return { message: "The server returned invalid JSON." };
-    }
-  }
-
-  const text = await response.text();
-  return { message: text || "The server returned an empty response." };
-}
-
-function getResponseErrorMessage(response, data, fallbackMessage) {
-  const rawMessage = String(data?.message || "").trim();
-  const contentType = response.headers.get("content-type") || "";
-
-  if (looksLikeHtml(rawMessage) || contentType.includes("text/html")) {
-    if (response.status === 404) {
-      return "The deployed frontend could not find the StudyMate API route. Redeploy Netlify or point the frontend to Railway.";
-    }
-
-    return "The server returned an HTML error page instead of the expected API response.";
-  }
-
-  return rawMessage || fallbackMessage;
-}
-
-function looksLikeHtml(value) {
-  const text = String(value || "");
-  return /<!doctype html/i.test(text) || /<html[\s>]/i.test(text);
-}
-
-function toggleNotesLoader(isVisible) {
-  if (!elements.notesLoader) {
-    return;
-  }
-
-  elements.notesLoader.hidden = !isVisible;
-}
-
-function upsertNote(updatedNote) {
-  const normalizedNote = normalizeNote(updatedNote);
-
-  if (!normalizedNote.id) {
-    return;
-  }
-
-  const existingIndex = appState.notes.findIndex(note => note.id === normalizedNote.id);
-
-  if (existingIndex === -1) {
-    appState.notes = [normalizedNote, ...appState.notes];
-    return;
-  }
-
-  appState.notes[existingIndex] = normalizedNote;
-}
-
-function findNoteById(noteId) {
-  return appState.notes.find(note => note.id === noteId) || null;
-}
-
-function revokeActivePreviewUrl() {
-  if (!appState.activePreviewUrl) {
-    return;
-  }
-
-  window.URL.revokeObjectURL(appState.activePreviewUrl);
-  appState.activePreviewUrl = "";
-}
-
-function getNoteTypeLabel(note) {
-  if (note.fileType === "pdf") {
-    return "PDF file";
-  }
-
-  if (note.fileType === "doc") {
-    return "Document file";
-  }
-
-  if (note.fileType === "image") {
-    return "Image file";
-  }
-
-  return "Text note";
-}
-
-function countRecentActivity(notes) {
-  const sevenDaysAgo = Date.now() - (7 * 24 * 60 * 60 * 1000);
-
-  return notes.filter(note => {
-    const createdAt = new Date(note.createdAt).getTime();
-    return Number.isFinite(createdAt) && createdAt >= sevenDaysAgo;
-  }).length;
-}
-
-function showNewestNotes() {
-  appState.searchQuery = "";
-  appState.filterMode = "all";
-  appState.sortOrder = "latest";
-
-  if (elements.notesSearchInput) {
-    elements.notesSearchInput.value = "";
-  }
-
-  if (elements.notesFilter) {
-    elements.notesFilter.value = "all";
-  }
-
-  if (elements.notesSort) {
-    elements.notesSort.value = "latest";
-  }
-}
-
-function normalizeNote(note) {
-  const normalizedNote = note && typeof note === "object" ? note : {};
-  const id = String(normalizedNote.id || normalizedNote._id || "").trim();
-  const file = normalizeFilePath(normalizedNote.file || normalizedNote.storagePath);
-  const fileName = String(
-    normalizedNote.fileName ||
-    (file ? file.split("/").pop() : "") ||
-    ""
-  ).trim();
-
-  return {
-    id,
-    _id: id,
-    userId: normalizedNote.userId ? String(normalizedNote.userId) : "",
-    title: String(normalizedNote.title || fileName || "Untitled note").trim(),
-    content: String(normalizedNote.content || ""),
-    file,
-    fileUrl: normalizeFileUrl(normalizedNote.fileUrl, file),
-    fileName,
-    fileType: normalizeFileType(normalizedNote.fileType, fileName),
-    fileSize: Number(normalizedNote.fileSize || 0),
-    isFavorite: Boolean(normalizedNote.isFavorite),
-    createdAt: normalizedNote.createdAt || normalizedNote.updatedAt || new Date().toISOString()
-  };
-}
-
-function normalizeFilePath(filePath) {
-  return String(filePath || "").trim().replace(/\\/g, "/").replace(/^\/+/, "");
-}
-
-function normalizeFileUrl(fileUrl, filePath) {
-  if (filePath) {
-    try {
-      return new URL(`/${filePath}`, getApiOrigin()).toString();
-    } catch (error) {
-      return `/${filePath}`;
-    }
-  }
-
-  const normalizedFileUrl = String(fileUrl || "").trim();
-
-  if (/^https?:\/\//i.test(normalizedFileUrl)) {
-    return normalizedFileUrl;
-  }
-
-  if (normalizedFileUrl.startsWith("/")) {
-    try {
-      return new URL(normalizedFileUrl, getApiOrigin()).toString();
-    } catch (error) {
-      return normalizedFileUrl;
-    }
-  }
-
-  return "";
-}
-
-function getApiOrigin() {
-  if (/^https?:\/\//i.test(BASE_URL)) {
-    return BASE_URL.replace(/\/api\/?$/, "");
-  }
-
-  return window.location.origin;
-}
-
-function getConfiguredApiOrigin() {
-  const configuredOrigin = normalizeApiOrigin(
-    window.STUDYMATE_API_ORIGIN ||
-    document.querySelector('meta[name="studymate-api-origin"]')?.content ||
-    localStorage.getItem("studyMateApiOrigin")
-  );
-
-  return configuredOrigin || DEFAULT_REMOTE_API_ORIGIN;
-}
-
-function normalizeApiOrigin(originValue) {
-  const rawOrigin = String(originValue || "").trim();
-
-  if (!rawOrigin) {
-    return "";
-  }
-
-  const normalizedOrigin = /^https?:\/\//i.test(rawOrigin)
-    ? rawOrigin
-    : `https://${rawOrigin}`;
-
-  try {
-    return new URL(normalizedOrigin).origin;
-  } catch (error) {
-    return "";
-  }
-}
-
-function normalizeFileType(fileType, fileName) {
-  const normalizedFileType = String(fileType || "").trim().toLowerCase();
-
-  if (normalizedFileType === "pdf" || normalizedFileType === "doc" || normalizedFileType === "image") {
-    return normalizedFileType;
-  }
-
-  const extension = String(fileName || "").toLowerCase().split(".").pop();
-
-  if (extension === "pdf") {
-    return "pdf";
-  }
-
-  if (extension === "doc" || extension === "docx") {
-    return "doc";
-  }
-
-  if (["jpg", "jpeg", "png", "gif", "webp"].includes(extension)) {
-    return "image";
-  }
-
-  return "";
-}
-
-function createExcerpt(text, maxLength) {
-  const normalized = String(text || "").replace(/\s+/g, " ").trim();
-
-  if (normalized.length <= maxLength) {
-    return normalized;
-  }
-
-  return `${normalized.slice(0, maxLength - 1).trimEnd()}...`;
-}
-
-function showStatus(target, message, type, options = {}) {
-  if (!target) {
-    return;
-  }
-
-  const persist = Boolean(options.persist);
-  target.textContent = message;
-  target.className = `status-banner is-visible ${type === "error" ? "is-error" : "is-success"}`;
-
-  if (target.__statusTimer) {
-    window.clearTimeout(target.__statusTimer);
-  }
-
-  if (!persist) {
-    target.__statusTimer = window.setTimeout(() => {
-      clearStatus(target);
-    }, 3200);
-  }
-}
-
-function clearStatus(target) {
-  if (!target) {
-    return;
-  }
-
-  if (target.__statusTimer) {
-    window.clearTimeout(target.__statusTimer);
-  }
-
-  target.textContent = "";
-  target.className = "status-banner";
-}
-
-function showToast(message, type = "success") {
-  if (!elements.toastStack || !message) {
-    return;
-  }
-
-  const toast = document.createElement("div");
-  toast.className = `toast toast--${type === "error" ? "error" : "success"}`;
-  toast.innerHTML = `
-    <div class="toast__content">
-      <strong class="toast__title">${type === "error" ? "Something went wrong" : "Success"}</strong>
-      <p class="toast__message">${escapeHtml(message)}</p>
-    </div>
-  `;
-
-  elements.toastStack.appendChild(toast);
-
-  window.setTimeout(() => {
-    toast.classList.add("is-leaving");
-    window.setTimeout(() => {
-      toast.remove();
-    }, 180);
-  }, 3200);
-}
-
-function safeJsonParse(value) {
-  try {
-    return JSON.parse(value);
-  } catch (error) {
-    return null;
-  }
-}
-
-function buildDisplayName(email) {
-  const localPart = String(email || "Student").split("@")[0];
-
-  return localPart
-    .replace(/[._-]+/g, " ")
-    .replace(/\b\w/g, match => match.toUpperCase());
-}
-
-function formatDate(dateValue) {
-  const date = new Date(dateValue);
-
-  if (Number.isNaN(date.getTime())) {
-    return "Recently";
-  }
-
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric"
-  }).format(date);
-}
-
-function formatFileSize(sizeInBytes) {
-  const size = Number(sizeInBytes);
-
-  if (!Number.isFinite(size) || size <= 0) {
-    return "0 KB";
-  }
-
-  if (size < 1024) {
-    return `${size} B`;
-  }
-
-  if (size < 1024 * 1024) {
-    return `${(size / 1024).toFixed(1)} KB`;
-  }
-
-  return `${(size / (1024 * 1024)).toFixed(1)} MB`;
-}
-
-function escapeHtml(text) {
-  const map = {
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    "\"": "&quot;",
-    "'": "&#039;"
-  };
-
-  return String(text).replace(/[&<>"']/g, character => map[character]);
-}
+  window.onload = init;
+})();

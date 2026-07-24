@@ -163,12 +163,23 @@ app.get("/api", (req, res) => {
   });
 });
 
+const path = require("path");
+const subjectsRouter = require("../routes/subjects");
+const practicalsRouter = require("../routes/practicals");
+const aiRouter = require("../routes/ai");
+
+app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
+app.use(express.static(path.join(__dirname, "..")));
+
 app.post("/signup", handleSignup);
 app.post("/api/signup", handleSignup);
 app.post("/login", handleLogin);
 app.post("/api/login", handleLogin);
 app.use("/notes", notesRouter);
 app.use("/api/notes", notesRouter);
+app.use("/api/subjects", subjectsRouter);
+app.use("/api/practicals", practicalsRouter);
+app.use("/api/ai", aiRouter);
 
 app.use((error, req, res, next) => {
   if (error instanceof multer.MulterError) {

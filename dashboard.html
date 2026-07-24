@@ -3,482 +3,372 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>StudyMate Dashboard</title>
+  <title>PracticalHub Dashboard | StudyMate</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style/dashboard.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <svg class="icon-sprite" aria-hidden="true">
-    <symbol id="icon-grid" viewBox="0 0 24 24">
-      <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>
-    </symbol>
-    <symbol id="icon-notes" viewBox="0 0 24 24">
-      <path d="M7 3h8l4 4v14H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm7 1.5V8h3.5"/>
-      <path d="M9 12h6M9 16h6"/>
-    </symbol>
-    <symbol id="icon-upload" viewBox="0 0 24 24">
-      <path d="M12 16V6M8 10l4-4 4 4"/>
-      <path d="M5 18v1a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-1"/>
-    </symbol>
-    <symbol id="icon-download" viewBox="0 0 24 24">
-      <path d="M12 5v10M8 11l4 4 4-4"/>
-      <path d="M5 19v-1a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1"/>
-    </symbol>
-    <symbol id="icon-sparkles" viewBox="0 0 24 24">
-      <path d="M12 3l1.8 4.7L18.5 9l-4.7 1.3L12 15l-1.8-4.7L5.5 9l4.7-1.3z"/>
-      <path d="M19 14l.9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9zM5 15l.7 1.7L7.5 17l-1.8.7L5 19.5l-.7-1.8L2.5 17l1.8-.8z"/>
-    </symbol>
-    <symbol id="icon-settings" viewBox="0 0 24 24">
-      <path d="M12 8.5A3.5 3.5 0 1 0 12 15.5 3.5 3.5 0 1 0 12 8.5z"/>
-      <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 0 1 0 2.8 2 2 0 0 1-2.8 0l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.2a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 0 1-2.8 0 2 2 0 0 1 0-2.8l.1-.1A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.2A1.7 1.7 0 0 0 4.7 9a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 0 1 0-2.8 2 2 0 0 1 2.8 0l.1.1a1.7 1.7 0 0 0 1.9.3H9A1.7 1.7 0 0 0 10 3.2V3a2 2 0 0 1 4 0v.2A1.7 1.7 0 0 0 15 4.7a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 0 1 2.8 0 2 2 0 0 1 0 2.8l-.1.1A1.7 1.7 0 0 0 19.4 9v.1A1.7 1.7 0 0 0 20.8 10H21a2 2 0 0 1 0 4h-.2a1.7 1.7 0 0 0-1.4 1z"/>
-    </symbol>
-    <symbol id="icon-log-out" viewBox="0 0 24 24">
-      <path d="M15 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/>
-      <path d="M10 17l5-5-5-5M15 12H4"/>
-    </symbol>
-    <symbol id="icon-menu" viewBox="0 0 24 24">
-      <path d="M4 7h16M4 12h16M4 17h16"/>
-    </symbol>
-    <symbol id="icon-file" viewBox="0 0 24 24">
-      <path d="M8 3h7l5 5v11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/>
-      <path d="M15 3v5h5"/>
-    </symbol>
-    <symbol id="icon-heart" viewBox="0 0 24 24">
-      <path d="M12 20s-7-4.5-9-8.8C1.2 7.4 3.5 4 7.2 4c2 0 3.2 1 4.8 2.9C13.6 5 14.8 4 16.8 4 20.5 4 22.8 7.4 21 11.2 19 15.5 12 20 12 20z"/>
-    </symbol>
-    <symbol id="icon-bolt" viewBox="0 0 24 24">
-      <path d="M13 2L4 14h6l-1 8 9-12h-6z"/>
-    </symbol>
-    <symbol id="icon-eye" viewBox="0 0 24 24">
-      <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/>
-      <path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/>
-    </symbol>
-    <symbol id="icon-trash" viewBox="0 0 24 24">
-      <path d="M4 7h16M9 7V4h6v3M8 7l1 12h6l1-12"/>
-    </symbol>
-    <symbol id="icon-cloud" viewBox="0 0 24 24">
-      <path d="M7 18a4 4 0 0 1-.4-8A6 6 0 0 1 18 9.8 3.5 3.5 0 1 1 18.5 18z"/>
-    </symbol>
-    <symbol id="icon-send" viewBox="0 0 24 24">
-      <path d="M22 2L11 13"/>
-      <path d="M22 2L15 22l-4-9-9-4z"/>
-    </symbol>
-    <symbol id="icon-star" viewBox="0 0 24 24">
-      <path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.2l-5.5 2.9 1-6.2L3 9.6l6.2-.9z"/>
-    </symbol>
-    <symbol id="icon-close" viewBox="0 0 24 24">
-      <path d="M6 6l12 12M18 6L6 18"/>
-    </symbol>
-  </svg>
+  <!-- Header Nav -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand">
+        <div class="brand-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+        </div>
+        <div class="brand-text-container">
+          <span class="brand-text">StudyMate</span>
+          <span class="brand-badge">PracticalHub</span>
+        </div>
+      </a>
 
-  <div class="dashboard-shell">
-    <aside class="sidebar" id="sidebar">
-      <div class="sidebar__brand">
-        <div class="sidebar__logo-wrap">
+      <nav class="site-nav">
+        <button class="button button-outline button-sm" id="btn-open-template">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+          College Template
+        </button>
+        <button class="button button-primary button-sm" id="btn-new-practical-global">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          New Practical
+        </button>
+        <div class="user-pill" style="display:flex; align-items:center; gap:0.5rem; background:rgba(255,255,255,0.05); padding:4px 12px; border-radius:999px;">
+          <span style="font-weight:700; font-size:0.85rem; color:#a5b4fc;" id="user-display-name">Tanmay (21CE045)</span>
         </div>
-        <div>
-          <p class="sidebar__eyebrow">Learning Workspace</p>
-          <h1>StudyMate</h1>
-        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main App Shell -->
+  <div class="app-container">
+    <!-- Sidebar Navigation -->
+    <aside class="app-sidebar">
+      <div style="font-size:0.75rem; font-weight:800; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.05em; padding-left:0.5rem;">
+        Academic Semester
+      </div>
+      <select class="form-control" id="semester-select" style="font-weight:700; background:var(--bg-surface-elevated);">
+        <option value="sem2">Semester 2 (2025-26)</option>
+        <option value="sem1">Semester 1 (2025-26)</option>
+      </select>
+
+      <ul class="sidebar-menu">
+        <li>
+          <a class="sidebar-item active" id="nav-dashboard">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+            Dashboard
+          </a>
+        </li>
+        <li>
+          <a class="sidebar-item" id="nav-all-practicals">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+            All Practicals
+          </a>
+        </li>
+        <li>
+          <a class="sidebar-item" id="nav-viva-notes">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+            Viva Preparation
+          </a>
+        </li>
+      </ul>
+
+      <hr style="border:none; border-top:1px solid var(--border-color);" />
+
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:0 0.5rem;">
+        <span style="font-size:0.75rem; font-weight:800; color:var(--text-dim); text-transform:uppercase;">Subjects</span>
+        <button id="btn-new-subject" style="background:none; border:none; color:var(--primary); cursor:pointer; font-weight:800; font-size:1.1rem;">+</button>
       </div>
 
-      <nav class="sidebar__nav" aria-label="Dashboard navigation">
-        <button class="nav-item is-active" data-section="overview">
-          <svg><use href="#icon-grid"></use></svg>
-          <span>Dashboard</span>
-        </button>
-        <button class="nav-item" data-section="notes">
-          <svg><use href="#icon-notes"></use></svg>
-          <span>My Notes</span>
-        </button>
-        <button class="nav-item" data-section="upload">
-          <svg><use href="#icon-upload"></use></svg>
-          <span>Upload</span>
-        </button>
-        <button class="nav-item" data-section="assistant">
-          <svg><use href="#icon-sparkles"></use></svg>
-          <span>AI Assistant</span>
-        </button>
-        <button class="nav-item" data-section="settings">
-          <svg><use href="#icon-settings"></use></svg>
-          <span>Settings</span>
-        </button>
-      </nav>
-
-      <div class="sidebar__footer">
-        <div class="sidebar__status">
-          <span class="sidebar__status-dot"></span>
-          <div>
-            <strong>Workspace synced</strong>
-            <p>Everything ready for your next study sprint.</p>
-          </div>
-        </div>
+      <div class="sidebar-menu" id="sidebar-subject-list">
+        <!-- Dynamically rendered subjects -->
       </div>
     </aside>
 
-    <div class="page">
-      <header class="topbar">
-        <div class="topbar__left">
-                    <img src="images/studymate.svg" alt="StudyMate" class="sidebar__logo">
-
-          <button class="menu-toggle" id="menuToggle" aria-label="Open navigation">
-            <svg><use href="#icon-menu"></use></svg>
-          </button>
-          <div class="topbar__logo">
-            <div>
-              <p>StudyMate</p>
-              <span>Smart dashboard for notes, uploads, and AI study help</span>
-            </div>
+    <!-- Main Content Area -->
+    <main class="app-main">
+      <!-- VIEW 1: DASHBOARD -->
+      <section id="view-dashboard">
+        <div class="stats-banner">
+          <div class="stats-title">
+            <h2>Semester 2 Overview</h2>
+            <p class="stats-subtitle">Overall Practical Journal Submission Progress</p>
+          </div>
+          <div class="progress-counter">
+            <div class="progress-number" id="overall-progress-percentage">77%</div>
+            <div class="progress-label" id="overall-submitted-count">33 / 43 Practicals Completed</div>
           </div>
         </div>
 
-        <div class="topbar__right">
-          <div class="user-chip">
-            <div class="user-chip__avatar" id="userAvatar">S</div>
-            <div>
-              <strong id="userDisplay">Student</strong>
-              <span id="userMeta">Workspace owner</span>
-            </div>
-          </div>
-          <button class="logout-button" id="logoutButton">
-            <svg><use href="#icon-log-out"></use></svg>
-            <span>Logout</span>
-          </button>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+          <h3 style="font-size:1.25rem; font-weight:800;">Subject Progress</h3>
+          <button class="button button-secondary button-sm" id="btn-add-subject-modal">+ Add Subject</button>
         </div>
-      </header>
 
-      <main class="content">
-        <section class="hero-card" id="overview">
+        <div class="subject-grid" id="dashboard-subject-grid">
+          <!-- Subject cards populated by JS -->
+        </div>
+
+        <!-- Missing & Pending Alert -->
+        <div class="card" style="border-left: 4px solid var(--status-missing); margin-bottom: 2rem;">
+          <h4 style="color:#f87171; display:flex; align-items:center; gap:0.5rem; margin-bottom:0.5rem;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+            Pending Lab Work Alerts
+          </h4>
+          <p style="font-size:0.9rem; color:var(--text-muted);">
+            You have <strong style="color:#fff;" id="pending-alert-count">2 practicals missing or needing check</strong> before upcoming submission deadline.
+          </p>
+        </div>
+      </section>
+
+      <!-- VIEW 2: SUBJECT PAGE -->
+      <section id="view-subject" class="hidden">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:1.5rem;" id="subject-header-box">
           <div>
-            <p class="hero-card__eyebrow">Today at a glance</p>
-            <h2>Build better study momentum with one calm workspace.</h2>
-            <p class="hero-card__text">
-              Track your materials, keep uploads moving, and use the AI assistant when you need a fast explanation.
-            </p>
+            <span class="subject-code" id="subject-detail-code">CS201</span>
+            <h2 style="font-size:2rem; font-weight:800; margin-top:4px;" id="subject-detail-name">Data Structures</h2>
+            <p style="color:var(--text-muted);" id="subject-detail-meta">10 Practicals Assigned • Faculty: Prof. Sharma</p>
           </div>
-          <div class="hero-card__pillars">
-            <div>
-              <strong id="heroNotesCount">0</strong>
-              <span>active notes</span>
-            </div>
-            <div>
-              <strong id="heroFavoriteCount">0</strong>
-              <span>favorites saved</span>
-            </div>
-            <div>
-              <strong id="heroActivityCount">0</strong>
-              <span>recent actions</span>
-            </div>
+          <div style="display:flex; gap:0.75rem;">
+            <button class="button button-outline" id="btn-export-journal-docx">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+              Export Full Journal (DOCX)
+            </button>
+            <button class="button button-primary" id="btn-add-practical-subject">+ Add Practical</button>
           </div>
-        </section>
+        </div>
 
-        <section class="stats-grid" aria-label="Study statistics">
-          <article class="stat-card skeleton-card" data-stat-card>
-            <div class="stat-card__icon stat-card__icon--blue">
-              <svg><use href="#icon-notes"></use></svg>
-            </div>
-            <div>
-              <p>Total Notes</p>
-              <strong id="totalNotes">0</strong>
-            </div>
-          </article>
+        <!-- Filter Bar -->
+        <div class="filter-bar">
+          <div class="tabs-group" id="filter-tabs">
+            <button class="tab-btn active" data-filter="All">All</button>
+            <button class="tab-btn" data-filter="Draft">Draft</button>
+            <button class="tab-btn" data-filter="Performed">Performed</button>
+            <button class="tab-btn" data-filter="Checked">Checked</button>
+            <button class="tab-btn" data-filter="Signed">Signed</button>
+            <button class="tab-btn" data-filter="Submitted">Submitted</button>
+          </div>
+          <input type="text" class="search-input" id="search-practicals-input" placeholder="Search practicals by title or keyword..." />
+        </div>
 
-          <article class="stat-card skeleton-card" data-stat-card>
-            <div class="stat-card__icon stat-card__icon--teal">
-              <svg><use href="#icon-cloud"></use></svg>
-            </div>
-            <div>
-              <p>Uploaded Files</p>
-              <strong id="uploadCount">0</strong>
-            </div>
-          </article>
+        <!-- Practical List Container -->
+        <div class="practicals-list" id="practicals-list-container">
+          <!-- Dynamically populated practical rows -->
+        </div>
+      </section>
 
-          <article class="stat-card skeleton-card" data-stat-card>
-            <div class="stat-card__icon stat-card__icon--orange">
-              <svg><use href="#icon-heart"></use></svg>
-            </div>
-            <div>
-              <p>Favorites</p>
-              <strong id="favoriteCount">0</strong>
-            </div>
-          </article>
+      <!-- VIEW 3: PRACTICAL EDITOR -->
+      <section id="view-editor" class="hidden">
+        <div class="editor-header">
+          <div>
+            <button class="button button-outline button-sm" id="btn-back-to-subject" style="margin-bottom:0.5rem;">← Back to Subject</button>
+            <h2 style="font-size:1.75rem; font-weight:800;" id="editor-practical-title">Practical #7: Singly Linked List Implementation</h2>
+          </div>
+          <div style="display:flex; gap:0.5rem;">
+            <button class="button button-secondary" id="btn-save-draft">Save Draft</button>
+            <button class="button button-primary button-glow" id="btn-export-single-docx">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline></svg>
+              Generate DOCX
+            </button>
+            <button class="button button-success" id="btn-print-pdf">Print / PDF</button>
+          </div>
+        </div>
 
-          <article class="stat-card skeleton-card" data-stat-card>
-            <div class="stat-card__icon stat-card__icon--violet">
-              <svg><use href="#icon-bolt"></use></svg>
-            </div>
-            <div>
-              <p>Activity</p>
-              <strong id="activityCount">0</strong>
-            </div>
-          </article>
-        </section>
-
-        <section class="panel panel--notes" id="notes">
-          <div class="panel__header">
-            <div>
-              <p class="panel__eyebrow">Knowledge Library</p>
-              <h3>My Notes</h3>
-            </div>
-            <div class="panel__meta">
-              <button class="ghost-button" id="refreshNotesButton" type="button">
-                <svg><use href="#icon-cloud"></use></svg>
-                <span>Refresh Notes</span>
-              </button>
-            </div>
+        <!-- Status Toggles Bar -->
+        <div class="card" style="margin-bottom:1.5rem; padding:1rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem;">
+          <div style="display:flex; align-items:center; gap:0.75rem;">
+            <span style="font-weight:700; font-size:0.9rem; color:var(--text-muted);">Practical Lifecycle Status:</span>
+            <span class="badge badge-draft" id="editor-status-badge">Draft</span>
           </div>
 
-          <p class="panel__subtext">Your notes are loaded live from the backend and synced to your StudyMate account.</p>
-          <div class="notes-toolbar">
-            <label class="search-field" for="notesSearchInput">
-              <span>Search</span>
-              <input
-                type="search"
-                id="notesSearchInput"
-                placeholder="Search by note title"
-              >
-            </label>
+          <div class="practical-flags">
+            <label class="flag-checkbox"><input type="checkbox" id="flag-performed"> Performed</label>
+            <label class="flag-checkbox"><input type="checkbox" id="flag-checked"> Checked by Faculty</label>
+            <label class="flag-checkbox"><input type="checkbox" id="flag-signed"> Signed</label>
+            <label class="flag-checkbox"><input type="checkbox" id="flag-submitted"> Submitted</label>
+          </div>
+        </div>
 
-            <div class="notes-toolbar__filters">
-              <label class="field-inline" for="notesFilter">
-                <span>Filter</span>
-                <select id="notesFilter">
-                  <option value="all">All</option>
-                  <option value="favorites">Favorites</option>
+        <!-- Structured Editor Forms -->
+        <div class="editor-sections">
+          <!-- Title & Aim -->
+          <div class="editor-card">
+            <div class="editor-card-header">
+              <div class="editor-card-title">1. Aim of the Practical</div>
+              <button class="button button-outline button-sm btn-ai-assist" data-target="aim">✨ AI Auto-Aim</button>
+            </div>
+            <textarea class="form-control" id="input-aim" placeholder="State the clear objective of this practical..."></textarea>
+          </div>
+
+          <!-- Theory -->
+          <div class="editor-card">
+            <div class="editor-card-header">
+              <div class="editor-card-title">2. Theory & Background</div>
+              <button class="button button-outline button-sm btn-ai-assist" data-target="theory">✨ AI Generate Theory</button>
+            </div>
+            <textarea class="form-control" id="input-theory" style="min-height:140px;" placeholder="Explain background theory, definitions, data structures, and mathematical formulas..."></textarea>
+          </div>
+
+          <!-- Algorithm -->
+          <div class="editor-card">
+            <div class="editor-card-header">
+              <div class="editor-card-title">3. Algorithm / Step-by-Step Procedure</div>
+              <button class="button button-outline button-sm btn-ai-assist" data-target="algorithm">✨ AI Generate Algorithm</button>
+            </div>
+            <textarea class="form-control" id="input-algorithm" style="min-height:120px;" placeholder="1. Start&#10;2. Initialize head pointer to NULL..."></textarea>
+          </div>
+
+          <!-- Source Code -->
+          <div class="editor-card">
+            <div class="editor-card-header">
+              <div class="editor-card-title">
+                4. Program Source Code
+                <select class="form-control" id="select-language" style="width:130px; font-size:0.8rem; padding:2px 8px; margin-left:0.5rem;">
+                  <option value="cpp">C++</option>
+                  <option value="c">C</option>
+                  <option value="java">Java</option>
+                  <option value="python">Python</option>
+                  <option value="javascript">JavaScript</option>
+                  <option value="sql">SQL</option>
                 </select>
+              </div>
+              <button class="button button-outline button-sm" id="btn-explain-code">💡 Explain Code</button>
+            </div>
+            <textarea class="form-control code-textarea" id="input-code" placeholder="// Paste or write your lab program code here..."></textarea>
+          </div>
+
+          <!-- Output Images -->
+          <div class="editor-card">
+            <div class="editor-card-header">
+              <div class="editor-card-title">5. Output Screenshots & Media</div>
+              <label class="button button-outline button-sm" style="cursor:pointer;">
+                📷 Upload Screenshot
+                <input type="file" id="output-image-upload" accept="image/*" style="display:none;" />
               </label>
-
-              <label class="field-inline" for="notesSort">
-                <span>Sort</span>
-                <select id="notesSort">
-                  <option value="latest">Latest first</option>
-                  <option value="oldest">Oldest first</option>
-                </select>
-              </label>
             </div>
-          </div>
-          <div class="status-banner" id="notesMessage" aria-live="polite"></div>
-          <div class="notes-loader" id="notesLoader" aria-live="polite" hidden>
-            <span class="spinner" aria-hidden="true"></span>
-            <p>Syncing your notes from the live StudyMate API...</p>
-          </div>
-          <div class="notes-grid" id="notesList" aria-live="polite"></div>
-        </section>
-
-        <section class="split-layout">
-          <article class="panel" id="upload">
-            <div class="panel__header">
-              <div>
-                <p class="panel__eyebrow">Live Workspace</p>
-                <h3>Create or Upload</h3>
-              </div>
-            </div>
-
-            <p class="panel__subtext">Write a text note or upload a study file. Either way, it will be saved to MongoDB and appear in My Notes right away.</p>
-
-            <div class="panel__stack">
-              <form class="note-form" id="createNoteForm">
-                <label class="field-group" for="noteTitle">
-                  <span>Title</span>
-                  <input
-                    type="text"
-                    id="noteTitle"
-                    name="title"
-                    maxlength="120"
-                    placeholder="Example: Thermodynamics Revision Notes"
-                    required
-                  >
-                </label>
-
-                <label class="field-group" for="noteContent">
-                  <span>Content</span>
-                  <textarea
-                    id="noteContent"
-                    name="content"
-                    rows="7"
-                    placeholder="Write your note, summary, or study breakdown here..."
-                    required
-                  ></textarea>
-                </label>
-
-                <label class="toggle-field" for="noteFavorite">
-                  <input type="checkbox" id="noteFavorite" name="isFavorite">
-                  <span>Mark this note as a favorite</span>
-                </label>
-
-                <div class="note-form__actions">
-                  <button class="primary-button" id="createNoteButton" type="submit">
-                    <svg><use href="#icon-notes"></use></svg>
-                    <span>Save Note</span>
-                  </button>
-                </div>
-              </form>
-
-              <div class="panel__divider">
-                <span>or upload a file</span>
-              </div>
-
-              <form class="upload-form" id="uploadForm">
-                <label class="field-group" for="uploadTitle">
-                  <span>Custom title</span>
-                  <input
-                    type="text"
-                    id="uploadTitle"
-                    name="title"
-                    maxlength="120"
-                    placeholder="Optional. Defaults to the file name."
-                  >
-                </label>
-
-                <label class="toggle-field" for="uploadFavorite">
-                  <input type="checkbox" id="uploadFavorite" name="isFavorite">
-                  <span>Add this upload to favorites</span>
-                </label>
-
-                <div class="upload-dropzone" id="uploadDropzone">
-                  <div class="upload-dropzone__icon">
-                    <svg><use href="#icon-upload"></use></svg>
-                  </div>
-                  <div>
-                    <h4>Drop your file here</h4>
-                    <p>PDF, DOC, DOCX, JPG, PNG, GIF, and WEBP are supported.</p>
-                  </div>
-                  <input
-                    type="file"
-                    id="uploadFileInput"
-                    name="file"
-                    accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.gif,.webp,image/*"
-                    hidden
-                  >
-                  <div class="upload-dropzone__actions">
-                    <button class="ghost-button" id="chooseFileButton" type="button">
-                      <svg><use href="#icon-file"></use></svg>
-                      <span>Choose File</span>
-                    </button>
-                    <button class="primary-button" id="uploadFileButton" type="submit">
-                      <svg><use href="#icon-upload"></use></svg>
-                      <span>Upload to My Notes</span>
-                    </button>
-                  </div>
-                  <p class="upload-dropzone__hint" id="uploadFileHint">No file selected yet.</p>
-                </div>
-
-                <div class="status-banner" id="uploadMessage" aria-live="polite"></div>
-              </form>
-            </div>
-          </article>
-
-          <article class="panel" id="assistant">
-            <div class="panel__header">
-              <div>
-                <p class="panel__eyebrow">Guided Help</p>
-                <h3>AI Assistant</h3>
-              </div>
-            </div>
-
-            <div class="assistant-card">
-              <label class="assistant-card__label" for="aiQuestion">Ask anything about your study plan</label>
-              <div class="assistant-card__composer">
-                <input
-                  type="text"
-                  id="aiQuestion"
-                  placeholder="Example: Explain the difference between mitosis and meiosis."
-                >
-                <button class="primary-button" id="askAiButton">
-                  <svg><use href="#icon-send"></use></svg>
-                  <span>Ask AI</span>
-                </button>
-              </div>
-
-              <div class="assistant-card__response" id="aiResponse">
-                <div class="assistant-empty">
-                  <svg><use href="#icon-sparkles"></use></svg>
-                  <p>Ask StudyMate AI for summaries, explanations, or quick revision prompts.</p>
-                </div>
-              </div>
-            </div>
-          </article>
-        </section>
-
-        <section class="panel panel--settings" id="settings">
-          <div class="panel__header">
-            <div>
-              <p class="panel__eyebrow">Workspace Controls</p>
-              <h3>Settings</h3>
+            <div id="output-gallery-container" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(180px, 1fr)); gap:1rem; margin-top:0.5rem;">
+              <!-- Uploaded output thumbnails -->
             </div>
           </div>
 
-          <div class="settings-grid">
-            <article class="settings-card">
-              <h4>Profile</h4>
-              <p id="settingsUserName">Student</p>
-              <span>Signed in and synced across the dashboard.</span>
-            </article>
-            <article class="settings-card">
-              <h4>Storage</h4>
-              <p id="settingsStorage">Live Notes API</p>
-              <span>Your notes are stored in MongoDB Atlas and synced through the Railway backend.</span>
-            </article>
-            <article class="settings-card">
-              <h4>Assistant Mode</h4>
-              <p>Smart Revision</p>
-              <span>Designed for concise summaries, exam prep, and study breakdowns.</span>
-            </article>
+          <!-- Conclusion -->
+          <div class="editor-card">
+            <div class="editor-card-header">
+              <div class="editor-card-title">6. Conclusion</div>
+              <button class="button button-outline button-sm btn-ai-assist" data-target="conclusion">✨ AI Conclusion</button>
+            </div>
+            <textarea class="form-control" id="input-conclusion" placeholder="Summarize findings, operations performed, and verification outcome..."></textarea>
           </div>
-        </section>
-      </main>
+
+          <!-- Viva Q&A -->
+          <div class="editor-card">
+            <div class="editor-card-header">
+              <div class="editor-card-title">7. Viva Voce Preparation Notes</div>
+              <button class="button button-outline button-sm" id="btn-generate-viva">✨ Generate Viva Q&A</button>
+            </div>
+            <div id="viva-notes-container" style="display:flex; flex-direction:column; gap:0.75rem;">
+              <!-- Viva items rendered here -->
+            </div>
+            <button class="button button-secondary button-sm" id="btn-add-viva-item" style="margin-top:1rem;">+ Add Viva Question</button>
+          </div>
+
+          <!-- Revision History -->
+          <div class="editor-card">
+            <div class="editor-card-header">
+              <div class="editor-card-title">Version History & Revisions</div>
+              <button class="button button-outline button-sm" id="btn-create-snapshot">Save Snapshot</button>
+            </div>
+            <div id="versions-timeline-container" style="font-size:0.85rem; color:var(--text-muted);">
+              <!-- Timeline items -->
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL 1: Create New Practical -->
+  <div class="modal-overlay hidden" id="modal-new-practical">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 style="font-size:1.25rem; font-weight:800;">Create New Practical</h3>
+        <button class="close-btn" class="btn-close-modal">&times;</button>
+      </div>
+      <form id="form-create-practical">
+        <div style="margin-bottom:1rem;">
+          <label style="font-size:0.85rem; font-weight:700; display:block; margin-bottom:4px;">Practical Number</label>
+          <input type="number" class="form-control" id="new-prac-number" value="1" min="1" required />
+        </div>
+        <div style="margin-bottom:1rem;">
+          <label style="font-size:0.85rem; font-weight:700; display:block; margin-bottom:4px;">Practical Title</label>
+          <input type="text" class="form-control" id="new-prac-title" placeholder="e.g. Implementation of Stack using Array" required />
+        </div>
+        <div style="margin-bottom:1.5rem;">
+          <label style="font-size:0.85rem; font-weight:700; display:block; margin-bottom:4px;">Subject</label>
+          <select class="form-control" id="new-prac-subject-select"></select>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:0.75rem;">
+          <button type="button" class="button button-outline btn-close-modal">Cancel</button>
+          <button type="submit" class="button button-primary">Create Practical</button>
+        </div>
+      </form>
     </div>
   </div>
 
-  <div class="overlay" id="overlay"></div>
-
-  <dialog class="note-modal" id="noteModal">
-    <div class="note-modal__form">
-      <div class="note-modal__header">
-        <div>
-          <p class="panel__eyebrow">Note Preview</p>
-          <h3 id="modalTitle">Note</h3>
+  <!-- MODAL 2: Create Subject -->
+  <div class="modal-overlay hidden" id="modal-new-subject">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 style="font-size:1.25rem; font-weight:800;">Add New Subject</h3>
+        <button class="close-btn" class="btn-close-modal">&times;</button>
+      </div>
+      <form id="form-create-subject">
+        <div style="margin-bottom:1rem;">
+          <label style="font-size:0.85rem; font-weight:700; display:block; margin-bottom:4px;">Subject Name</label>
+          <input type="text" class="form-control" id="new-sub-name" placeholder="e.g. Database Management Systems" required />
         </div>
-        <button class="icon-button" id="closeModalButton" type="button" aria-label="Close preview">
-          <svg><use href="#icon-close"></use></svg>
-        </button>
-      </div>
-
-      <div class="note-modal__meta-row">
-        <p class="note-modal__meta" id="modalDate">Created today</p>
-        <span class="note-card__badge" id="modalTypeBadge" hidden></span>
-      </div>
-
-      <div class="note-modal__file" id="modalFileMeta" hidden>
-        <strong id="modalFileName">Uploaded file</strong>
-        <span id="modalFileInfo">Ready to preview</span>
-      </div>
-
-      <div class="note-modal__preview" id="modalPreviewBody"></div>
-
-      <div class="status-banner" id="modalMessage" aria-live="polite"></div>
-
-      <div class="note-modal__actions">
-        <button class="ghost-button" type="button" id="modalFavoriteButton">
-          <svg><use href="#icon-star"></use></svg>
-          <span>Favorite</span>
-        </button>
-        <button class="ghost-button" type="button" id="modalOpenFileButton" hidden>
-          <svg><use href="#icon-eye"></use></svg>
-          <span>Open File</span>
-        </button>
-        <button class="primary-button" type="button" id="modalDownloadButton" hidden>
-          <svg><use href="#icon-download"></use></svg>
-          <span>Download</span>
-        </button>
-        <button class="ghost-button" type="button" id="closeEditorButton">Close</button>
-      </div>
+        <div style="margin-bottom:1rem;">
+          <label style="font-size:0.85rem; font-weight:700; display:block; margin-bottom:4px;">Subject Code</label>
+          <input type="text" class="form-control" id="new-sub-code" placeholder="e.g. CS205" required />
+        </div>
+        <div style="margin-bottom:1.5rem;">
+          <label style="font-size:0.85rem; font-weight:700; display:block; margin-bottom:4px;">Total Practicals in Syllabus</label>
+          <input type="number" class="form-control" id="new-sub-total" value="10" min="1" required />
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:0.75rem;">
+          <button type="button" class="button button-outline btn-close-modal">Cancel</button>
+          <button type="submit" class="button button-primary">Add Subject</button>
+        </div>
+      </form>
     </div>
-  </dialog>
+  </div>
 
-  <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="true"></div>
+  <!-- MODAL 3: College Template Settings -->
+  <div class="modal-overlay hidden" id="modal-template-settings">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 style="font-size:1.25rem; font-weight:800;">College Document Template</h3>
+        <button class="close-btn" class="btn-close-modal">&times;</button>
+      </div>
+      <form id="form-template-settings">
+        <div style="margin-bottom:1rem;">
+          <label style="font-size:0.85rem; font-weight:700; display:block; margin-bottom:4px;">College Name</label>
+          <input type="text" class="form-control" id="template-college-name" value="Government Engineering College, Ahmedabad" />
+        </div>
+        <div style="margin-bottom:1rem;">
+          <label style="font-size:0.85rem; font-weight:700; display:block; margin-bottom:4px;">Department</label>
+          <input type="text" class="form-control" id="template-department" value="Department of Computer Engineering" />
+        </div>
+        <div style="margin-bottom:1rem;">
+          <label style="font-size:0.85rem; font-weight:700; display:block; margin-bottom:4px;">Student Roll Number & Batch</label>
+          <input type="text" class="form-control" id="template-roll" value="21CE045 (Batch B1)" />
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:0.75rem; margin-top:1.5rem;">
+          <button type="button" class="button button-outline btn-close-modal">Close</button>
+          <button type="submit" class="button button-primary">Save Settings</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <script src="script/dashboard.js"></script>
 </body>
