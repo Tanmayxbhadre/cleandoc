@@ -157,7 +157,7 @@ app.get("/", (req, res) => {
 app.get("/api", (req, res) => {
   res.json({
     status: "success",
-    message: "StudyMate API is running."
+    message: "CleanDoc API is running."
   });
 });
 

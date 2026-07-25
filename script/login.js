@@ -37,6 +37,8 @@ window.addEventListener("DOMContentLoaded", () => {
         throw new Error(data.message || "Login failed. Please check your credentials.");
       }
 
+      localStorage.setItem("cleanDocToken", data.token);
+      localStorage.setItem("cleanDocUser", JSON.stringify(data.user));
       localStorage.setItem("studyMateToken", data.token);
       localStorage.setItem("studyMateUser", JSON.stringify(data.user));
 

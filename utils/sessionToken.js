@@ -1,7 +1,7 @@
 const crypto = require("crypto");
 
 const SESSION_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
-const FALLBACK_SECRET = "studymate-development-session-secret";
+const FALLBACK_SECRET = "cleandoc-development-session-secret";
 
 let warnedAboutSecret = false;
 

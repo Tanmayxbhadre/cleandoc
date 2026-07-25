@@ -45,12 +45,14 @@ window.addEventListener("DOMContentLoaded", () => {
       }
 
       if (data.token && data.user) {
+        localStorage.setItem("cleanDocToken", data.token);
+        localStorage.setItem("cleanDocUser", JSON.stringify(data.user));
         localStorage.setItem("studyMateToken", data.token);
         localStorage.setItem("studyMateUser", JSON.stringify(data.user));
       }
 
       errorMsg.style.color = "#34d399";
-      errorMsg.textContent = "Account created! Redirecting to Dropbox...";
+      errorMsg.textContent = "Account created! Redirecting to CleanDoc...";
 
       setTimeout(() => {
         window.location.href = "index.html";
