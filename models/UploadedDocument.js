@@ -8,10 +8,25 @@ const uploadedDocumentSchema = new mongoose.Schema(
       required: true,
       index: true
     },
+    sectionId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Section",
+      default: null,
+      index: true
+    },
+    sectionName: {
+      type: String,
+      default: "Unsorted"
+    },
     originalName: {
       type: String,
       required: true,
       trim: true
+    },
+    displayName: {
+      type: String,
+      trim: true,
+      default: ""
     },
     storedName: {
       type: String,
@@ -22,23 +37,6 @@ const uploadedDocumentSchema = new mongoose.Schema(
       type: String,
       required: true,
       select: false
-    },
-    subjectKey: {
-      type: String,
-      default: "unsorted",
-      index: true
-    },
-    subjectName: {
-      type: String,
-      default: "Unsorted"
-    },
-    subjectCode: {
-      type: String,
-      default: ""
-    },
-    practicalNumber: {
-      type: Number,
-      default: null
     },
     fileType: {
       type: String,
@@ -52,15 +50,13 @@ const uploadedDocumentSchema = new mongoose.Schema(
     fileSize: {
       type: Number,
       default: 0
-    },
-    confidence: {
-      type: Number,
-      default: 0
     }
   },
   { timestamps: true }
 );
 
-uploadedDocumentSchema.index({ userId: 1, subjectKey: 1, practicalNumber: 1, createdAt: -1 });
+uploadedDocumentSchema.index({ userId: 1, sectionId: 1, createdAt: -1 });
 
-module.exports = mongoose.models.UploadedDocument || mongoose.model("UploadedDocument", uploadedDocumentSchema);
+module.exports =
+  mongoose.models.UploadedDocument ||
+  mongoose.model("UploadedDocument", uploadedDocumentSchema);

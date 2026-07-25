@@ -3,33 +3,53 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>StudyMate Dropbox</title>
-  <meta name="description" content="Simple student document dropbox with automatic practical sorting.">
+  <title>StudyMate Dropbox — Document Manager</title>
+  <meta name="description" content="Upload, auto-sort, and manage your study documents by section.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    /* ── Reset & Base Styles ────────────────────────── */
+    /* ── Reset & Base ─────────────────────────────────────── */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0d1117;
+      --bg2:       #161b22;
+      --bg3:       #1c2128;
+      --border:    #21262d;
+      --border2:   #30363d;
+      --text:      #e6edf3;
+      --muted:     #8b949e;
+      --indigo:    #4f46e5;
+      --indigo-lt: #6366f1;
+      --indigo-bg: rgba(79,70,229,0.1);
+      --green:     #10b981;
+      --green-bg:  rgba(16,185,129,0.1);
+      --red:       #ef4444;
+      --red-bg:    rgba(239,68,68,0.1);
+      --amber:     #f59e0b;
+      --blue:      #3b82f6;
+      --purple:    #8b5cf6;
+    }
 
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background: #0d1117;
-      color: #e6edf3;
+      background: var(--bg);
+      color: var(--text);
       min-height: 100vh;
       -webkit-font-smoothing: antialiased;
     }
 
     a { color: inherit; text-decoration: none; }
 
-    /* ── Container ──────────────────────────────────── */
-    .page-container {
-      max-width: 800px;
+    /* ── Layout ──────────────────────────────────────────── */
+    .page-wrap {
+      max-width: 860px;
       margin: 0 auto;
-      padding: 1.5rem 1rem 4rem;
+      padding: 1.5rem 1rem 5rem;
     }
 
-    /* ── Header Nav ─────────────────────────────────── */
+    /* ── Header ──────────────────────────────────────────── */
     .site-header {
       display: flex;
       align-items: center;
@@ -37,7 +57,7 @@
       gap: 1rem;
       padding-bottom: 1.25rem;
       margin-bottom: 2rem;
-      border-bottom: 1px solid #21262d;
+      border-bottom: 1px solid var(--border);
     }
 
     .brand {
@@ -49,7 +69,7 @@
     .brand-icon {
       width: 40px;
       height: 40px;
-      background: linear-gradient(135deg, #4f46e5, #3b82f6);
+      background: linear-gradient(135deg, var(--indigo), var(--blue));
       border-radius: 10px;
       display: flex;
       align-items: center;
@@ -58,15 +78,8 @@
       flex-shrink: 0;
     }
 
-    .brand-title {
-      font-size: 1.2rem;
-      font-weight: 700;
-    }
-
-    .brand-sub {
-      font-size: 0.78rem;
-      color: #8b949e;
-    }
+    .brand-title { font-size: 1.15rem; font-weight: 700; }
+    .brand-sub   { font-size: 0.76rem; color: var(--muted); }
 
     .user-box {
       display: flex;
@@ -74,21 +87,13 @@
       gap: 0.75rem;
     }
 
-    .user-info {
-      font-size: 0.82rem;
-      color: #8b949e;
-      text-align: right;
-    }
-
-    .user-name {
-      font-weight: 600;
-      color: #e6edf3;
-    }
+    .user-info { font-size: 0.82rem; color: var(--muted); text-align: right; }
+    .user-name { font-weight: 600; color: var(--text); }
 
     .btn-logout {
-      background: #21262d;
+      background: var(--bg2);
       color: #f87171;
-      border: 1px solid #30363d;
+      border: 1px solid var(--border2);
       padding: 0.4rem 0.8rem;
       border-radius: 6px;
       font-size: 0.8rem;
@@ -97,29 +102,38 @@
       font-family: inherit;
       transition: background 0.15s, border-color 0.15s;
     }
+    .btn-logout:hover { background: rgba(239,68,68,0.12); border-color: rgba(239,68,68,0.3); }
 
-    .btn-logout:hover {
-      background: rgba(239, 68, 68, 0.15);
-      border-color: rgba(239, 68, 68, 0.3);
+    /* ── Section Title ───────────────────────────────────── */
+    .section-heading {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
     }
 
-    /* ── Dropzone Card ──────────────────────────────── */
+    /* ── Global Dropzone ─────────────────────────────────── */
+    .global-dropzone-wrap {
+      margin-bottom: 2rem;
+    }
+
     .dropzone-card {
-      background: #161b22;
-      border: 2px dashed #30363d;
+      background: var(--bg2);
+      border: 2px dashed var(--border2);
       border-radius: 14px;
-      padding: 2.5rem 1.5rem;
+      padding: 2.25rem 1.5rem;
       text-align: center;
       cursor: pointer;
       position: relative;
-      transition: border-color 0.15s, background 0.15s;
-      margin-bottom: 1.5rem;
+      transition: border-color 0.2s, background 0.2s;
     }
 
     .dropzone-card:hover,
     .dropzone-card.drag-active {
-      border-color: #4f46e5;
-      background: rgba(79, 70, 229, 0.08);
+      border-color: var(--indigo-lt);
+      background: var(--indigo-bg);
     }
 
     .dropzone-card input[type="file"] {
@@ -134,28 +148,19 @@
     .drop-icon-wrap {
       width: 52px;
       height: 52px;
-      background: rgba(79, 70, 229, 0.15);
+      background: rgba(79,70,229,0.15);
       border-radius: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin: 0 auto 1rem;
+      margin: 0 auto 0.85rem;
       color: #818cf8;
     }
 
-    .drop-heading {
-      font-size: 1.05rem;
-      font-weight: 600;
-      margin-bottom: 0.35rem;
-    }
+    .drop-heading { font-size: 1rem; font-weight: 700; margin-bottom: 0.3rem; }
+    .drop-subtext { font-size: 0.82rem; color: var(--muted); margin-bottom: 0.9rem; }
 
-    .drop-subtext {
-      font-size: 0.82rem;
-      color: #8b949e;
-      margin-bottom: 1rem;
-    }
-
-    .supported-badges {
+    .badge-row {
       display: flex;
       gap: 0.4rem;
       justify-content: center;
@@ -163,34 +168,32 @@
     }
 
     .badge-chip {
-      background: #21262d;
-      border: 1px solid #30363d;
+      background: var(--bg3);
+      border: 1px solid var(--border2);
       border-radius: 99px;
-      padding: 2px 10px;
-      font-size: 0.72rem;
+      padding: 2px 9px;
+      font-size: 0.7rem;
       font-weight: 600;
-      color: #8b949e;
+      color: var(--muted);
     }
 
-    /* ── Status Banner ──────────────────────────────── */
-    #status-area {
-      margin-bottom: 1.5rem;
-    }
+    /* ── Status Banner ───────────────────────────────────── */
+    #status-area { margin-bottom: 1.25rem; }
 
     .status-alert {
       display: flex;
       align-items: center;
       gap: 0.6rem;
-      padding: 0.75rem 1rem;
+      padding: 0.7rem 1rem;
       border-radius: 8px;
       font-size: 0.85rem;
       font-weight: 500;
     }
 
-    .status-alert.info { background: #161b22; border: 1px solid #30363d; color: #8b949e; }
-    .status-alert.loading { background: rgba(79,70,229,0.12); border: 1px solid rgba(79,70,229,0.3); color: #a5b4fc; }
-    .status-alert.success { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); color: #34d399; }
-    .status-alert.error { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.25); color: #f87171; }
+    .status-alert.info    { background: var(--bg2); border: 1px solid var(--border); color: var(--muted); }
+    .status-alert.loading { background: rgba(79,70,229,0.1); border: 1px solid rgba(79,70,229,0.3); color: #a5b4fc; }
+    .status-alert.success { background: var(--green-bg); border: 1px solid rgba(16,185,129,0.3); color: #34d399; }
+    .status-alert.error   { background: var(--red-bg); border: 1px solid rgba(239,68,68,0.25); color: #f87171; }
 
     .loading-spinner {
       width: 16px; height: 16px;
@@ -200,206 +203,528 @@
       animation: spin 0.6s linear infinite;
       flex-shrink: 0;
     }
-
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* ── Files List Section ─────────────────────────── */
-    .files-header {
+    /* ── Sections Toolbar ────────────────────────────────── */
+    .sections-toolbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 1.25rem;
-    }
-
-    .files-title {
-      font-size: 1.1rem;
-      font-weight: 700;
-    }
-
-    .files-total-badge {
-      font-size: 0.8rem;
-      color: #8b949e;
-      background: #21262d;
-      padding: 2px 8px;
-      border-radius: 99px;
-    }
-
-    .subject-section {
-      margin-bottom: 2rem;
-    }
-
-    .subject-title-bar {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      font-size: 0.875rem;
-      font-weight: 700;
-      color: #818cf8;
-      margin-bottom: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .subject-title-bar::after {
-      content: '';
-      flex: 1;
-      height: 1px;
-      background: #21262d;
-    }
-
-    .practical-block {
       margin-bottom: 1rem;
-    }
-
-    .practical-header {
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: #38bdf8;
-      margin-left: 0.25rem;
-      margin-bottom: 0.4rem;
-    }
-
-    /* ── File Item Card ─────────────────────────────── */
-    .file-card {
-      background: #161b22;
-      border: 1px solid #21262d;
-      border-radius: 10px;
-      padding: 0.875rem 1rem;
-      margin-bottom: 0.5rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      transition: border-color 0.15s;
-    }
-
-    .file-card:hover {
-      border-color: #30363d;
-    }
-
-    .file-main-info {
-      display: flex;
-      align-items: center;
       gap: 0.75rem;
-      min-width: 0;
-      flex: 1;
-    }
-
-    .file-type-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.75rem;
-      font-weight: 700;
-      flex-shrink: 0;
-    }
-
-    .file-type-icon.doc { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
-    .file-type-icon.pdf { background: rgba(239, 68, 68, 0.15); color: #f87171; }
-    .file-type-icon.img { background: rgba(16, 185, 129, 0.15); color: #34d399; }
-    .file-type-icon.code { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
-    .file-type-icon.archive { background: rgba(139, 92, 246, 0.15); color: #a78bfa; }
-    .file-type-icon.other { background: rgba(107, 114, 128, 0.15); color: #9ca3af; }
-
-    .file-details {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .file-name-text {
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: #e6edf3;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      margin-bottom: 0.2rem;
-    }
-
-    .file-meta-row {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      font-size: 0.76rem;
-      color: #8b949e;
       flex-wrap: wrap;
     }
 
-    .file-tag {
-      background: #21262d;
-      padding: 1px 6px;
-      border-radius: 4px;
-      font-weight: 500;
+    .sections-toolbar-title {
+      font-size: 1.05rem;
+      font-weight: 700;
     }
 
-    .file-actions {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      flex-shrink: 0;
-    }
-
-    .btn-action {
+    .btn-new-section {
       display: inline-flex;
       align-items: center;
       gap: 0.35rem;
-      padding: 0.4rem 0.75rem;
-      border-radius: 6px;
-      font-size: 0.78rem;
+      background: var(--indigo);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.5rem 1rem;
+      font-size: 0.82rem;
       font-weight: 600;
       font-family: inherit;
       cursor: pointer;
-      text-decoration: none;
-      transition: all 0.15s;
-      min-height: 36px;
+      transition: background 0.15s;
+    }
+    .btn-new-section:hover { background: #4338ca; }
+
+    /* ── New Section Form ────────────────────────────────── */
+    .new-section-form {
+      background: var(--bg2);
+      border: 1px solid var(--border2);
+      border-radius: 12px;
+      padding: 1rem 1.1rem;
+      margin-bottom: 1.25rem;
+      display: none;
+    }
+    .new-section-form.open { display: block; }
+
+    .form-row {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      align-items: flex-end;
     }
 
-    .btn-view {
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      flex: 1;
+      min-width: 160px;
+    }
+
+    .form-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .form-input {
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      border-radius: 7px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.88rem;
+      padding: 0.55rem 0.75rem;
+      outline: none;
+      transition: border-color 0.15s;
+      width: 100%;
+    }
+    .form-input:focus { border-color: var(--indigo-lt); }
+    .form-input::placeholder { color: var(--muted); }
+
+    .form-hint {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 0.2rem;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.85rem;
+    }
+
+    /* ── Buttons ─────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+      border: none;
+      border-radius: 7px;
+      font-family: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--indigo);
+      color: #fff;
+      padding: 0.5rem 1rem;
+      font-size: 0.82rem;
+    }
+    .btn-primary:hover { background: #4338ca; }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      padding: 0.5rem 0.9rem;
+      font-size: 0.82rem;
+      border: 1px solid var(--border2);
+    }
+    .btn-ghost:hover { background: var(--bg3); color: var(--text); }
+
+    .btn-danger {
+      background: transparent;
+      color: #f87171;
+      padding: 0.5rem 0.9rem;
+      font-size: 0.82rem;
+      border: 1px solid rgba(239,68,68,0.25);
+    }
+    .btn-danger:hover { background: var(--red-bg); }
+
+    .btn-icon {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 0.3rem;
+      line-height: 0;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-icon:hover { background: var(--bg3); color: var(--text); border-color: var(--border2); }
+    .btn-icon.danger:hover { color: #f87171; border-color: rgba(239,68,68,0.3); background: var(--red-bg); }
+
+    /* ── Section Card ────────────────────────────────────── */
+    .section-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 1.25rem;
+      overflow: hidden;
+      transition: border-color 0.15s;
+    }
+    .section-card:hover { border-color: var(--border2); }
+
+    .section-card-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.85rem 1rem;
+      background: var(--bg3);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .section-color-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .section-name-text {
+      font-size: 0.95rem;
+      font-weight: 700;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .section-alias-chips {
+      display: flex;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+      flex: 2;
+    }
+
+    .alias-chip {
+      background: rgba(99,102,241,0.12);
+      border: 1px solid rgba(99,102,241,0.25);
+      color: #818cf8;
+      border-radius: 99px;
+      padding: 1px 8px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+
+    .section-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-shrink: 0;
+    }
+
+    .section-count-badge {
+      font-size: 0.72rem;
+      color: var(--muted);
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      padding: 1px 7px;
+    }
+
+    /* ── Section Inline Edit ─────────────────────────────── */
+    .section-edit-form {
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--border);
+      background: rgba(79,70,229,0.05);
+      display: none;
+    }
+    .section-edit-form.open { display: block; }
+
+    /* ── Mini Section Dropzone ───────────────────────────── */
+    .mini-dropzone {
+      margin: 0.75rem 0.85rem;
+      border: 1.5px dashed var(--border2);
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+      transition: border-color 0.2s, background 0.2s;
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .mini-dropzone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+    .mini-dropzone:hover,
+    .mini-dropzone.drag-active {
+      border-color: var(--indigo-lt);
+      background: var(--indigo-bg);
+      color: #818cf8;
+    }
+
+    .mini-drop-inner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      pointer-events: none;
+    }
+
+    /* ── Files List inside Section ───────────────────────── */
+    .section-files {
+      padding: 0 0.85rem 0.85rem;
+    }
+
+    /* ── File Card ───────────────────────────────────────── */
+    .file-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 0.75rem 0.9rem;
+      margin-bottom: 0.5rem;
+      transition: border-color 0.15s;
+    }
+    .file-card:hover { border-color: var(--border2); }
+
+    .file-card-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.7rem;
+    }
+
+    .file-type-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .file-type-icon.doc     { background: rgba(59,130,246,0.15); color: #60a5fa; }
+    .file-type-icon.pdf     { background: rgba(239,68,68,0.15); color: #f87171; }
+    .file-type-icon.img     { background: rgba(16,185,129,0.15); color: #34d399; }
+    .file-type-icon.code    { background: rgba(245,158,11,0.15); color: #fbbf24; }
+    .file-type-icon.archive { background: rgba(139,92,246,0.15); color: #a78bfa; }
+    .file-type-icon.other   { background: rgba(107,114,128,0.15); color: #9ca3af; }
+
+    .file-info { flex: 1; min-width: 0; }
+
+    .file-display-name {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-original-name {
+      font-size: 0.72rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+
+    .file-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      margin-top: 0.3rem;
+      font-size: 0.73rem;
+      color: var(--muted);
+    }
+
+    .file-type-tag {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.65rem;
+    }
+
+    /* ── File Action Buttons ─────────────────────────────── */
+    .file-actions-row {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      margin-top: 0.65rem;
+      padding-top: 0.6rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn-file-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.32rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s;
+      min-height: 30px;
+      border: 1px solid transparent;
+      text-decoration: none;
+    }
+
+    .btn-file-view {
       background: transparent;
       color: #818cf8;
-      border: 1px solid rgba(129, 140, 248, 0.3);
+      border-color: rgba(129,140,248,0.3);
     }
+    .btn-file-view:hover { background: rgba(129,140,248,0.1); border-color: #818cf8; }
 
-    .btn-view:hover {
-      background: rgba(129, 140, 248, 0.12);
-      border-color: #818cf8;
-    }
-
-    .btn-dl {
-      background: #4f46e5;
+    .btn-file-dl {
+      background: var(--indigo);
       color: #fff;
-      border: 1px solid transparent;
+    }
+    .btn-file-dl:hover { background: #4338ca; }
+
+    .btn-file-rename {
+      background: transparent;
+      color: var(--muted);
+      border-color: var(--border2);
+    }
+    .btn-file-rename:hover { background: var(--bg3); color: var(--text); }
+
+    .btn-file-move {
+      background: transparent;
+      color: #fbbf24;
+      border-color: rgba(245,158,11,0.3);
+    }
+    .btn-file-move:hover { background: rgba(245,158,11,0.1); }
+
+    .btn-file-delete {
+      background: transparent;
+      color: #f87171;
+      border-color: rgba(239,68,68,0.25);
+      margin-left: auto;
+    }
+    .btn-file-delete:hover { background: var(--red-bg); }
+
+    /* ── Inline rename input ─────────────────────────────── */
+    .rename-inline {
+      display: none;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+    .rename-inline.open { display: flex; }
+    .rename-inline input {
+      flex: 1;
+      background: var(--bg3);
+      border: 1px solid var(--indigo-lt);
+      border-radius: 6px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      padding: 0.4rem 0.65rem;
+      outline: none;
+      min-width: 0;
     }
 
-    .btn-dl:hover {
-      background: #4338ca;
+    /* ── Move dropdown ───────────────────────────────────── */
+    .move-dropdown {
+      display: none;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .move-dropdown.open { display: flex; }
+    .move-dropdown select {
+      flex: 1;
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      border-radius: 6px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      padding: 0.4rem 0.65rem;
+      outline: none;
+      min-width: 140px;
+      cursor: pointer;
     }
 
-    /* ── Empty State ────────────────────────────────── */
-    .empty-placeholder {
+    /* ── Empty state ─────────────────────────────────────── */
+    .empty-section {
+      padding: 1.5rem;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .empty-global {
       text-align: center;
       padding: 3rem 1.5rem;
-      background: #161b22;
-      border: 1px solid #21262d;
+      background: var(--bg2);
+      border: 1px solid var(--border);
       border-radius: 12px;
-      color: #8b949e;
+      color: var(--muted);
+    }
+    .empty-global svg { color: #484f58; margin-bottom: 0.75rem; }
+    .empty-global p { font-size: 0.9rem; }
+
+    /* ── Modal ───────────────────────────────────────────── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 1rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: all;
     }
 
-    .empty-placeholder svg {
-      color: #484f58;
-      margin-bottom: 0.75rem;
+    .modal {
+      background: var(--bg2);
+      border: 1px solid var(--border2);
+      border-radius: 14px;
+      padding: 1.5rem;
+      max-width: 400px;
+      width: 100%;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
     }
 
-    .empty-placeholder p {
-      font-size: 0.9rem;
+    .modal-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
     }
 
-    /* ── Mobile Optimization ────────────────────────── */
+    .modal-body {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 1.25rem;
+      line-height: 1.55;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: flex-end;
+    }
+
+    /* ── Unsorted card (special) ─────────────────────────── */
+    .section-card.unsorted { border-color: rgba(245,158,11,0.2); }
+    .section-card.unsorted .section-card-header { background: rgba(245,158,11,0.05); }
+
+    /* ── Mobile ──────────────────────────────────────────── */
     @media (max-width: 480px) {
-      .page-container { padding: 1rem 0.75rem 3rem; }
+      .page-wrap { padding: 1rem 0.75rem 4rem; }
 
       .site-header {
         flex-direction: column;
@@ -414,39 +739,31 @@
 
       .user-info { text-align: left; }
 
-      .dropzone-card { padding: 1.75rem 1rem; }
+      .dropzone-card { padding: 1.5rem 1rem; }
+      .badge-row { display: none; }
 
-      .file-card {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 0.75rem;
-      }
+      .section-card-header { gap: 0.5rem; }
+      .section-alias-chips { display: none; }
 
-      .file-main-info {
-        width: 100%;
-      }
+      .file-card-top { gap: 0.5rem; }
 
-      .file-actions {
-        width: 100%;
-        justify-content: flex-end;
-        border-top: 1px solid #21262d;
-        padding-top: 0.5rem;
-      }
+      .file-actions-row { gap: 0.35rem; }
 
-      .btn-action {
-        flex: 1;
-        justify-content: center;
-      }
+      .btn-file-action { flex: 1; justify-content: center; min-width: 0; }
 
-      .supported-badges { display: none; }
+      .sections-toolbar { flex-direction: column; align-items: flex-start; }
+      .btn-new-section { width: 100%; justify-content: center; }
+
+      .form-row { flex-direction: column; }
+      .form-group { min-width: 0; }
     }
   </style>
 </head>
 <body>
 
-<div class="page-container">
+<div class="page-wrap">
 
-  <!-- ── Header ────────────────────────────────────── -->
+  <!-- ── Header ─────────────────────────────────────────── -->
   <header class="site-header">
     <div class="brand">
       <div class="brand-icon">
@@ -457,7 +774,7 @@
       </div>
       <div>
         <div class="brand-title">StudyMate Dropbox</div>
-        <div class="brand-sub">Practical & Lab Document Manager</div>
+        <div class="brand-sub">Document Organizer</div>
       </div>
     </div>
 
@@ -469,319 +786,840 @@
     </div>
   </header>
 
-  <!-- ── Upload Box ────────────────────────────────── -->
-  <div class="dropzone-card" id="dropzone">
-    <input type="file" id="file-input" multiple
-      accept=".doc,.docx,.pdf,.png,.jpg,.jpeg,.gif,.webp,.c,.cpp,.h,.hpp,.java,.py,.js,.html,.css,.txt,.zip"
-      aria-label="Upload lab documents">
-
-    <div class="drop-icon-wrap">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <polyline points="16 16 12 12 8 16"/>
-        <line x1="12" y1="12" x2="12" y2="21"/>
-        <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/>
-      </svg>
-    </div>
-    <div class="drop-heading">Drop your lab documents here</div>
-    <div class="drop-subtext">or tap to select files — documents are automatically sorted into sections</div>
-
-    <div class="supported-badges">
-      <span class="badge-chip">DOC / DOCX</span>
-      <span class="badge-chip">PDF</span>
-      <span class="badge-chip">Images</span>
-      <span class="badge-chip">Code Files</span>
-      <span class="badge-chip">ZIP</span>
+  <!-- ── Global Upload ──────────────────────────────────── -->
+  <div class="global-dropzone-wrap">
+    <p class="section-heading">Global Upload — Auto Sort</p>
+    <div class="dropzone-card" id="global-dropzone">
+      <input type="file" id="global-file-input" multiple
+        accept=".doc,.docx,.pdf,.png,.jpg,.jpeg,.gif,.webp,.c,.cpp,.h,.hpp,.java,.py,.js,.html,.css,.txt,.zip"
+        aria-label="Upload documents (auto-sorted)">
+      <div class="drop-icon-wrap">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="16 16 12 12 8 16"/>
+          <line x1="12" y1="12" x2="12" y2="21"/>
+          <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/>
+        </svg>
+      </div>
+      <div class="drop-heading">Drop files here to auto-sort</div>
+      <div class="drop-subtext">Files are matched to sections by name &amp; aliases. No match → Unsorted.</div>
+      <div class="badge-row">
+        <span class="badge-chip">DOC / DOCX</span>
+        <span class="badge-chip">PDF</span>
+        <span class="badge-chip">Images</span>
+        <span class="badge-chip">Code</span>
+        <span class="badge-chip">ZIP</span>
+      </div>
     </div>
   </div>
 
-  <!-- ── Status Message Area ───────────────────────── -->
+  <!-- ── Status ─────────────────────────────────────────── -->
   <div id="status-area"></div>
 
-  <!-- ── Files Section ─────────────────────────────── -->
-  <section class="files-container">
-    <div class="files-header">
-      <h3 class="files-title">Uploaded Lab Documents</h3>
-      <span class="files-total-badge" id="total-count">0 files</span>
-    </div>
+  <!-- ── Sections ───────────────────────────────────────── -->
+  <div class="sections-toolbar">
+    <span class="sections-toolbar-title">Your Sections</span>
+    <button class="btn-new-section" id="btn-new-section" aria-label="Create new section">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+      New Section
+    </button>
+  </div>
 
-    <div id="files-list">
-      <div class="empty-placeholder">
-        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-          <polyline points="14 2 14 8 20 8"/>
-        </svg>
-        <p>No documents uploaded yet. Upload your first file above!</p>
+  <!-- New Section Form -->
+  <div class="new-section-form" id="new-section-form">
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" for="ns-name">Section Name</label>
+        <input class="form-input" type="text" id="ns-name" placeholder="e.g. Data Structures" maxlength="100">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="ns-aliases">Aliases (for auto-sorting)</label>
+        <input class="form-input" type="text" id="ns-aliases" placeholder="e.g. DS, CS201, Linked List">
+        <p class="form-hint">Separate multiple aliases with commas.</p>
       </div>
     </div>
-  </section>
+    <div class="form-actions">
+      <button class="btn btn-primary" id="btn-create-section">Create Section</button>
+      <button class="btn btn-ghost" id="btn-cancel-section">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Sections Container -->
+  <div id="sections-container">
+    <!-- Dynamically rendered -->
+  </div>
 
 </div>
 
+<!-- ── Confirm Modal ──────────────────────────────────── -->
+<div class="modal-overlay" id="confirm-modal">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">Confirm</div>
+    <div class="modal-body" id="modal-body">Are you sure?</div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="modal-cancel">Cancel</button>
+      <button class="btn btn-danger" id="modal-confirm">Delete</button>
+    </div>
+  </div>
+</div>
+
 <script>
-(function() {
+(function () {
   'use strict';
 
-  /* Auth Guard */
+  /* ── Auth guard ────────────────────────────────────────── */
   const token = localStorage.getItem('studyMateToken');
   const user  = JSON.parse(localStorage.getItem('studyMateUser') || 'null');
 
-  if (!token) {
-    window.location.href = 'login.html';
-    return;
-  }
+  if (!token) { window.location.href = 'login.html'; return; }
 
-  // Set user display
   if (user && user.name) {
     document.getElementById('user-display').textContent = user.name;
   }
 
-  // Logout handler
   document.getElementById('btn-logout').addEventListener('click', () => {
     localStorage.removeItem('studyMateToken');
     localStorage.removeItem('studyMateUser');
     window.location.href = 'login.html';
   });
 
-  /* DOM refs */
-  const dropzone   = document.getElementById('dropzone');
-  const fileInput  = document.getElementById('file-input');
-  const statusArea = document.getElementById('status-area');
-  const filesList  = document.getElementById('files-list');
-  const totalCount = document.getElementById('total-count');
+  /* ── Helpers ───────────────────────────────────────────── */
+  function esc(str) {
+    return String(str || '')
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
 
-  /* Status helper */
-  function showStatus(type, message, isLoading) {
-    if (!message) { statusArea.innerHTML = ''; return; }
+  function fmtBytes(b) {
+    if (!b) return '';
+    if (b < 1024) return b + ' B';
+    if (b < 1024 * 1024) return (b / 1024).toFixed(1) + ' KB';
+    return (b / (1024 * 1024)).toFixed(1) + ' MB';
+  }
+
+  function fmtDate(d) {
+    if (!d) return '';
+    return new Date(d).toLocaleDateString('en-IN', {
+      day: 'numeric', month: 'short', year: 'numeric',
+      hour: '2-digit', minute: '2-digit'
+    });
+  }
+
+  function authHeaders() {
+    return { 'Authorization': `Bearer ${token}` };
+  }
+
+  function authJsonHeaders() {
+    return { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' };
+  }
+
+  function handle401(res) {
+    if (res.status === 401) {
+      localStorage.removeItem('studyMateToken');
+      window.location.href = 'login.html';
+      return true;
+    }
+    return false;
+  }
+
+  /* ── Status ────────────────────────────────────────────── */
+  const statusArea = document.getElementById('status-area');
+
+  function showStatus(type, msg, loading) {
+    if (!msg) { statusArea.innerHTML = ''; return; }
     statusArea.innerHTML = `
-      <div class="status-alert ${type}">
-        ${isLoading ? '<div class="loading-spinner"></div>' : ''}
-        <span>${escHtml(message)}</span>
+      <div class="status-alert ${esc(type)}">
+        ${loading ? '<div class="loading-spinner"></div>' : ''}
+        <span>${esc(msg)}</span>
       </div>`;
   }
 
-  /* Helpers */
-  function escHtml(str) {
-    return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  function autoHideStatus() {
+    setTimeout(() => showStatus('', ''), 4000);
   }
 
-  function fmtBytes(bytes) {
-    if (!bytes) return '';
-    if (bytes < 1024) return bytes + ' B';
-    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
-    return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+  /* ── State ─────────────────────────────────────────────── */
+  let sections = [];
+  let files    = [];
+
+  /* ── Modal ─────────────────────────────────────────────── */
+  const modalOverlay = document.getElementById('confirm-modal');
+  const modalTitle   = document.getElementById('modal-title');
+  const modalBody    = document.getElementById('modal-body');
+  const modalConfirm = document.getElementById('modal-confirm');
+  const modalCancel  = document.getElementById('modal-cancel');
+  let confirmResolve = null;
+
+  function openModal(title, body, confirmLabel = 'Delete') {
+    modalTitle.textContent = title;
+    modalBody.textContent = body;
+    modalConfirm.textContent = confirmLabel;
+    modalOverlay.classList.add('open');
+    return new Promise(resolve => { confirmResolve = resolve; });
   }
 
-  function fmtDate(dateStr) {
-    if (!dateStr) return '';
-    const d = new Date(dateStr);
-    return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-  }
-
-  function getFileIcon(type) {
-    const map = { document: 'doc', pdf: 'pdf', image: 'img', code: 'code', archive: 'archive' };
-    const labels = { document: 'DOC', pdf: 'PDF', image: 'IMG', code: '</>', archive: 'ZIP' };
-    const cls = map[type] || 'other';
-    const lbl = labels[type] || 'FILE';
-    return `<div class="file-type-icon ${cls}">${lbl}</div>`;
-  }
-
-  /* Load files API */
-  async function fetchUserFiles() {
-    try {
-      const res = await fetch('/api/dropbox/files', {
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-
-      if (res.status === 401) {
-        localStorage.removeItem('studyMateToken');
-        window.location.href = 'login.html';
-        return;
-      }
-
-      const data = await res.json();
-      if (data.status === 'success') {
-        renderGroupedFiles(data.files || []);
-      } else {
-        throw new Error(data.message || 'Failed to fetch files');
-      }
-    } catch (err) {
-      showStatus('error', `Error loading files: ${err.message}`);
+  modalConfirm.addEventListener('click', () => {
+    modalOverlay.classList.remove('open');
+    if (confirmResolve) confirmResolve(true);
+  });
+  modalCancel.addEventListener('click', () => {
+    modalOverlay.classList.remove('open');
+    if (confirmResolve) confirmResolve(false);
+  });
+  modalOverlay.addEventListener('click', e => {
+    if (e.target === modalOverlay) {
+      modalOverlay.classList.remove('open');
+      if (confirmResolve) confirmResolve(false);
     }
+  });
+
+  /* ── API calls ─────────────────────────────────────────── */
+  async function fetchSections() {
+    const res = await fetch('/api/sections', { headers: authHeaders() });
+    if (handle401(res)) return;
+    const data = await res.json();
+    if (data.status === 'success') sections = data.sections || [];
+    return sections;
   }
 
-  /* Render files grouped by Subject -> Practical */
-  function renderGroupedFiles(files) {
-    totalCount.textContent = `${files.length} file${files.length === 1 ? '' : 's'}`;
+  async function fetchFiles() {
+    const res = await fetch('/api/dropbox/files', { headers: authHeaders() });
+    if (handle401(res)) return;
+    const data = await res.json();
+    if (data.status === 'success') files = data.files || [];
+    return files;
+  }
 
-    if (files.length === 0) {
-      filesList.innerHTML = `
-        <div class="empty-placeholder">
-          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-            <polyline points="14 2 14 8 20 8"/>
-          </svg>
-          <p>No documents uploaded yet. Upload your first file above!</p>
-        </div>`;
-      return;
-    }
+  async function refreshAll() {
+    await fetchSections();
+    await fetchFiles();
+    renderAll();
+  }
 
-    // Grouping
-    const subjectMap = {};
+  /* ── Palette for section dots ──────────────────────────── */
+  const palette = ['#4f46e5','#10b981','#3b82f6','#8b5cf6','#f59e0b','#ec4899','#06b6d4','#ef4444'];
+  function sectionColor(idx) { return palette[idx % palette.length]; }
+
+  /* ── Render ─────────────────────────────────────────────── */
+  const container = document.getElementById('sections-container');
+
+  function renderAll() {
+    // Build a map: sectionId (or 'unsorted') → files
+    const sectionFiles = {};
     files.forEach(f => {
-      const sKey = f.subjectKey || 'unsorted';
-      const sName = f.subjectName || 'Unsorted';
-      const pNum = f.practicalNumber;
-      const pKey = pNum != null ? `Practical ${pNum}` : 'General';
-
-      if (!subjectMap[sKey]) {
-        subjectMap[sKey] = { name: sName, practicals: {} };
-      }
-      if (!subjectMap[sKey].practicals[pKey]) {
-        subjectMap[sKey].practicals[pKey] = [];
-      }
-      subjectMap[sKey].practicals[pKey].push(f);
+      const key = f.sectionId || 'unsorted';
+      if (!sectionFiles[key]) sectionFiles[key] = [];
+      sectionFiles[key].push(f);
     });
 
-    const definedOrder = ['data-structures', 'operating-systems', 'python-programming', 'software-engineering', 'environmental-studies', 'unsorted'];
-    const sortedSubjects = Object.entries(subjectMap).sort(([a], [b]) => {
-      const idxA = definedOrder.indexOf(a), idxB = definedOrder.indexOf(b);
-      if (idxA === -1 && idxB === -1) return a.localeCompare(b);
-      if (idxA === -1) return 1;
-      if (idxB === -1) return -1;
-      return idxA - idxB;
-    });
-
+    // Render defined sections
     let html = '';
-    sortedSubjects.forEach(([, subObj]) => {
-      html += `<div class="subject-section">`;
-      html += `<div class="subject-title-bar">${escHtml(subObj.name)}</div>`;
-
-      const sortedPracs = Object.entries(subObj.practicals).sort(([a], [b]) => {
-        if (a === 'General') return 1;
-        if (b === 'General') return -1;
-        const numA = parseInt(a.replace('Practical ', '')) || 0;
-        const numB = parseInt(b.replace('Practical ', '')) || 0;
-        return numA - numB;
-      });
-
-      sortedPracs.forEach(([pracName, pracFiles]) => {
-        html += `<div class="practical-block">`;
-        if (pracName !== 'General' || Object.keys(subObj.practicals).length > 1) {
-          html += `<div class="practical-header">${escHtml(pracName)}</div>`;
-        }
-
-        pracFiles.forEach(f => {
-          const viewUrlWithToken = `${f.viewUrl}?token=${encodeURIComponent(token)}`;
-          const dlUrlWithToken = `${f.downloadUrl}?token=${encodeURIComponent(token)}`;
-          const sizeStr = fmtBytes(f.fileSize);
-          const dateStr = fmtDate(f.uploadedAt);
-
-          let sectionTag = subObj.name;
-          if (f.practicalNumber != null) {
-            sectionTag += ` / Practical ${f.practicalNumber}`;
-          } else if (subObj.name !== 'Unsorted') {
-            sectionTag += ` / General`;
-          }
-
-          html += `
-            <div class="file-card">
-              <div class="file-main-info">
-                ${getFileIcon(f.fileType)}
-                <div class="file-details">
-                  <div class="file-name-text" title="${escHtml(f.originalName)}">${escHtml(f.originalName)}</div>
-                  <div class="file-meta-row">
-                    <span class="file-tag">${escHtml(sectionTag)}</span>
-                    ${sizeStr ? `<span>${sizeStr}</span>` : ''}
-                    ${dateStr ? `<span>${dateStr}</span>` : ''}
-                  </div>
-                </div>
-              </div>
-              <div class="file-actions">
-                <a class="btn-action btn-view" href="${viewUrlWithToken}" target="_blank" rel="noopener">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                    <circle cx="12" cy="12" r="3"/>
-                  </svg>
-                  View
-                </a>
-                <a class="btn-action btn-dl" href="${dlUrlWithToken}" download="${escHtml(f.originalName)}">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                    <polyline points="7 10 12 15 17 10"/>
-                    <line x1="12" y1="15" x2="12" y2="3"/>
-                  </svg>
-                  Download
-                </a>
-              </div>
-            </div>`;
-        });
-
-        html += `</div>`;
-      });
-
-      html += `</div>`;
+    sections.forEach((sec, idx) => {
+      const secFiles = sectionFiles[sec._id] || [];
+      html += renderSectionCard(sec, secFiles, idx);
     });
 
-    filesList.innerHTML = html;
+    // Unsorted section always at bottom
+    const unsortedFiles = sectionFiles['unsorted'] || [];
+    html += renderUnsortedCard(unsortedFiles);
+
+    // Empty state if no sections and no files
+    if (sections.length === 0 && files.length === 0) {
+      html = `<div class="empty-global">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+        </svg>
+        <p>No sections yet. Create a section above, then upload your documents!</p>
+      </div>`;
+    }
+
+    container.innerHTML = html;
+    attachSectionListeners();
+    attachFileListeners();
+    attachMiniDropzoneListeners();
   }
 
-  /* Upload logic */
-  async function uploadFiles(filesListObj) {
-    if (!filesListObj || filesListObj.length === 0) return;
+  function renderSectionCard(sec, secFiles, idx) {
+    const color = sectionColor(idx);
+    const aliasHtml = (sec.aliases || []).map(a => `<span class="alias-chip">${esc(a)}</span>`).join('');
+    const fileListHtml = secFiles.length > 0
+      ? secFiles.map(f => renderFileCard(f)).join('')
+      : `<div class="empty-section">No files in this section yet. Upload below or drag from Unsorted.</div>`;
 
-    showStatus('loading', `Uploading ${filesListObj.length} file(s)...`, true);
+    return `
+      <div class="section-card" data-section-id="${esc(sec._id)}">
+        <div class="section-card-header">
+          <div class="section-color-dot" style="background:${color}"></div>
+          <div class="section-name-text">${esc(sec.name)}</div>
+          <div class="section-alias-chips">${aliasHtml}</div>
+          <span class="section-count-badge">${secFiles.length} file${secFiles.length !== 1 ? 's' : ''}</span>
+          <div class="section-header-actions">
+            <button class="btn-icon btn-rename-section" title="Rename section" data-id="${esc(sec._id)}" data-name="${esc(sec.name)}" data-aliases="${esc((sec.aliases||[]).join(', '))}">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+              </svg>
+            </button>
+            <button class="btn-icon danger btn-delete-section" title="Delete section" data-id="${esc(sec._id)}" data-name="${esc(sec.name)}">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                <path d="M10 11v6"/><path d="M14 11v6"/>
+                <path d="M9 6V4h6v2"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="section-edit-form" id="edit-form-${esc(sec._id)}">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Section Name</label>
+              <input class="form-input edit-section-name" type="text" value="${esc(sec.name)}" maxlength="100">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Aliases</label>
+              <input class="form-input edit-section-aliases" type="text" value="${esc((sec.aliases||[]).join(', '))}" placeholder="DS, CS201, ...">
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary btn-save-section" data-id="${esc(sec._id)}">Save</button>
+            <button class="btn btn-ghost btn-cancel-edit" data-id="${esc(sec._id)}">Cancel</button>
+          </div>
+        </div>
+
+        <div class="mini-dropzone" data-section-id="${esc(sec._id)}" data-section-name="${esc(sec.name)}">
+          <input type="file" multiple
+            accept=".doc,.docx,.pdf,.png,.jpg,.jpeg,.gif,.webp,.c,.cpp,.h,.hpp,.java,.py,.js,.html,.css,.txt,.zip"
+            aria-label="Upload to ${esc(sec.name)}">
+          <div class="mini-drop-inner">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/>
+              <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/>
+            </svg>
+            Upload directly to <strong>${esc(sec.name)}</strong>
+          </div>
+        </div>
+
+        <div class="section-files">
+          ${fileListHtml}
+        </div>
+      </div>`;
+  }
+
+  function renderUnsortedCard(unsortedFiles) {
+    const fileListHtml = unsortedFiles.length > 0
+      ? unsortedFiles.map(f => renderFileCard(f, true)).join('')
+      : `<div class="empty-section">No unsorted files. All files have been assigned to sections.</div>`;
+
+    return `
+      <div class="section-card unsorted" data-section-id="unsorted">
+        <div class="section-card-header">
+          <div class="section-color-dot" style="background:#f59e0b"></div>
+          <div class="section-name-text">Unsorted</div>
+          <span class="section-count-badge">${unsortedFiles.length} file${unsortedFiles.length !== 1 ? 's' : ''}</span>
+        </div>
+        <div class="mini-dropzone" data-section-id="unsorted" data-section-name="Unsorted">
+          <input type="file" multiple
+            accept=".doc,.docx,.pdf,.png,.jpg,.jpeg,.gif,.webp,.c,.cpp,.h,.hpp,.java,.py,.js,.html,.css,.txt,.zip"
+            aria-label="Upload to Unsorted">
+          <div class="mini-drop-inner">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/>
+              <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/>
+            </svg>
+            Upload directly to Unsorted
+          </div>
+        </div>
+        <div class="section-files">
+          ${fileListHtml}
+        </div>
+      </div>`;
+  }
+
+  function renderFileCard(f, isUnsorted = false) {
+    const typeMap = { document:'doc', pdf:'pdf', image:'img', code:'code', archive:'archive' };
+    const labelMap = { document:'DOC', pdf:'PDF', image:'IMG', code:'</>', archive:'ZIP' };
+    const cls = typeMap[f.fileType] || 'other';
+    const lbl = labelMap[f.fileType] || 'FILE';
+    const vUrl = `${f.viewUrl}?token=${encodeURIComponent(token)}`;
+    const dUrl = `${f.downloadUrl}?token=${encodeURIComponent(token)}`;
+    const isDifferentName = f.displayName && f.displayName !== f.originalName;
+
+    // Build sections options for move dropdown
+    const sectionOptions = sections.map(s =>
+      `<option value="${esc(s._id)}" ${f.sectionId === s._id ? 'selected' : ''}>${esc(s.name)}</option>`
+    ).join('');
+    const unsortedSelected = !f.sectionId ? 'selected' : '';
+
+    return `
+      <div class="file-card" data-file-id="${esc(f.id)}">
+        <div class="file-card-top">
+          <div class="file-type-icon ${cls}">${lbl}</div>
+          <div class="file-info">
+            <div class="file-display-name" title="${esc(f.displayName)}">${esc(f.displayName)}</div>
+            ${isDifferentName ? `<div class="file-original-name">Original: ${esc(f.originalName)}</div>` : ''}
+            <div class="file-meta">
+              <span class="file-type-tag">${esc(f.fileType)}</span>
+              ${fmtBytes(f.fileSize) ? `<span>${fmtBytes(f.fileSize)}</span>` : ''}
+              ${fmtDate(f.uploadedAt) ? `<span>${fmtDate(f.uploadedAt)}</span>` : ''}
+              <span>${esc(f.sectionName)}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="rename-inline" id="rename-${esc(f.id)}">
+          <input type="text" value="${esc(f.displayName)}" maxlength="255" aria-label="New display name">
+          <button class="btn btn-primary btn-rename-save" data-id="${esc(f.id)}" style="font-size:0.75rem;padding:0.35rem 0.65rem">Save</button>
+          <button class="btn btn-ghost btn-rename-cancel" data-id="${esc(f.id)}" style="font-size:0.75rem;padding:0.35rem 0.65rem">✕</button>
+        </div>
+
+        <div class="move-dropdown" id="move-${esc(f.id)}">
+          <select class="move-select" data-id="${esc(f.id)}" aria-label="Move to section">
+            <option value="" ${unsortedSelected}>Unsorted</option>
+            ${sectionOptions}
+          </select>
+          <button class="btn btn-primary btn-move-save" data-id="${esc(f.id)}" style="font-size:0.75rem;padding:0.35rem 0.65rem">Move</button>
+          <button class="btn btn-ghost btn-move-cancel" data-id="${esc(f.id)}" style="font-size:0.75rem;padding:0.35rem 0.65rem">✕</button>
+        </div>
+
+        <div class="file-actions-row">
+          <a class="btn-file-action btn-file-view" href="${vUrl}" target="_blank" rel="noopener">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+            </svg>
+            View
+          </a>
+          <a class="btn-file-action btn-file-dl" href="${dUrl}" download="${esc(f.displayName)}">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Download
+          </a>
+          <button class="btn-file-action btn-file-rename" data-id="${esc(f.id)}">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+            </svg>
+            Rename
+          </button>
+          <button class="btn-file-action btn-file-move" data-id="${esc(f.id)}">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/>
+              <line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/>
+            </svg>
+            Move
+          </button>
+          <button class="btn-file-action btn-file-delete" data-id="${esc(f.id)}" data-name="${esc(f.displayName)}">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6"/>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+            </svg>
+            Delete
+          </button>
+        </div>
+      </div>`;
+  }
+
+  /* ── Attach section listeners ──────────────────────────── */
+  function attachSectionListeners() {
+    // Rename section — toggle edit form
+    container.querySelectorAll('.btn-rename-section').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.id;
+        const form = document.getElementById(`edit-form-${id}`);
+        if (!form) return;
+        form.classList.toggle('open');
+        if (form.classList.contains('open')) {
+          form.querySelector('.edit-section-name').focus();
+        }
+      });
+    });
+
+    // Cancel edit
+    container.querySelectorAll('.btn-cancel-edit').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.id;
+        const form = document.getElementById(`edit-form-${id}`);
+        if (form) form.classList.remove('open');
+      });
+    });
+
+    // Save edit
+    container.querySelectorAll('.btn-save-section').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const id = btn.dataset.id;
+        const form = document.getElementById(`edit-form-${id}`);
+        if (!form) return;
+        const name = form.querySelector('.edit-section-name').value.trim();
+        const aliasesRaw = form.querySelector('.edit-section-aliases').value;
+        const aliases = aliasesRaw.split(',').map(a => a.trim()).filter(a => a);
+        if (!name) { showStatus('error', 'Section name cannot be empty'); return; }
+
+        btn.disabled = true;
+        try {
+          const res = await fetch(`/api/sections/${id}`, {
+            method: 'PUT',
+            headers: authJsonHeaders(),
+            body: JSON.stringify({ name, aliases })
+          });
+          if (handle401(res)) return;
+          const data = await res.json();
+          if (data.status === 'success') {
+            showStatus('success', `Section renamed to "${name}".`);
+            autoHideStatus();
+            await refreshAll();
+          } else {
+            showStatus('error', data.message || 'Failed to update section');
+          }
+        } catch (e) {
+          showStatus('error', 'Network error — could not update section');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    });
+
+    // Delete section
+    container.querySelectorAll('.btn-delete-section').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const id = btn.dataset.id;
+        const name = btn.dataset.name;
+        const confirmed = await openModal(
+          `Delete "${name}"?`,
+          `All files in this section will be moved to Unsorted. This cannot be undone.`,
+          'Delete'
+        );
+        if (!confirmed) return;
+
+        try {
+          const res = await fetch(`/api/sections/${id}`, {
+            method: 'DELETE',
+            headers: authHeaders()
+          });
+          if (handle401(res)) return;
+          const data = await res.json();
+          if (data.status === 'success') {
+            showStatus('success', data.message || `Section "${name}" deleted.`);
+            autoHideStatus();
+            await refreshAll();
+          } else {
+            showStatus('error', data.message || 'Failed to delete section');
+          }
+        } catch (e) {
+          showStatus('error', 'Network error — could not delete section');
+        }
+      });
+    });
+  }
+
+  /* ── Attach file action listeners ──────────────────────── */
+  function attachFileListeners() {
+    // Rename toggle
+    container.querySelectorAll('.btn-file-rename').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.id;
+        const panel = document.getElementById(`rename-${id}`);
+        const movePanel = document.getElementById(`move-${id}`);
+        if (movePanel) movePanel.classList.remove('open');
+        if (panel) {
+          panel.classList.toggle('open');
+          if (panel.classList.contains('open')) panel.querySelector('input').focus();
+        }
+      });
+    });
+
+    // Rename cancel
+    container.querySelectorAll('.btn-rename-cancel').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const panel = document.getElementById(`rename-${btn.dataset.id}`);
+        if (panel) panel.classList.remove('open');
+      });
+    });
+
+    // Rename save
+    container.querySelectorAll('.btn-rename-save').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const id = btn.dataset.id;
+        const panel = document.getElementById(`rename-${id}`);
+        const displayName = panel ? panel.querySelector('input').value.trim() : '';
+        if (!displayName) { showStatus('error', 'Name cannot be empty'); return; }
+
+        btn.disabled = true;
+        try {
+          const res = await fetch(`/api/dropbox/files/${id}`, {
+            method: 'PUT',
+            headers: authJsonHeaders(),
+            body: JSON.stringify({ displayName })
+          });
+          if (handle401(res)) return;
+          const data = await res.json();
+          if (data.status === 'success') {
+            showStatus('success', 'File renamed.');
+            autoHideStatus();
+            await refreshAll();
+          } else {
+            showStatus('error', data.message || 'Rename failed');
+          }
+        } catch (e) {
+          showStatus('error', 'Network error — rename failed');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    });
+
+    // Move toggle
+    container.querySelectorAll('.btn-file-move').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.id;
+        const panel = document.getElementById(`move-${id}`);
+        const renamePanel = document.getElementById(`rename-${id}`);
+        if (renamePanel) renamePanel.classList.remove('open');
+        if (panel) {
+          panel.classList.toggle('open');
+        }
+      });
+    });
+
+    // Move cancel
+    container.querySelectorAll('.btn-move-cancel').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const panel = document.getElementById(`move-${btn.dataset.id}`);
+        if (panel) panel.classList.remove('open');
+      });
+    });
+
+    // Move save
+    container.querySelectorAll('.btn-move-save').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const id = btn.dataset.id;
+        const panel = document.getElementById(`move-${id}`);
+        const select = panel ? panel.querySelector('.move-select') : null;
+        const sectionId = select ? select.value : '';
+
+        btn.disabled = true;
+        try {
+          const res = await fetch(`/api/dropbox/files/${id}`, {
+            method: 'PUT',
+            headers: authJsonHeaders(),
+            body: JSON.stringify({ sectionId: sectionId || null })
+          });
+          if (handle401(res)) return;
+          const data = await res.json();
+          if (data.status === 'success') {
+            const targetName = data.file ? data.file.sectionName : 'section';
+            showStatus('success', `File moved to ${targetName}.`);
+            autoHideStatus();
+            await refreshAll();
+          } else {
+            showStatus('error', data.message || 'Move failed');
+          }
+        } catch (e) {
+          showStatus('error', 'Network error — move failed');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    });
+
+    // Delete file
+    container.querySelectorAll('.btn-file-delete').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const id = btn.dataset.id;
+        const name = btn.dataset.name;
+        const confirmed = await openModal(
+          'Delete File?',
+          `"${name}" will be permanently deleted. This cannot be undone.`,
+          'Delete'
+        );
+        if (!confirmed) return;
+
+        try {
+          const res = await fetch(`/api/dropbox/files/${id}`, {
+            method: 'DELETE',
+            headers: authHeaders()
+          });
+          if (handle401(res)) return;
+          const data = await res.json();
+          if (data.status === 'success') {
+            showStatus('success', `"${name}" deleted.`);
+            autoHideStatus();
+            await refreshAll();
+          } else {
+            showStatus('error', data.message || 'Delete failed');
+          }
+        } catch (e) {
+          showStatus('error', 'Network error — delete failed');
+        }
+      });
+    });
+  }
+
+  /* ── Upload helpers ─────────────────────────────────────── */
+  async function uploadToSection(filesList, sectionId, sectionName) {
+    if (!filesList || filesList.length === 0) return;
+    showStatus('loading', `Uploading ${filesList.length} file(s) to ${sectionName}…`, true);
 
     const formData = new FormData();
-    Array.from(filesListObj).forEach(f => formData.append('files', f));
+    Array.from(filesList).forEach(f => formData.append('files', f));
+
+    const endpoint = sectionId && sectionId !== 'unsorted'
+      ? `/api/dropbox/section-upload/${sectionId}`
+      : `/api/dropbox/section-upload/unsorted`;
+
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: authHeaders(),
+        body: formData
+      });
+      if (handle401(res)) return;
+      const data = await res.json();
+      if (res.ok && data.status === 'success') {
+        showStatus('success', `✓ ${data.message}`);
+        autoHideStatus();
+        await refreshAll();
+      } else {
+        showStatus('error', data.message || 'Upload failed');
+      }
+    } catch (e) {
+      showStatus('error', `Upload failed: ${e.message}`);
+    }
+  }
+
+  async function uploadGlobal(filesList) {
+    if (!filesList || filesList.length === 0) return;
+    showStatus('loading', `Uploading ${filesList.length} file(s) and auto-sorting…`, true);
+
+    const formData = new FormData();
+    Array.from(filesList).forEach(f => formData.append('files', f));
 
     try {
       const res = await fetch('/api/dropbox/upload', {
         method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`
-        },
+        headers: authHeaders(),
         body: formData
       });
-
+      if (handle401(res)) return;
       const data = await res.json();
-
       if (res.ok && data.status === 'success') {
-        showStatus('success', `✓ Successfully uploaded and auto-sorted ${data.files.length} document(s).`);
-        await fetchUserFiles();
-        setTimeout(() => showStatus('info', ''), 4000);
+        const sorted = data.files.filter(f => f.sectionId).length;
+        const unsorted = data.files.length - sorted;
+        const msg = sorted > 0
+          ? `✓ Uploaded ${data.files.length} file(s). ${sorted} auto-sorted, ${unsorted} in Unsorted.`
+          : `✓ ${data.message} — check sections for sorted files.`;
+        showStatus('success', msg);
+        autoHideStatus();
+        await refreshAll();
       } else {
-        throw new Error(data.message || 'Upload failed');
+        showStatus('error', data.message || 'Upload failed');
       }
-    } catch (err) {
-      showStatus('error', `Upload failed: ${err.message}`);
+    } catch (e) {
+      showStatus('error', `Upload failed: ${e.message}`);
     }
-
-    fileInput.value = '';
   }
 
-  /* Drag and drop handlers */
-  dropzone.addEventListener('dragover', e => {
+  /* ── Mini-dropzone listeners ────────────────────────────── */
+  function attachMiniDropzoneListeners() {
+    container.querySelectorAll('.mini-dropzone').forEach(dz => {
+      const sectionId = dz.dataset.sectionId;
+      const sectionName = dz.dataset.sectionName || 'Unsorted';
+      const input = dz.querySelector('input[type="file"]');
+
+      dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-active'); });
+      dz.addEventListener('dragleave', () => dz.classList.remove('drag-active'));
+      dz.addEventListener('drop', e => {
+        e.preventDefault();
+        dz.classList.remove('drag-active');
+        uploadToSection(e.dataTransfer.files, sectionId, sectionName);
+      });
+
+      if (input) {
+        input.addEventListener('change', () => {
+          uploadToSection(input.files, sectionId, sectionName);
+          input.value = '';
+        });
+      }
+    });
+  }
+
+  /* ── Global dropzone ────────────────────────────────────── */
+  const globalDz    = document.getElementById('global-dropzone');
+  const globalInput = document.getElementById('global-file-input');
+
+  globalDz.addEventListener('dragover', e => { e.preventDefault(); globalDz.classList.add('drag-active'); });
+  globalDz.addEventListener('dragleave', () => globalDz.classList.remove('drag-active'));
+  globalDz.addEventListener('drop', e => {
     e.preventDefault();
-    dropzone.classList.add('drag-active');
+    globalDz.classList.remove('drag-active');
+    uploadGlobal(e.dataTransfer.files);
+  });
+  globalInput.addEventListener('change', () => {
+    uploadGlobal(globalInput.files);
+    globalInput.value = '';
   });
 
-  dropzone.addEventListener('dragleave', () => {
-    dropzone.classList.remove('drag-active');
+  /* ── New Section form ───────────────────────────────────── */
+  const newSectionForm = document.getElementById('new-section-form');
+  const nsName         = document.getElementById('ns-name');
+  const nsAliases      = document.getElementById('ns-aliases');
+
+  document.getElementById('btn-new-section').addEventListener('click', () => {
+    newSectionForm.classList.toggle('open');
+    if (newSectionForm.classList.contains('open')) nsName.focus();
   });
 
-  dropzone.addEventListener('drop', e => {
-    e.preventDefault();
-    dropzone.classList.remove('drag-active');
-    uploadFiles(e.dataTransfer.files);
+  document.getElementById('btn-cancel-section').addEventListener('click', () => {
+    newSectionForm.classList.remove('open');
+    nsName.value = '';
+    nsAliases.value = '';
   });
 
-  fileInput.addEventListener('change', () => {
-    uploadFiles(fileInput.files);
+  document.getElementById('btn-create-section').addEventListener('click', async () => {
+    const name = nsName.value.trim();
+    const aliases = nsAliases.value.split(',').map(a => a.trim()).filter(a => a);
+    if (!name) { showStatus('error', 'Please enter a section name'); return; }
+
+    const btn = document.getElementById('btn-create-section');
+    btn.disabled = true;
+    try {
+      const res = await fetch('/api/sections', {
+        method: 'POST',
+        headers: authJsonHeaders(),
+        body: JSON.stringify({ name, aliases })
+      });
+      if (handle401(res)) return;
+      const data = await res.json();
+      if (data.status === 'success') {
+        showStatus('success', `Section "${name}" created!`);
+        autoHideStatus();
+        nsName.value = '';
+        nsAliases.value = '';
+        newSectionForm.classList.remove('open');
+        await refreshAll();
+      } else {
+        showStatus('error', data.message || 'Failed to create section');
+      }
+    } catch (e) {
+      showStatus('error', 'Network error — could not create section');
+    } finally {
+      btn.disabled = false;
+    }
   });
 
-  /* Init */
-  fetchUserFiles();
+  // Allow Enter key in name field
+  nsName.addEventListener('keydown', e => {
+    if (e.key === 'Enter') document.getElementById('btn-create-section').click();
+  });
+
+  /* ── Init ───────────────────────────────────────────────── */
+  refreshAll();
+
 })();
 </script>
+
 </body>
 </html>

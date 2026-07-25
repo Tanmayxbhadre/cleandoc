@@ -165,6 +165,7 @@ const subjectsRouter = require("../routes/subjects");
 const practicalsRouter = require("../routes/practicals");
 const aiRouter = require("../routes/ai");
 const dropboxRouter = require("../routes/dropbox");
+const sectionsRouter = require("../routes/sections");
 
 app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
 app.use(express.static(path.join(__dirname, "..")));
@@ -179,6 +180,7 @@ app.use("/api/subjects", subjectsRouter);
 app.use("/api/practicals", practicalsRouter);
 app.use("/api/ai", aiRouter);
 app.use("/api/dropbox", dropboxRouter);
+app.use("/api/sections", sectionsRouter);
 
 app.use((error, req, res, next) => {
   if (error instanceof multer.MulterError) {
