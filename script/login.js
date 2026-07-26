@@ -39,8 +39,6 @@ window.addEventListener("DOMContentLoaded", () => {
 
       localStorage.setItem("cleanDocToken", data.token);
       localStorage.setItem("cleanDocUser", JSON.stringify(data.user));
-      localStorage.setItem("studyMateToken", data.token);
-      localStorage.setItem("studyMateUser", JSON.stringify(data.user));
 
       errorMsg.style.color = "#34d399";
       errorMsg.textContent = "Login successful! Redirecting...";

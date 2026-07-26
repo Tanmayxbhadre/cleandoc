@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CleanDoc — Document Organizer</title>
+  <meta name="description" content="Upload, auto-sort, and manage your documents by section with CleanDoc.">
+  <link rel="icon" type="image/svg+xml" href="assets/cleandoc-logo-v3.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0d1117;
+      --bg2:       #161b22;
+      --bg3:       #1c2128;
+      --border:    #21262d;
+      --border2:   #30363d;
+      --text:      #e6edf3;
+      --muted:     #8b949e;
+      --indigo:    #4f46e5;
+      --indigo-lt: #6366f1;
+      --indigo-bg: rgba(79,70,229,0.1);
+      --green:     #10b981;
+      --green-bg:  rgba(16,185,129,0.1);
+      --red:       #ef4444;
+      --amber:     #f59e0b;
+      --blue:      #3b82f6;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.55;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* ── Layout ──────────────────────────────────────────── */
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    /* ── Navbar ──────────────────────────────────────────── */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(13,17,23,0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .navbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.85rem 0;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .nav-brand-icon {
+      width: 34px;
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .nav-brand-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .nav-link {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--muted);
+      padding: 0.4rem 0.7rem;
+      border-radius: 6px;
+      transition: color 0.15s, background 0.15s;
+    }
+    .nav-link:hover { color: var(--text); background: var(--bg2); }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      font-family: inherit;
+      padding: 0.45rem 0.9rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s;
+      border: none;
+      white-space: nowrap;
+    }
+
+    .nav-btn-primary {
+      background: var(--indigo);
+      color: #fff;
+    }
+    .nav-btn-primary:hover { background: #4338ca; }
+
+    .nav-btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border2);
+    }
+    .nav-btn-ghost:hover { background: var(--bg2); color: var(--text); }
+
+    /* ── Hero ────────────────────────────────────────────── */
+    .hero {
+      padding: 3.5rem 0 2.5rem;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2.5rem;
+      align-items: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--indigo-bg);
+      border: 1px solid rgba(79,70,229,0.25);
+      color: #818cf8;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.3rem 0.75rem;
+      border-radius: 99px;
+      margin-bottom: 1.1rem;
+    }
+
+    .hero h1 {
+      font-size: 2.4rem;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.9rem;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(135deg, var(--indigo-lt), var(--blue));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-desc {
+      font-size: 1.05rem;
+      color: var(--muted);
+      max-width: 440px;
+      margin-bottom: 1.6rem;
+      line-height: 1.6;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-lg {
+      padding: 0.75rem 1.4rem;
+      font-size: 0.95rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      white-space: nowrap;
+    }
+
+    .btn-lg-primary {
+      background: var(--indigo);
+      color: #fff;
+    }
+    .btn-lg-primary:hover { background: #4338ca; }
+
+    .btn-lg-ghost {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border2);
+    }
+    .btn-lg-ghost:hover { background: var(--bg2); border-color: var(--border2); }
+
+    /* ── UI Mockup ───────────────────────────────────────── */
+    .mockup-wrap {
+      display: flex;
+      justify-content: center;
+    }
+
+    .mockup {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+    }
+
+    .mockup-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.7rem 0.9rem;
+      background: var(--bg3);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .mockup-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .mockup-dot.r { background: #ef4444; }
+    .mockup-dot.y { background: #f59e0b; }
+    .mockup-dot.g { background: #10b981; }
+
+    .mockup-title {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-left: 0.3rem;
+    }
+
+    .mockup-body { padding: 0.85rem; }
+
+    .mockup-dropzone {
+      border: 1.5px dashed var(--border2);
+      border-radius: 10px;
+      padding: 1.1rem;
+      text-align: center;
+      margin-bottom: 0.85rem;
+    }
+
+    .mockup-dropzone svg { color: #818cf8; margin-bottom: 0.4rem; }
+    .mockup-dropzone .mdz-title { font-size: 0.78rem; font-weight: 700; margin-bottom: 0.15rem; }
+    .mockup-dropzone .mdz-sub { font-size: 0.68rem; color: var(--muted); }
+
+    .mockup-section {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 0.55rem;
+      overflow: hidden;
+    }
+
+    .mockup-section-head {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.5rem 0.7rem;
+      background: var(--bg3);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .mockup-section-head .s-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+    }
+
+    .mockup-file {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.45rem 0.7rem;
+      font-size: 0.7rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .mockup-file .ftag {
+      font-size: 0.6rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 1px 4px;
+      border-radius: 3px;
+    }
+    .ftag.doc { background: rgba(59,130,246,0.15); color: #60a5fa; }
+    .ftag.pdf { background: rgba(239,68,68,0.15); color: #f87171; }
+    .ftag.img { background: rgba(16,185,129,0.15); color: #34d399; }
+
+    .mockup-file .fname {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text);
+    }
+
+    .mockup-file .fbtn {
+      font-size: 0.6rem;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .fbtn.dl { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+
+    /* ── Sections ────────────────────────────────────────── */
+    .section-pad { padding: 3rem 0; }
+    .section-pad + .section-pad { border-top: 1px solid var(--border); }
+
+    .section-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--indigo-lt);
+      margin-bottom: 0.5rem;
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+    }
+
+    /* ── How it works ────────────────────────────────────── */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+    }
+
+    .step-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.4rem 1.1rem;
+      text-align: center;
+      transition: border-color 0.15s;
+    }
+    .step-card:hover { border-color: var(--border2); }
+
+    .step-num {
+      width: 38px;
+      height: 38px;
+      background: var(--indigo-bg);
+      border: 1px solid rgba(79,70,229,0.25);
+      color: #818cf8;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin: 0 auto 0.9rem;
+    }
+
+    .step-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+    }
+
+    .step-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* ── Features ────────────────────────────────────────── */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+    }
+
+    .feature-icon {
+      width: 32px;
+      height: 32px;
+      background: var(--indigo-bg);
+      border: 1px solid rgba(79,70,229,0.2);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #818cf8;
+      flex-shrink: 0;
+    }
+
+    .feature-text { font-size: 0.85rem; font-weight: 600; line-height: 1.4; }
+
+    /* ── Why CleanDoc ────────────────────────────────────── */
+    .why-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    .why-text p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 1rem;
+      line-height: 1.6;
+    }
+
+    .why-files {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+    }
+
+    .why-file-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 0;
+      font-size: 0.85rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .why-file-row:last-child { border-bottom: none; }
+
+    .why-file-row .w-icon {
+      width: 26px; height: 26px; border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.6rem; font-weight: 700; flex-shrink: 0;
+    }
+    .w-icon.doc { background: rgba(59,130,246,0.15); color: #60a5fa; }
+    .w-icon.pdf { background: rgba(239,68,68,0.15); color: #f87171; }
+    .w-icon.img { background: rgba(16,185,129,0.15); color: #34d399; }
+
+    .why-file-row .w-name { flex: 1; color: var(--muted); }
+    .why-file-row .w-x { color: var(--red); font-size: 0.8rem; }
+
+    /* ── CTA ─────────────────────────────────────────────── */
+    .cta-box {
+      background: linear-gradient(135deg, rgba(79,70,229,0.12), rgba(59,130,246,0.08));
+      border: 1px solid rgba(79,70,229,0.25);
+      border-radius: 14px;
+      padding: 2.5rem 1.5rem;
+      text-align: center;
+    }
+
+    .cta-box h3 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .cta-box p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 1.25rem;
+    }
+
+    /* ── Footer ──────────────────────────────────────────── */
+    .footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 0;
+      text-align: center;
+    }
+
+    .footer-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .footer-tag {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* ── Responsive ──────────────────────────────────────── */
+    html, body { max-width: 100vw; overflow-x: hidden; }
+
+    @media (max-width: 860px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 2rem; }
+      .hero { padding: 2.5rem 0 2rem; text-align: center; }
+      .hero-desc { margin-left: auto; margin-right: auto; }
+      .hero-actions { justify-content: center; }
+      .mockup-wrap { order: -1; }
+      .why-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .steps-grid { grid-template-columns: 1fr; }
+      .features-grid { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 1.9rem; }
+    }
+
+    @media (max-width: 420px) {
+      .container { padding: 0 1rem; }
+      .hero { padding: 2rem 0 1.5rem; }
+      .hero h1 { font-size: 1.6rem; }
+      .hero-desc { font-size: 0.95rem; }
+      .section-pad { padding: 2rem 0; }
+      .section-title { font-size: 1.25rem; }
+      .nav-links .nav-link { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Navbar ─────────────────────────────────────────── -->
+<nav class="navbar">
+  <div class="container navbar-inner">
+    <a href="home.html" class="nav-brand">
+      <span class="nav-brand-icon">
+        <img src="assets/cleandoc-logo-v3.svg" alt="CleanDoc Logo">
+      </span>
+      CleanDoc
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="login.html" class="nav-link">Log In</a>
+      <a href="signup.html" class="nav-btn nav-btn-primary">Get Started</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ── Hero ───────────────────────────────────────────── -->
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-text">
+      <div class="hero-badge">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        Free for students
+      </div>
+      <h1>Keep your documents <span>clean, sorted, and ready.</span></h1>
+      <p class="hero-desc">Upload files once. CleanDoc organizes them into sections so you can view or download them anytime.</p>
+      <div class="hero-actions" id="heroActions">
+        <a href="signup.html" class="btn-lg btn-lg-primary">Get Started</a>
+        <a href="login.html" class="btn-lg btn-lg-ghost">Log In</a>
+      </div>
+    </div>
+
+    <div class="mockup-wrap">
+      <div class="mockup">
+        <div class="mockup-header">
+          <span class="mockup-dot r"></span>
+          <span class="mockup-dot y"></span>
+          <span class="mockup-dot g"></span>
+          <span class="mockup-title">CleanDoc</span>
+        </div>
+        <div class="mockup-body">
+          <div class="mockup-dropzone">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="16 16 12 12 8 16"/>
+              <line x1="12" y1="12" x2="12" y2="21"/>
+              <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/>
+            </svg>
+            <div class="mdz-title">Drop files to auto-sort</div>
+            <div class="mdz-sub">DOCX, PDF, Images, Code & more</div>
+          </div>
+
+          <div class="mockup-section">
+            <div class="mockup-section-head">
+              <span class="s-dot" style="background:#3b82f6"></span>
+              Data Structures
+              <span style="margin-left:auto;color:var(--muted);font-size:0.65rem;font-weight:600">2 files</span>
+            </div>
+            <div class="mockup-file">
+              <span class="ftag doc">DOC</span>
+              <span class="fname">Linked_List_Notes.docx</span>
+              <span class="fbtn">View</span>
+              <span class="fbtn dl">Download</span>
+            </div>
+          </div>
+
+          <div class="mockup-section">
+            <div class="mockup-section-head">
+              <span class="s-dot" style="background:#10b981"></span>
+              Python
+              <span style="margin-left:auto;color:var(--muted);font-size:0.65rem;font-weight:600">1 file</span>
+            </div>
+            <div class="mockup-file">
+              <span class="ftag pdf">PDF</span>
+              <span class="fname">Python_Cheatsheet.pdf</span>
+              <span class="fbtn">View</span>
+              <span class="fbtn dl">Download</span>
+            </div>
+          </div>
+
+          <div class="mockup-section">
+            <div class="mockup-section-head">
+              <span class="s-dot" style="background:#f59e0b"></span>
+              Unsorted
+              <span style="margin-left:auto;color:var(--muted);font-size:0.65rem;font-weight:600">1 file</span>
+            </div>
+            <div class="mockup-file">
+              <span class="ftag img">IMG</span>
+              <span class="fname">screenshot_01.png</span>
+              <span class="fbtn">View</span>
+              <span class="fbtn dl">Download</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── How it works ───────────────────────────────────── -->
+<section class="section-pad">
+  <div class="container">
+    <p class="section-label">How it works</p>
+    <h2 class="section-title">Three steps to organized files</h2>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <div class="step-title">Upload your documents</div>
+        <div class="step-desc">Drag and drop or pick files from your device. We support DOCX, PDF, images, code files, and more.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <div class="step-title">CleanDoc organizes them</div>
+        <div class="step-desc">Files are matched to your sections automatically by name and aliases. No match lands in Unsorted.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <div class="step-title">View or download anytime</div>
+        <div class="step-desc">Browse sections, preview files, or download them instantly. Everything stays in your account.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Features ───────────────────────────────────────── -->
+<section class="section-pad">
+  <div class="container">
+    <p class="section-label">Features</p>
+    <h2 class="section-title">Everything you need</h2>
+    <div class="features-grid">
+      <div class="feature-item">
+        <div class="feature-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+        </div>
+        <div class="feature-text">Drag and drop upload</div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <rect x="3" y="3" width="7" height="7"/>
+            <rect x="14" y="3" width="7" height="7"/>
+            <rect x="14" y="14" width="7" height="7"/>
+            <rect x="3" y="14" width="7" height="7"/>
+          </svg>
+        </div>
+        <div class="feature-text">Auto sections</div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+          </svg>
+        </div>
+        <div class="feature-text">Section dropboxes</div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </div>
+        <div class="feature-text">View and download files</div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <rect x="5" y="2" width="14" height="20" rx="2" ry="2"/>
+            <line x1="12" y1="18" x2="12.01" y2="18"/>
+          </svg>
+        </div>
+        <div class="feature-text">Mobile friendly</div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+        </div>
+        <div class="feature-text">Safe account-based storage</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Why CleanDoc ───────────────────────────────────── -->
+<section class="section-pad">
+  <div class="container">
+    <p class="section-label">Why CleanDoc</p>
+    <h2 class="section-title">Stop drowning in messy file names</h2>
+    <div class="why-grid">
+      <div class="why-text">
+        <p>Students often end up with downloads folder full of cryptic names like <strong>final.docx</strong>, <strong>final2.pdf</strong>, and <strong>updated-latest.docx</strong>. Finding the right file becomes a guessing game.</p>
+        <p>CleanDoc fixes this by letting you create sections with aliases. Upload a file named "DS_LinkedList_Notes.pdf" and it lands straight in your <strong>Data Structures</strong> section. No manual sorting needed.</p>
+      </div>
+      <div class="why-files">
+        <div class="why-file-row">
+          <span class="w-icon doc">DOC</span>
+          <span class="w-name">final.docx</span>
+          <span class="w-x">✕</span>
+        </div>
+        <div class="why-file-row">
+          <span class="w-icon pdf">PDF</span>
+          <span class="w-name">final2.pdf</span>
+          <span class="w-x">✕</span>
+        </div>
+        <div class="why-file-row">
+          <span class="w-icon img">IMG</span>
+          <span class="w-name">practical-new.png</span>
+          <span class="w-x">✕</span>
+        </div>
+        <div class="why-file-row">
+          <span class="w-icon doc">DOC</span>
+          <span class="w-name">updated-latest.docx</span>
+          <span class="w-x">✕</span>
+        </div>
+        <div class="why-file-row" style="justify-content:center;padding:0.65rem 0;font-size:0.8rem;color:var(--green);font-weight:600;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right:0.3rem">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          Replaced with clean, sorted sections
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA ────────────────────────────────────────────── -->
+<section class="section-pad" style="padding-bottom:1rem;">
+  <div class="container">
+    <div class="cta-box">
+      <h3>Ready to organize your documents?</h3>
+      <p>Create a free account and start uploading in seconds.</p>
+      <div id="ctaActions">
+        <a href="signup.html" class="btn-lg btn-lg-primary">Get Started — Free</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Footer ─────────────────────────────────────────── -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-brand">
+      <span class="nav-brand-icon" style="width:28px;height:28px;">
+        <img src="assets/cleandoc-logo-v3.svg" alt="CleanDoc Logo">
+      </span>
+      CleanDoc
+    </div>
+    <p class="footer-tag">Simple document organization for students.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  const token = localStorage.getItem('cleanDocToken');
+
+  if (token) {
+    // User is logged in — show dashboard CTA instead of signup/login
+    const heroActions = document.getElementById('heroActions');
+    const navLinks = document.getElementById('navLinks');
+    const ctaActions = document.getElementById('ctaActions');
+
+    if (heroActions) {
+      heroActions.innerHTML = '<a href="index.html" class="btn-lg btn-lg-primary">Open Dashboard</a>';
+    }
+
+    if (navLinks) {
+      navLinks.innerHTML = '<a href="index.html" class="nav-btn nav-btn-primary">Open Dashboard</a>';
+    }
+
+    if (ctaActions) {
+      ctaActions.innerHTML = '<a href="index.html" class="btn-lg btn-lg-primary">Open Dashboard</a>';
+    }
+  }
+})();
+</script>
+
+</body>
+</html>

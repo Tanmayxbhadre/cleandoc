@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CleanDoc — Document Manager</title>
   <meta name="description" content="Upload, auto-sort, and manage your documents by section with CleanDoc.">
+  <link rel="icon" type="image/svg+xml" href="assets/cleandoc-logo-v3.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -67,15 +68,18 @@
     }
 
     .brand-icon {
-      width: 40px;
-      height: 40px;
-      background: linear-gradient(135deg, var(--indigo), var(--blue));
-      border-radius: 10px;
+      width: 42px;
+      height: 42px;
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #fff;
       flex-shrink: 0;
+    }
+
+    .brand-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
     }
 
     .brand-title { font-size: 1.15rem; font-weight: 700; }
@@ -858,10 +862,7 @@
   <header class="site-header">
     <div class="brand">
       <div class="brand-icon">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
-          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
-        </svg>
+        <img src="assets/cleandoc-logo-v3.svg" alt="CleanDoc Logo">
       </div>
       <div>
         <div class="brand-title">CleanDoc</div>
@@ -969,8 +970,8 @@
   'use strict';
 
   /* ── Auth guard ────────────────────────────────────────── */
-  const token = localStorage.getItem('cleanDocToken') || localStorage.getItem('studyMateToken');
-  const user  = JSON.parse(localStorage.getItem('cleanDocUser') || localStorage.getItem('studyMateUser') || 'null');
+  const token = localStorage.getItem('cleanDocToken');
+  const user  = JSON.parse(localStorage.getItem('cleanDocUser') || 'null');
 
   if (!token) { window.location.href = 'login.html'; return; }
 
@@ -981,9 +982,7 @@
   document.getElementById('btn-logout').addEventListener('click', () => {
     localStorage.removeItem('cleanDocToken');
     localStorage.removeItem('cleanDocUser');
-    localStorage.removeItem('studyMateToken');
-    localStorage.removeItem('studyMateUser');
-    window.location.href = 'login.html';
+    window.location.href = 'home.html';
   });
 
   /* ── Helpers ───────────────────────────────────────────── */
@@ -1020,8 +1019,6 @@
     if (res.status === 401) {
       localStorage.removeItem('cleanDocToken');
       localStorage.removeItem('cleanDocUser');
-      localStorage.removeItem('studyMateToken');
-      localStorage.removeItem('studyMateUser');
       window.location.href = 'login.html';
       return true;
     }

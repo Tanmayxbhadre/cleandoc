@@ -6,7 +6,6 @@ const path = require("path");
 require("dotenv").config();
 
 const User = require("../models/User");
-const notesRouter = require("../routes/notes");
 const { createSessionToken } = require("../utils/sessionToken");
 
 const app = express();
@@ -151,7 +150,7 @@ async function handleLogin(req, res) {
 }
 
 app.get("/", (req, res) => {
-  res.sendFile(path.join(__dirname, "..", "index.html"));
+  res.sendFile(path.join(__dirname, "..", "home.html"));
 });
 
 app.get("/api", (req, res) => {
@@ -161,9 +160,6 @@ app.get("/api", (req, res) => {
   });
 });
 
-const subjectsRouter = require("../routes/subjects");
-const practicalsRouter = require("../routes/practicals");
-const aiRouter = require("../routes/ai");
 const dropboxRouter = require("../routes/dropbox");
 const sectionsRouter = require("../routes/sections");
 
@@ -174,11 +170,6 @@ app.post("/signup", handleSignup);
 app.post("/api/signup", handleSignup);
 app.post("/login", handleLogin);
 app.post("/api/login", handleLogin);
-app.use("/notes", notesRouter);
-app.use("/api/notes", notesRouter);
-app.use("/api/subjects", subjectsRouter);
-app.use("/api/practicals", practicalsRouter);
-app.use("/api/ai", aiRouter);
 app.use("/api/dropbox", dropboxRouter);
 app.use("/api/sections", sectionsRouter);
 
