@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "CleanDoc - Document Organizer and Management System",
   "main": "script/server.js",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "node script/server.js",
     "start": "node script/server.js"

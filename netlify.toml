@@ -3,13 +3,13 @@
 
 [[redirects]]
   from = "/api"
-  to = "https://study-mate-production-9634.up.railway.app/"
+  to = "https://study-mate-production-9634.up.railway.app/api"
   status = 200
   force = true
 
 [[redirects]]
   from = "/api/*"
-  to = "https://study-mate-production-9634.up.railway.app/:splat"
+  to = "https://study-mate-production-9634.up.railway.app/api/:splat"
   status = 200
   force = true
 
