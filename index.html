@@ -104,6 +104,26 @@
     }
     .btn-logout:hover { background: rgba(239,68,68,0.12); border-color: rgba(239,68,68,0.3); }
 
+    .btn-delete-all {
+      background: var(--bg2);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s, border-color 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .btn-delete-all:hover {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: rgba(239, 68, 68, 0.6);
+    }
+
     /* ── Section Title ───────────────────────────────────── */
     .section-heading {
       font-size: 0.8rem;
@@ -782,6 +802,15 @@
       <div class="user-info">
         Logged in as <span class="user-name" id="user-display">Student</span>
       </div>
+      <button class="btn-delete-all" id="btn-delete-all" aria-label="Delete all uploaded files">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="3 6 5 6 21 6"/>
+          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+          <path d="M10 11v6"/><path d="M14 11v6"/>
+          <path d="M9 6V4h6v2"/>
+        </svg>
+        Delete All Files
+      </button>
       <button class="btn-logout" id="btn-logout">Sign Out</button>
     </div>
   </header>
@@ -1029,15 +1058,25 @@
     const unsortedFiles = sectionFiles['unsorted'] || [];
     html += renderUnsortedCard(unsortedFiles);
 
-    // Empty state if no sections and no files
-    if (sections.length === 0 && files.length === 0) {
-      html = `<div class="empty-global">
-        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-          <polyline points="14 2 14 8 20 8"/>
-        </svg>
-        <p>No sections yet. Create a section above, then upload your documents!</p>
-      </div>`;
+    // Empty state handling
+    if (files.length === 0) {
+      if (sections.length === 0) {
+        html = `<div class="empty-global">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+          </svg>
+          <p>No files uploaded yet</p>
+        </div>`;
+      } else {
+        html = `<div class="empty-global" style="margin-bottom: 1.25rem; padding: 1.25rem;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="vertical-align: middle; margin-right: 0.4rem;">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+          </svg>
+          <span style="font-weight: 600;">No files uploaded yet</span>
+        </div>` + html;
+      }
     }
 
     container.innerHTML = html;
@@ -1615,10 +1654,37 @@
     }
   });
 
-  // Allow Enter key in name field
-  nsName.addEventListener('keydown', e => {
-    if (e.key === 'Enter') document.getElementById('btn-create-section').click();
-  });
+  /* ── Delete All Files ───────────────────────────────────── */
+  const btnDeleteAll = document.getElementById('btn-delete-all');
+  if (btnDeleteAll) {
+    btnDeleteAll.addEventListener('click', async () => {
+      const confirmed = await openModal(
+        'Delete All Files?',
+        'Are you sure you want to delete all uploaded files? This cannot be undone.',
+        'Delete All'
+      );
+      if (!confirmed) return;
+
+      showStatus('loading', 'Deleting all files…', true);
+      try {
+        const res = await fetch('/api/dropbox/files', {
+          method: 'DELETE',
+          headers: authHeaders()
+        });
+        if (handle401(res)) return;
+        const data = await res.json();
+        if (res.ok && data.status === 'success') {
+          showStatus('success', 'All files deleted successfully');
+          autoHideStatus();
+          await refreshAll();
+        } else {
+          showStatus('error', data.message || 'Failed to delete files');
+        }
+      } catch (e) {
+        showStatus('error', 'Network error — failed to delete files');
+      }
+    });
+  }
 
   /* ── Init ───────────────────────────────────────────────── */
   refreshAll();

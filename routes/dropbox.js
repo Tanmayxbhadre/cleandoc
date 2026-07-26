@@ -306,6 +306,35 @@ router.put("/files/:id", async (req, res) => {
   }
 });
 
+/* ── DELETE /api/dropbox/files (delete all files for logged-in user) ─ */
+router.delete("/files", async (req, res) => {
+  try {
+    const documents = await UploadedDocument.find({ userId: req.user.id }).select("+storagePath");
+
+    for (const doc of documents) {
+      if (doc.storagePath) {
+        try {
+          const absolutePath = resolveStoredFilePath(doc.storagePath);
+          await fs.promises.unlink(absolutePath).catch(() => {});
+        } catch (err) {
+          // Gracefully ignore path errors or missing files
+        }
+      }
+    }
+
+    const result = await UploadedDocument.deleteMany({ userId: req.user.id });
+
+    return res.json({
+      status: "success",
+      message: "All files deleted successfully",
+      deletedCount: result.deletedCount || 0
+    });
+  } catch (error) {
+    console.error("Dropbox delete all error:", error);
+    return res.status(500).json({ status: "error", message: "Failed to delete files" });
+  }
+});
+
 /* ── DELETE /api/dropbox/files/:id ─────────────────────────────── */
 router.delete("/files/:id", async (req, res) => {
   try {
