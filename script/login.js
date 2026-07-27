@@ -19,6 +19,26 @@ window.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  const togglePasswordBtn = document.getElementById("togglePassword");
+  if (togglePasswordBtn && passwordInput) {
+    togglePasswordBtn.addEventListener("click", () => {
+      const isPassword = passwordInput.type === "password";
+      passwordInput.type = isPassword ? "text" : "password";
+
+      const eyeOpen = togglePasswordBtn.querySelector(".eye-open");
+      const eyeClosed = togglePasswordBtn.querySelector(".eye-closed");
+
+      if (eyeOpen && eyeClosed) {
+        eyeOpen.style.display = isPassword ? "none" : "block";
+        eyeClosed.style.display = isPassword ? "block" : "none";
+      }
+
+      const newLabel = isPassword ? "Hide password" : "Show password";
+      togglePasswordBtn.setAttribute("aria-label", newLabel);
+      togglePasswordBtn.setAttribute("title", newLabel);
+    });
+  }
+
   if (!form) return;
 
   form.addEventListener("submit", async event => {
