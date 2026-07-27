@@ -999,7 +999,7 @@
   const token = localStorage.getItem('cleanDocToken');
   const user  = JSON.parse(localStorage.getItem('cleanDocUser') || 'null');
 
-  if (!token) { window.location.href = 'login.html'; return; }
+  if (!token) { window.location.href = 'home.html'; return; }
 
   if (user && user.name) {
     document.getElementById('user-display').textContent = user.name;
