@@ -3,18 +3,19 @@
 
 [[redirects]]
   from = "/api"
-  to = "https://study-mate-production-9634.up.railway.app/api"
+  to = "https://cleandoc-backend-usjtqd-f786fd-65-0-185-238.sslip.io/api"
   status = 200
   force = true
 
 [[redirects]]
   from = "/api/*"
-  to = "https://study-mate-production-9634.up.railway.app/api/:splat"
+  to = "https://cleandoc-backend-usjtqd-f786fd-65-0-185-238.sslip.io/api/:splat"
   status = 200
   force = true
 
 [[redirects]]
   from = "/uploads/*"
-  to = "https://study-mate-production-9634.up.railway.app/uploads/:splat"
+  to = "https://cleandoc-backend-usjtqd-f786fd-65-0-185-238.sslip.io/uploads/:splat"
   status = 200
   force = true
+
