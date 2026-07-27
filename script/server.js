@@ -19,19 +19,20 @@ app.use(cors({
 }));
 app.use(express.json());
 
-if (!MONGODB_URI) {
-  console.error("Missing MONGODB_URI in environment variables.");
-  process.exit(1);
-}
+console.log(`[CLEANDOC] Initializing server on port ${PORT}...`);
 
-mongoose.connect(MONGODB_URI)
-  .then(() => {
-    console.log("MongoDB connected successfully.");
-  })
-  .catch(error => {
-    console.error("MongoDB connection failed:", error);
-    process.exit(1);
-  });
+if (!MONGODB_URI) {
+  console.error("[CLEANDOC FATAL] MONGODB_URI environment variable is missing!");
+} else {
+  console.log("[CLEANDOC] Attempting to connect to MongoDB Atlas...");
+  mongoose.connect(MONGODB_URI)
+    .then(() => {
+      console.log("[CLEANDOC SUCCESS] MongoDB connected successfully.");
+    })
+    .catch(error => {
+      console.error("[CLEANDOC ERROR] MongoDB connection failed:", error.message || error);
+    });
+}
 
 function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || "").trim().toLowerCase());
