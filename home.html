@@ -511,6 +511,24 @@
       color: var(--muted);
     }
 
+    .footer-credit {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 0.6rem;
+    }
+
+    .footer-credit a {
+      color: var(--text-heading, #e2e8f0);
+      text-decoration: underline;
+      font-weight: 600;
+      transition: color 0.15s ease;
+    }
+
+    .footer-credit a:hover {
+      color: var(--primary, #6366f1);
+    }
+
+
     /* ── Responsive ──────────────────────────────────────── */
     html, body { max-width: 100vw; overflow-x: hidden; }
 
@@ -798,6 +816,7 @@
       CleanDoc
     </div>
     <p class="footer-tag">Simple document organization for students.</p>
+    <p class="footer-credit">Made with ❤️ of <a href="https://www.createwithtanmay.in/" target="_blank" rel="noopener noreferrer">Tanmay</a></p>
   </div>
 </footer>
 

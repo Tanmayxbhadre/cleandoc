@@ -852,6 +852,27 @@
       .form-row { flex-direction: column; }
       .form-group { min-width: 0; }
     }
+
+    /* ── Footer ──────────────────────────────────────────── */
+    .site-footer {
+      margin-top: 3.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .site-footer a {
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: underline;
+      transition: opacity 0.15s ease;
+    }
+
+    .site-footer a:hover {
+      opacity: 0.8;
+    }
   </style>
 </head>
 <body>
@@ -950,6 +971,11 @@
   <div id="sections-container">
     <!-- Dynamically rendered -->
   </div>
+
+  <!-- Site Footer -->
+  <footer class="site-footer">
+    <p>Made with ❤️ of <a href="https://www.createwithtanmay.in/" target="_blank" rel="noopener noreferrer">Tanmay</a></p>
+  </footer>
 
 </div>
 

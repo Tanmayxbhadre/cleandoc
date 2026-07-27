@@ -16,6 +16,7 @@
       color: #e6edf3;
       min-height: 100vh;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 1.5rem;
@@ -117,6 +118,20 @@
     .auth-footer a:hover {
       text-decoration: underline;
     }
+    .page-footer {
+      margin-top: 1.5rem;
+      text-align: center;
+      font-size: 0.85rem;
+      color: #8b949e;
+    }
+    .page-footer a {
+      color: #58a6ff;
+      text-decoration: underline;
+      font-weight: 600;
+    }
+    .page-footer a:hover {
+      opacity: 0.85;
+    }
   </style>
 </head>
 <body>
@@ -145,6 +160,10 @@
       Don't have an account? <a href="signup.html">Sign Up</a>
     </div>
   </div>
+
+  <footer class="page-footer">
+    Made with ❤️ of <a href="https://www.createwithtanmay.in/" target="_blank" rel="noopener noreferrer">Tanmay</a>
+  </footer>
 
   <script src="script/login.js"></script>
 </body>
