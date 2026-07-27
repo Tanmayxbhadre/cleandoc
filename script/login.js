@@ -5,6 +5,20 @@ window.addEventListener("DOMContentLoaded", () => {
   const errorMsg = document.getElementById("errorMsg");
   const loginButton = document.getElementById("loginButton");
 
+  const forgotPasswordLink = document.getElementById("forgotPasswordLink");
+  if (forgotPasswordLink) {
+    forgotPasswordLink.addEventListener("click", (event) => {
+      event.preventDefault();
+      const userEmail = emailInput ? emailInput.value.trim() : "";
+      const text = encodeURIComponent(
+        userEmail
+          ? `Hi Tanmay, I forgot my password for CleanDoc. My registered email is: ${userEmail}`
+          : `Hi Tanmay, I forgot my password for CleanDoc. Please help me reset it.`
+      );
+      window.open(`https://wa.me/919326632952?text=${text}`, "_blank");
+    });
+  }
+
   if (!form) return;
 
   form.addEventListener("submit", async event => {

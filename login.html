@@ -62,6 +62,23 @@
       color: #8b949e;
       margin-bottom: 0.35rem;
     }
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.35rem;
+    }
+    .forgot-link {
+      font-size: 0.78rem;
+      color: #58a6ff;
+      text-decoration: none;
+      font-weight: 500;
+      transition: opacity 0.15s;
+    }
+    .forgot-link:hover {
+      text-decoration: underline;
+      opacity: 0.9;
+    }
     input {
       width: 100%;
       background: #0d1117;
@@ -148,7 +165,10 @@
         <input type="email" id="email" name="email" placeholder="student@example.com" autocomplete="email" required>
       </div>
       <div class="form-group">
-        <label for="password">Password</label>
+        <div class="label-row">
+          <label for="password" style="margin-bottom:0;">Password</label>
+          <a href="#" id="forgotPasswordLink" class="forgot-link">Forgot Password?</a>
+        </div>
         <input type="password" id="password" name="password" placeholder="••••••••" autocomplete="current-password" required>
       </div>
       <button type="submit" id="loginButton">Sign In</button>
