@@ -119,6 +119,28 @@
       color: var(--text);
     }
 
+    .btn-feedback {
+      background: rgba(99, 102, 241, 0.12);
+      color: #818cf8;
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .btn-feedback:hover {
+      background: rgba(99, 102, 241, 0.25);
+      border-color: #6366f1;
+      color: #fff;
+    }
+
     .btn-logout {
       background: var(--bg2);
       color: #f87171;
@@ -1091,6 +1113,12 @@
         <div class="user-info">
           Logged in as <span class="user-name" id="user-display">Student</span>
         </div>
+        <a href="https://forms.gle/6E1yV1Pd8L8MqMR68" target="_blank" rel="noopener" class="btn-feedback" title="Give Feedback">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+          Feedback
+        </a>
         <button class="btn-delete-all" id="btn-delete-all" aria-label="Delete all uploaded files">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polyline points="3 6 5 6 21 6" />
