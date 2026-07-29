@@ -1,17 +1,14 @@
-const fs = require("fs");
 const path = require("path");
+const fs = require("fs");
 const express = require("express");
 const multer = require("multer");
 const mongoose = require("mongoose");
 const Section = require("../models/Section");
 const UploadedDocument = require("../models/UploadedDocument");
 const requireAuthenticatedUser = require("../middleware/requireAuthenticatedUser");
+const { supabase, BUCKET_NAME } = require("../utils/supabase");
 
 const router = express.Router();
-const uploadDirectory = path.join(process.cwd(), "uploads", "dropbox");
-const uploadRoot = path.join(process.cwd(), "uploads");
-
-fs.mkdirSync(uploadDirectory, { recursive: true });
 
 /* ── File type detection ────────────────────────────────────────── */
 const allowedExtensions = new Set([
@@ -71,14 +68,13 @@ async function detectSection(userId, fileName) {
       }
     }
 
-    // Check aliases (aliases usually are short but precise → higher weight)
+    // Check aliases
     const aliases = Array.isArray(section.aliases) ? section.aliases : [];
     for (const alias of aliases) {
       const normAlias = normalizeText(alias);
       if (!normAlias) continue;
       const pattern = new RegExp(`\\b${normAlias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i");
       if (pattern.test(normalized)) {
-        // Aliases weighted by length — longer alias = more specific = higher confidence
         score = Math.max(score, normAlias.length + 5);
       }
     }
@@ -89,7 +85,6 @@ async function detectSection(userId, fileName) {
     }
   }
 
-  // Require a minimum score threshold to avoid false positives
   if (bestMatch && bestScore >= 2) {
     return { sectionId: bestMatch._id, sectionName: bestMatch.name };
   }
@@ -97,20 +92,9 @@ async function detectSection(userId, fileName) {
   return { sectionId: null, sectionName: "Unsorted" };
 }
 
-/* ── Multer storage config ──────────────────────────────────────── */
-const storage = multer.diskStorage({
-  destination(req, file, callback) {
-    callback(null, uploadDirectory);
-  },
-  filename(req, file, callback) {
-    const extension = path.extname(String(file.originalname || "")).toLowerCase();
-    const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
-    callback(null, `${sanitizeBaseName(file.originalname)}-${uniqueSuffix}${extension}`);
-  }
-});
-
+/* ── Multer memory storage (upload directly to Supabase) ────────── */
 const upload = multer({
-  storage,
+  storage: multer.memoryStorage(),
   limits: { fileSize: 25 * 1024 * 1024, files: 30 },
   fileFilter(req, file, callback) {
     const extension = path.extname(String(file.originalname || "")).toLowerCase();
@@ -121,14 +105,26 @@ const upload = multer({
   }
 });
 
-/* ── Path security helper ───────────────────────────────────────── */
-function resolveStoredFilePath(storagePath) {
-  const absolutePath = path.resolve(process.cwd(), storagePath || "");
-  const allowedPrefix = `${uploadRoot}${path.sep}`;
-  if (absolutePath !== uploadRoot && !absolutePath.startsWith(allowedPrefix)) {
-    throw new Error("Invalid file path");
+/* ── Helper to upload buffer to Supabase ────────────────────────── */
+async function uploadToSupabase(userId, file) {
+  const extension = path.extname(String(file.originalname || "")).toLowerCase();
+  const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
+  const storedName = `${sanitizeBaseName(file.originalname)}-${uniqueSuffix}${extension}`;
+  const storagePath = `user_${userId}/${storedName}`;
+
+  const { data, error } = await supabase.storage
+    .from(BUCKET_NAME)
+    .upload(storagePath, file.buffer, {
+      contentType: file.mimetype || "application/octet-stream",
+      upsert: true
+    });
+
+  if (error) {
+    console.error("Supabase upload error detail:", error);
+    throw new Error(`Cloud storage upload failed: ${error.message}`);
   }
-  return absolutePath;
+
+  return { storagePath: data?.path || storagePath, storedName };
 }
 
 /* ── Public document shape ──────────────────────────────────────── */
@@ -176,7 +172,7 @@ router.post("/upload", upload.array("files"), async (req, res) => {
   try {
     const documents = await Promise.all(files.map(async file => {
       const { sectionId, sectionName } = await detectSection(req.user.id, file.originalname);
-      const storagePath = path.posix.join("uploads", "dropbox", file.filename);
+      const { storagePath, storedName } = await uploadToSupabase(req.user.id, file);
 
       const document = await UploadedDocument.create({
         userId: req.user.id,
@@ -184,7 +180,7 @@ router.post("/upload", upload.array("files"), async (req, res) => {
         sectionName,
         originalName: file.originalname,
         displayName: file.originalname,
-        storedName: file.filename,
+        storedName,
         storagePath,
         fileType: detectFileType(file),
         mimeType: file.mimetype,
@@ -200,9 +196,8 @@ router.post("/upload", upload.array("files"), async (req, res) => {
       files: documents
     });
   } catch (error) {
-    await Promise.all(files.map(file => fs.promises.unlink(file.path).catch(() => {})));
     console.error("Dropbox upload error:", error);
-    return res.status(500).json({ status: "error", message: "Failed to upload files" });
+    return res.status(500).json({ status: "error", message: error.message || "Failed to upload files" });
   }
 });
 
@@ -228,7 +223,7 @@ router.post("/section-upload/:sectionId", upload.array("files"), async (req, res
     }
 
     const documents = await Promise.all(files.map(async file => {
-      const storagePath = path.posix.join("uploads", "dropbox", file.filename);
+      const { storagePath, storedName } = await uploadToSupabase(req.user.id, file);
 
       const document = await UploadedDocument.create({
         userId: req.user.id,
@@ -236,7 +231,7 @@ router.post("/section-upload/:sectionId", upload.array("files"), async (req, res
         sectionName,
         originalName: file.originalname,
         displayName: file.originalname,
-        storedName: file.filename,
+        storedName,
         storagePath,
         fileType: detectFileType(file),
         mimeType: file.mimetype,
@@ -252,9 +247,8 @@ router.post("/section-upload/:sectionId", upload.array("files"), async (req, res
       files: documents
     });
   } catch (error) {
-    await Promise.all(files.map(file => fs.promises.unlink(file.path).catch(() => {})));
     console.error("Section upload error:", error);
-    return res.status(500).json({ status: "error", message: "Failed to upload files" });
+    return res.status(500).json({ status: "error", message: error.message || "Failed to upload files" });
   }
 });
 
@@ -314,10 +308,14 @@ router.delete("/files", async (req, res) => {
     for (const doc of documents) {
       if (doc.storagePath) {
         try {
-          const absolutePath = resolveStoredFilePath(doc.storagePath);
-          await fs.promises.unlink(absolutePath).catch(() => {});
+          if (doc.storagePath.startsWith("uploads/")) {
+            const absolutePath = path.resolve(process.cwd(), doc.storagePath);
+            await fs.promises.unlink(absolutePath).catch(() => {});
+          } else {
+            await supabase.storage.from(BUCKET_NAME).remove([doc.storagePath]);
+          }
         } catch (err) {
-          // Gracefully ignore path errors or missing files
+          // Gracefully ignore error
         }
       }
     }
@@ -351,8 +349,15 @@ router.delete("/files/:id", async (req, res) => {
       return res.status(404).json({ status: "error", message: "File not found" });
     }
 
-    const absolutePath = resolveStoredFilePath(document.storagePath);
-    await fs.promises.unlink(absolutePath).catch(() => {});
+    if (document.storagePath) {
+      if (document.storagePath.startsWith("uploads/")) {
+        const absolutePath = path.resolve(process.cwd(), document.storagePath);
+        await fs.promises.unlink(absolutePath).catch(() => {});
+      } else {
+        await supabase.storage.from(BUCKET_NAME).remove([document.storagePath]);
+      }
+    }
+
     await document.deleteOne();
 
     return res.json({ status: "success", message: "File deleted" });
@@ -374,8 +379,31 @@ router.get("/files/:id/view", async (req, res) => {
       return res.status(404).json({ status: "error", message: "File not found" });
     }
 
-    const absolutePath = resolveStoredFilePath(document.storagePath);
-    await fs.promises.access(absolutePath);
+    // Check legacy local disk path
+    if (document.storagePath && document.storagePath.startsWith("uploads/")) {
+      const absolutePath = path.resolve(process.cwd(), document.storagePath);
+      try {
+        await fs.promises.access(absolutePath);
+        return res.sendFile(absolutePath);
+      } catch (e) {
+        return res.status(404).json({ status: "error", message: "File not found on server disk" });
+      }
+    }
+
+    // Supabase cloud storage fetch
+    const { data: publicUrlData } = supabase.storage.from(BUCKET_NAME).getPublicUrl(document.storagePath);
+
+    const { data, error } = await supabase.storage.from(BUCKET_NAME).download(document.storagePath);
+
+    if (error || !data) {
+      if (publicUrlData?.publicUrl) {
+        return res.redirect(publicUrlData.publicUrl);
+      }
+      return res.status(404).json({ status: "error", message: "File not found in storage" });
+    }
+
+    const arrayBuffer = await data.arrayBuffer();
+    const buffer = Buffer.from(arrayBuffer);
 
     const extension = path.extname(String(document.originalName || "")).toLowerCase();
     let contentType = document.mimeType || "application/octet-stream";
@@ -386,13 +414,10 @@ router.get("/files/:id/view", async (req, res) => {
 
     res.setHeader("Content-Type", contentType);
     res.setHeader("Content-Disposition", `inline; filename="${encodeURIComponent(document.originalName)}"`);
-    return res.sendFile(absolutePath);
+    return res.send(buffer);
   } catch (error) {
     console.error("Dropbox view error:", error);
-    return res.status(error.code === "ENOENT" ? 404 : 500).json({
-      status: "error",
-      message: error.code === "ENOENT" ? "File not found" : "Failed to view file"
-    });
+    return res.status(500).json({ status: "error", message: "Failed to view file" });
   }
 });
 
@@ -408,16 +433,37 @@ router.get("/files/:id/download", async (req, res) => {
       return res.status(404).json({ status: "error", message: "File not found" });
     }
 
-    const absolutePath = resolveStoredFilePath(document.storagePath);
-    await fs.promises.access(absolutePath);
+    // Check legacy local disk path
+    if (document.storagePath && document.storagePath.startsWith("uploads/")) {
+      const absolutePath = path.resolve(process.cwd(), document.storagePath);
+      try {
+        await fs.promises.access(absolutePath);
+        return res.download(absolutePath, document.displayName || document.originalName);
+      } catch (e) {
+        return res.status(404).json({ status: "error", message: "File not found on server disk" });
+      }
+    }
 
-    return res.download(absolutePath, document.displayName || document.originalName);
+    // Supabase cloud storage fetch
+    const { data, error } = await supabase.storage.from(BUCKET_NAME).download(document.storagePath);
+
+    if (error || !data) {
+      const { data: publicUrlData } = supabase.storage.from(BUCKET_NAME).getPublicUrl(document.storagePath);
+      if (publicUrlData?.publicUrl) {
+        return res.redirect(publicUrlData.publicUrl);
+      }
+      return res.status(404).json({ status: "error", message: "File not found in storage" });
+    }
+
+    const arrayBuffer = await data.arrayBuffer();
+    const buffer = Buffer.from(arrayBuffer);
+
+    res.setHeader("Content-Type", document.mimeType || "application/octet-stream");
+    res.setHeader("Content-Disposition", `attachment; filename="${encodeURIComponent(document.displayName || document.originalName)}"`);
+    return res.send(buffer);
   } catch (error) {
     console.error("Dropbox download error:", error);
-    return res.status(error.code === "ENOENT" ? 404 : 500).json({
-      status: "error",
-      message: error.code === "ENOENT" ? "File not found" : "Failed to download file"
-    });
+    return res.status(500).json({ status: "error", message: "Failed to download file" });
   }
 });
 
