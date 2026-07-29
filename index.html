@@ -14,23 +14,30 @@
     /* ── Reset & Base ─────────────────────────────────────── */
     *,
     *::before,
-    --bg: #0d1117;
-    --bg2: #161b22;
-    --bg3: #1c2128;
-    --border: #21262d;
-    --border2: #30363d;
-    --text: #e6edf3;
-    --muted: #8b949e;
-    --indigo: #4f46e5;
-    --indigo-lt: #6366f1;
-    --indigo-bg: rgba(79, 70, 229, 0.1);
-    --green: #10b981;
-    --green-bg: rgba(16, 185, 129, 0.1);
-    --red: #ef4444;
-    --red-bg: rgba(239, 68, 68, 0.1);
-    --amber: #f59e0b;
-    --blue: #3b82f6;
-    --purple: #8b5cf6;
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #0d1117;
+      --bg2: #161b22;
+      --bg3: #1c2128;
+      --border: #21262d;
+      --border2: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --indigo: #4f46e5;
+      --indigo-lt: #6366f1;
+      --indigo-bg: rgba(79, 70, 229, 0.1);
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.1);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.1);
+      --amber: #f59e0b;
+      --blue: #3b82f6;
+      --purple: #8b5cf6;
     }
 
     body {
