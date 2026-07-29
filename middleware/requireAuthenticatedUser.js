@@ -1,10 +1,9 @@
-const mongoose = require("mongoose");
-const User = require("../models/User");
+const { supabase } = require("../utils/supabase");
 const { verifySessionToken } = require("../utils/sessionToken");
 
 function sanitizeUser(user) {
   return {
-    id: String(user._id),
+    id: String(user.id),
     name: user.name,
     email: user.email
   };
@@ -37,16 +36,20 @@ async function requireAuthenticatedUser(req, res, next) {
 
     const payload = verifySessionToken(token);
 
-    if (!payload?.userId || !mongoose.Types.ObjectId.isValid(payload.userId)) {
+    if (!payload?.userId) {
       return res.status(401).json({
         status: "error",
         message: "Invalid or expired session"
       });
     }
 
-    const user = await User.findById(payload.userId).lean();
+    const { data: user, error } = await supabase
+      .from("users")
+      .select("id, name, email")
+      .eq("id", payload.userId)
+      .maybeSingle();
 
-    if (!user) {
+    if (error || !user) {
       return res.status(401).json({
         status: "error",
         message: "User session is no longer valid. Please log in again."

@@ -1,8 +1,6 @@
 const express = require("express");
-const mongoose = require("mongoose");
-const Section = require("../models/Section");
-const UploadedDocument = require("../models/UploadedDocument");
 const requireAuthenticatedUser = require("../middleware/requireAuthenticatedUser");
+const { supabase } = require("../utils/supabase");
 
 const router = express.Router();
 
@@ -11,11 +9,25 @@ router.use(requireAuthenticatedUser);
 /* ── GET /api/sections ─────────────────────────────────────────── */
 router.get("/", async (req, res) => {
   try {
-    const sections = await Section.find({ userId: req.user.id })
-      .sort({ createdAt: 1 })
-      .lean();
+    const { data: sections, error } = await supabase
+      .from("sections")
+      .select("*")
+      .eq("user_id", req.user.id)
+      .order("created_at", { ascending: true });
 
-    return res.json({ status: "success", sections });
+    if (error) throw error;
+
+    const formattedSections = (sections || []).map(s => ({
+      _id: String(s.id),
+      id: String(s.id),
+      userId: String(s.user_id),
+      name: s.name,
+      aliases: s.aliases || [],
+      createdAt: s.created_at,
+      updatedAt: s.updated_at
+    }));
+
+    return res.json({ status: "success", sections: formattedSections });
   } catch (error) {
     console.error("Sections list error:", error);
     return res.status(500).json({ status: "error", message: "Failed to load sections" });
@@ -38,18 +50,40 @@ router.post("/", async (req, res) => {
       .map(a => String(a || "").trim())
       .filter(a => a.length > 0 && a.length <= 50);
 
-    // Prevent duplicate section names for this user
-    const existing = await Section.findOne({
-      userId: req.user.id,
-      name: { $regex: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i") }
-    }).lean();
+    const { data: existing } = await supabase
+      .from("sections")
+      .select("id")
+      .eq("user_id", req.user.id)
+      .ilike("name", name)
+      .maybeSingle();
 
     if (existing) {
       return res.status(409).json({ status: "error", message: "A section with this name already exists" });
     }
 
-    const section = await Section.create({ userId: req.user.id, name, aliases });
-    return res.status(201).json({ status: "success", section });
+    const { data: section, error } = await supabase
+      .from("sections")
+      .insert({
+        user_id: req.user.id,
+        name,
+        aliases
+      })
+      .select()
+      .single();
+
+    if (error || !section) throw error;
+
+    const formatted = {
+      _id: String(section.id),
+      id: String(section.id),
+      userId: String(section.user_id),
+      name: section.name,
+      aliases: section.aliases || [],
+      createdAt: section.created_at,
+      updatedAt: section.updated_at
+    };
+
+    return res.status(201).json({ status: "success", section: formatted });
   } catch (error) {
     console.error("Section create error:", error);
     return res.status(500).json({ status: "error", message: "Failed to create section" });
@@ -59,12 +93,14 @@ router.post("/", async (req, res) => {
 /* ── PUT /api/sections/:id ─────────────────────────────────────── */
 router.put("/:id", async (req, res) => {
   try {
-    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
-      return res.status(404).json({ status: "error", message: "Section not found" });
-    }
+    const { data: section, error: fetchErr } = await supabase
+      .from("sections")
+      .select("*")
+      .eq("id", req.params.id)
+      .eq("user_id", req.user.id)
+      .maybeSingle();
 
-    const section = await Section.findOne({ _id: req.params.id, userId: req.user.id });
-    if (!section) {
+    if (fetchErr || !section) {
       return res.status(404).json({ status: "error", message: "Section not found" });
     }
 
@@ -81,28 +117,49 @@ router.put("/:id", async (req, res) => {
       .map(a => String(a || "").trim())
       .filter(a => a.length > 0 && a.length <= 50);
 
-    // Check duplicate name (excluding current section)
-    const duplicate = await Section.findOne({
-      userId: req.user.id,
-      _id: { $ne: section._id },
-      name: { $regex: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i") }
-    }).lean();
+    const { data: duplicate } = await supabase
+      .from("sections")
+      .select("id")
+      .eq("user_id", req.user.id)
+      .neq("id", section.id)
+      .ilike("name", name)
+      .maybeSingle();
 
     if (duplicate) {
       return res.status(409).json({ status: "error", message: "A section with this name already exists" });
     }
 
-    section.name = name;
-    section.aliases = aliases;
-    await section.save();
+    const { data: updatedSection, error: updateErr } = await supabase
+      .from("sections")
+      .update({
+        name,
+        aliases,
+        updated_at: new Date().toISOString()
+      })
+      .eq("id", section.id)
+      .select()
+      .single();
 
-    // Update sectionName in all documents that belong to this section
-    await UploadedDocument.updateMany(
-      { userId: req.user.id, sectionId: section._id },
-      { $set: { sectionName: name } }
-    );
+    if (updateErr) throw updateErr;
 
-    return res.json({ status: "success", section });
+    // Update section_name in all documents belonging to this section
+    await supabase
+      .from("uploaded_documents")
+      .update({ section_name: name })
+      .eq("user_id", req.user.id)
+      .eq("section_id", section.id);
+
+    const formatted = {
+      _id: String(updatedSection.id),
+      id: String(updatedSection.id),
+      userId: String(updatedSection.user_id),
+      name: updatedSection.name,
+      aliases: updatedSection.aliases || [],
+      createdAt: updatedSection.created_at,
+      updatedAt: updatedSection.updated_at
+    };
+
+    return res.json({ status: "success", section: formatted });
   } catch (error) {
     console.error("Section update error:", error);
     return res.status(500).json({ status: "error", message: "Failed to update section" });
@@ -112,22 +169,31 @@ router.put("/:id", async (req, res) => {
 /* ── DELETE /api/sections/:id ──────────────────────────────────── */
 router.delete("/:id", async (req, res) => {
   try {
-    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
-      return res.status(404).json({ status: "error", message: "Section not found" });
-    }
+    const { data: section, error: fetchErr } = await supabase
+      .from("sections")
+      .select("*")
+      .eq("id", req.params.id)
+      .eq("user_id", req.user.id)
+      .maybeSingle();
 
-    const section = await Section.findOne({ _id: req.params.id, userId: req.user.id });
-    if (!section) {
+    if (fetchErr || !section) {
       return res.status(404).json({ status: "error", message: "Section not found" });
     }
 
     // Move files in this section to Unsorted
-    await UploadedDocument.updateMany(
-      { userId: req.user.id, sectionId: section._id },
-      { $set: { sectionId: null, sectionName: "Unsorted" } }
-    );
+    await supabase
+      .from("uploaded_documents")
+      .update({ section_id: null, section_name: "Unsorted" })
+      .eq("user_id", req.user.id)
+      .eq("section_id", section.id);
 
-    await section.deleteOne();
+    const { error: deleteErr } = await supabase
+      .from("sections")
+      .delete()
+      .eq("id", section.id)
+      .eq("user_id", req.user.id);
+
+    if (deleteErr) throw deleteErr;
 
     return res.json({ status: "success", message: "Section deleted. Files moved to Unsorted." });
   } catch (error) {

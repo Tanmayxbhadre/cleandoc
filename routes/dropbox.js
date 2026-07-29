@@ -2,9 +2,6 @@ const path = require("path");
 const fs = require("fs");
 const express = require("express");
 const multer = require("multer");
-const mongoose = require("mongoose");
-const Section = require("../models/Section");
-const UploadedDocument = require("../models/UploadedDocument");
 const requireAuthenticatedUser = require("../middleware/requireAuthenticatedUser");
 const { supabase, BUCKET_NAME } = require("../utils/supabase");
 
@@ -49,16 +46,18 @@ function detectFileType(file) {
 
 /* ── Dynamic auto-sort: match filename against user's sections ─── */
 async function detectSection(userId, fileName) {
-  const sections = await Section.find({ userId }).lean();
-  const normalized = normalizeText(fileName);
+  const { data: sections } = await supabase
+    .from("sections")
+    .select("*")
+    .eq("user_id", userId);
 
+  const normalized = normalizeText(fileName);
   let bestMatch = null;
   let bestScore = 0;
 
-  for (const section of sections) {
+  for (const section of sections || []) {
     let score = 0;
 
-    // Check section name
     const normName = normalizeText(section.name);
     const nameTokens = normName.split(" ").filter(t => t.length > 0);
     for (const token of nameTokens) {
@@ -68,7 +67,6 @@ async function detectSection(userId, fileName) {
       }
     }
 
-    // Check aliases
     const aliases = Array.isArray(section.aliases) ? section.aliases : [];
     for (const alias of aliases) {
       const normAlias = normalizeText(alias);
@@ -86,7 +84,7 @@ async function detectSection(userId, fileName) {
   }
 
   if (bestMatch && bestScore >= 2) {
-    return { sectionId: bestMatch._id, sectionName: bestMatch.name };
+    return { sectionId: bestMatch.id, sectionName: bestMatch.name };
   }
 
   return { sectionId: null, sectionName: "Unsorted" };
@@ -129,16 +127,16 @@ async function uploadToSupabase(userId, file) {
 
 /* ── Public document shape ──────────────────────────────────────── */
 function publicDocument(document) {
-  const id = String(document._id);
+  const id = String(document.id);
   return {
     id,
-    originalName: document.originalName,
-    displayName: document.displayName || document.originalName,
-    sectionId: document.sectionId ? String(document.sectionId) : null,
-    sectionName: document.sectionName || "Unsorted",
-    fileType: document.fileType,
-    fileSize: Number(document.fileSize || 0),
-    uploadedAt: document.createdAt || document.updatedAt || new Date(),
+    originalName: document.original_name || document.originalName,
+    displayName: document.display_name || document.displayName || document.original_name,
+    sectionId: document.section_id ? String(document.section_id) : null,
+    sectionName: document.section_name || "Unsorted",
+    fileType: document.file_type || "other",
+    fileSize: Number(document.file_size || 0),
+    uploadedAt: document.created_at || new Date(),
     viewUrl: `/api/dropbox/files/${id}/view`,
     downloadUrl: `/api/dropbox/files/${id}/download`
   };
@@ -150,11 +148,15 @@ router.use(requireAuthenticatedUser);
 /* ── GET /api/dropbox/files ─────────────────────────────────────── */
 router.get("/files", async (req, res) => {
   try {
-    const documents = await UploadedDocument.find({ userId: req.user.id })
-      .sort({ createdAt: -1 })
-      .lean();
+    const { data: documents, error } = await supabase
+      .from("uploaded_documents")
+      .select("*")
+      .eq("user_id", req.user.id)
+      .order("created_at", { ascending: false });
 
-    return res.json({ status: "success", files: documents.map(publicDocument) });
+    if (error) throw error;
+
+    return res.json({ status: "success", files: (documents || []).map(publicDocument) });
   } catch (error) {
     console.error("Dropbox list error:", error);
     return res.status(500).json({ status: "error", message: "Failed to load uploaded files" });
@@ -174,20 +176,26 @@ router.post("/upload", upload.array("files"), async (req, res) => {
       const { sectionId, sectionName } = await detectSection(req.user.id, file.originalname);
       const { storagePath, storedName } = await uploadToSupabase(req.user.id, file);
 
-      const document = await UploadedDocument.create({
-        userId: req.user.id,
-        sectionId: sectionId || null,
-        sectionName,
-        originalName: file.originalname,
-        displayName: file.originalname,
-        storedName,
-        storagePath,
-        fileType: detectFileType(file),
-        mimeType: file.mimetype,
-        fileSize: file.size
-      });
+      const { data: doc, error: insertError } = await supabase
+        .from("uploaded_documents")
+        .insert({
+          user_id: req.user.id,
+          section_id: sectionId || null,
+          section_name: sectionName,
+          original_name: file.originalname,
+          display_name: file.originalname,
+          stored_name: storedName,
+          storage_path: storagePath,
+          file_type: detectFileType(file),
+          mime_type: file.mimetype,
+          file_size: file.size
+        })
+        .select()
+        .single();
 
-      return publicDocument(document);
+      if (insertError) throw insertError;
+
+      return publicDocument(doc);
     }));
 
     return res.status(201).json({
@@ -214,10 +222,16 @@ router.post("/section-upload/:sectionId", upload.array("files"), async (req, res
     let sectionName = "Unsorted";
 
     const rawSectionId = req.params.sectionId;
-    if (rawSectionId && rawSectionId !== "unsorted" && mongoose.Types.ObjectId.isValid(rawSectionId)) {
-      const section = await Section.findOne({ _id: rawSectionId, userId: req.user.id }).lean();
+    if (rawSectionId && rawSectionId !== "unsorted") {
+      const { data: section } = await supabase
+        .from("sections")
+        .select("*")
+        .eq("id", rawSectionId)
+        .eq("user_id", req.user.id)
+        .maybeSingle();
+
       if (section) {
-        sectionId = section._id;
+        sectionId = section.id;
         sectionName = section.name;
       }
     }
@@ -225,20 +239,26 @@ router.post("/section-upload/:sectionId", upload.array("files"), async (req, res
     const documents = await Promise.all(files.map(async file => {
       const { storagePath, storedName } = await uploadToSupabase(req.user.id, file);
 
-      const document = await UploadedDocument.create({
-        userId: req.user.id,
-        sectionId: sectionId || null,
-        sectionName,
-        originalName: file.originalname,
-        displayName: file.originalname,
-        storedName,
-        storagePath,
-        fileType: detectFileType(file),
-        mimeType: file.mimetype,
-        fileSize: file.size
-      });
+      const { data: doc, error: insertError } = await supabase
+        .from("uploaded_documents")
+        .insert({
+          user_id: req.user.id,
+          section_id: sectionId || null,
+          section_name: sectionName,
+          original_name: file.originalname,
+          display_name: file.originalname,
+          stored_name: storedName,
+          storage_path: storagePath,
+          file_type: detectFileType(file),
+          mime_type: file.mimetype,
+          file_size: file.size
+        })
+        .select()
+        .single();
 
-      return publicDocument(document);
+      if (insertError) throw insertError;
+
+      return publicDocument(doc);
     }));
 
     return res.status(201).json({
@@ -255,22 +275,28 @@ router.post("/section-upload/:sectionId", upload.array("files"), async (req, res
 /* ── PUT /api/dropbox/files/:id (move / rename) ─────────────────── */
 router.put("/files/:id", async (req, res) => {
   try {
-    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    const { data: document, error: fetchErr } = await supabase
+      .from("uploaded_documents")
+      .select("*")
+      .eq("id", req.params.id)
+      .eq("user_id", req.user.id)
+      .maybeSingle();
+
+    if (fetchErr || !document) {
       return res.status(404).json({ status: "error", message: "File not found" });
     }
 
-    const document = await UploadedDocument.findOne({ _id: req.params.id, userId: req.user.id });
-    if (!document) {
-      return res.status(404).json({ status: "error", message: "File not found" });
-    }
+    let displayName = document.display_name;
+    let sectionId = document.section_id;
+    let sectionName = document.section_name;
 
     // Handle rename
     if (typeof req.body?.displayName === "string") {
-      const displayName = req.body.displayName.trim();
-      if (displayName.length > 255) {
+      const trimmed = req.body.displayName.trim();
+      if (trimmed.length > 255) {
         return res.status(400).json({ status: "error", message: "Display name is too long" });
       }
-      document.displayName = displayName || document.originalName;
+      displayName = trimmed || document.original_name;
     }
 
     // Handle move to section
@@ -278,22 +304,39 @@ router.put("/files/:id", async (req, res) => {
       const rawSectionId = req.body.sectionId;
 
       if (!rawSectionId || rawSectionId === "null" || rawSectionId === "") {
-        document.sectionId = null;
-        document.sectionName = "Unsorted";
-      } else if (mongoose.Types.ObjectId.isValid(rawSectionId)) {
-        const section = await Section.findOne({ _id: rawSectionId, userId: req.user.id }).lean();
-        if (!section) {
+        sectionId = null;
+        sectionName = "Unsorted";
+      } else {
+        const { data: sec } = await supabase
+          .from("sections")
+          .select("*")
+          .eq("id", rawSectionId)
+          .eq("user_id", req.user.id)
+          .maybeSingle();
+
+        if (!sec) {
           return res.status(404).json({ status: "error", message: "Target section not found" });
         }
-        document.sectionId = section._id;
-        document.sectionName = section.name;
-      } else {
-        return res.status(400).json({ status: "error", message: "Invalid section ID" });
+        sectionId = sec.id;
+        sectionName = sec.name;
       }
     }
 
-    await document.save();
-    return res.json({ status: "success", file: publicDocument(document) });
+    const { data: updatedDoc, error: updateErr } = await supabase
+      .from("uploaded_documents")
+      .update({
+        display_name: displayName,
+        section_id: sectionId,
+        section_name: sectionName,
+        updated_at: new Date().toISOString()
+      })
+      .eq("id", document.id)
+      .select()
+      .single();
+
+    if (updateErr) throw updateErr;
+
+    return res.json({ status: "success", file: publicDocument(updatedDoc) });
   } catch (error) {
     console.error("Dropbox file update error:", error);
     return res.status(500).json({ status: "error", message: "Failed to update file" });
@@ -303,16 +346,19 @@ router.put("/files/:id", async (req, res) => {
 /* ── DELETE /api/dropbox/files (delete all files for logged-in user) ─ */
 router.delete("/files", async (req, res) => {
   try {
-    const documents = await UploadedDocument.find({ userId: req.user.id }).select("+storagePath");
+    const { data: documents } = await supabase
+      .from("uploaded_documents")
+      .select("storage_path")
+      .eq("user_id", req.user.id);
 
-    for (const doc of documents) {
-      if (doc.storagePath) {
+    for (const doc of documents || []) {
+      if (doc.storage_path) {
         try {
-          if (doc.storagePath.startsWith("uploads/")) {
-            const absolutePath = path.resolve(process.cwd(), doc.storagePath);
+          if (doc.storage_path.startsWith("uploads/")) {
+            const absolutePath = path.resolve(process.cwd(), doc.storage_path);
             await fs.promises.unlink(absolutePath).catch(() => {});
           } else {
-            await supabase.storage.from(BUCKET_NAME).remove([doc.storagePath]);
+            await supabase.storage.from(BUCKET_NAME).remove([doc.storage_path]);
           }
         } catch (err) {
           // Gracefully ignore error
@@ -320,12 +366,17 @@ router.delete("/files", async (req, res) => {
       }
     }
 
-    const result = await UploadedDocument.deleteMany({ userId: req.user.id });
+    const { error: deleteErr } = await supabase
+      .from("uploaded_documents")
+      .delete()
+      .eq("user_id", req.user.id);
+
+    if (deleteErr) throw deleteErr;
 
     return res.json({
       status: "success",
       message: "All files deleted successfully",
-      deletedCount: result.deletedCount || 0
+      deletedCount: (documents || []).length
     });
   } catch (error) {
     console.error("Dropbox delete all error:", error);
@@ -336,29 +387,32 @@ router.delete("/files", async (req, res) => {
 /* ── DELETE /api/dropbox/files/:id ─────────────────────────────── */
 router.delete("/files/:id", async (req, res) => {
   try {
-    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    const { data: document, error: fetchErr } = await supabase
+      .from("uploaded_documents")
+      .select("*")
+      .eq("id", req.params.id)
+      .eq("user_id", req.user.id)
+      .maybeSingle();
+
+    if (fetchErr || !document) {
       return res.status(404).json({ status: "error", message: "File not found" });
     }
 
-    const document = await UploadedDocument.findOne({
-      _id: req.params.id,
-      userId: req.user.id
-    }).select("+storagePath");
-
-    if (!document) {
-      return res.status(404).json({ status: "error", message: "File not found" });
-    }
-
-    if (document.storagePath) {
-      if (document.storagePath.startsWith("uploads/")) {
-        const absolutePath = path.resolve(process.cwd(), document.storagePath);
+    if (document.storage_path) {
+      if (document.storage_path.startsWith("uploads/")) {
+        const absolutePath = path.resolve(process.cwd(), document.storage_path);
         await fs.promises.unlink(absolutePath).catch(() => {});
       } else {
-        await supabase.storage.from(BUCKET_NAME).remove([document.storagePath]);
+        await supabase.storage.from(BUCKET_NAME).remove([document.storage_path]);
       }
     }
 
-    await document.deleteOne();
+    const { error: deleteErr } = await supabase
+      .from("uploaded_documents")
+      .delete()
+      .eq("id", document.id);
+
+    if (deleteErr) throw deleteErr;
 
     return res.json({ status: "success", message: "File deleted" });
   } catch (error) {
@@ -370,18 +424,20 @@ router.delete("/files/:id", async (req, res) => {
 /* ── GET /api/dropbox/files/:id/view ───────────────────────────── */
 router.get("/files/:id/view", async (req, res) => {
   try {
-    const document = await UploadedDocument.findOne({
-      _id: req.params.id,
-      userId: req.user.id
-    }).select("+storagePath");
+    const { data: document, error: fetchErr } = await supabase
+      .from("uploaded_documents")
+      .select("*")
+      .eq("id", req.params.id)
+      .eq("user_id", req.user.id)
+      .maybeSingle();
 
-    if (!document) {
+    if (fetchErr || !document) {
       return res.status(404).json({ status: "error", message: "File not found" });
     }
 
     // Check legacy local disk path
-    if (document.storagePath && document.storagePath.startsWith("uploads/")) {
-      const absolutePath = path.resolve(process.cwd(), document.storagePath);
+    if (document.storage_path && document.storage_path.startsWith("uploads/")) {
+      const absolutePath = path.resolve(process.cwd(), document.storage_path);
       try {
         await fs.promises.access(absolutePath);
         return res.sendFile(absolutePath);
@@ -390,10 +446,8 @@ router.get("/files/:id/view", async (req, res) => {
       }
     }
 
-    // Supabase cloud storage fetch
-    const { data: publicUrlData } = supabase.storage.from(BUCKET_NAME).getPublicUrl(document.storagePath);
-
-    const { data, error } = await supabase.storage.from(BUCKET_NAME).download(document.storagePath);
+    const { data: publicUrlData } = supabase.storage.from(BUCKET_NAME).getPublicUrl(document.storage_path);
+    const { data, error } = await supabase.storage.from(BUCKET_NAME).download(document.storage_path);
 
     if (error || !data) {
       if (publicUrlData?.publicUrl) {
@@ -405,15 +459,15 @@ router.get("/files/:id/view", async (req, res) => {
     const arrayBuffer = await data.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
 
-    const extension = path.extname(String(document.originalName || "")).toLowerCase();
-    let contentType = document.mimeType || "application/octet-stream";
+    const extension = path.extname(String(document.original_name || "")).toLowerCase();
+    let contentType = document.mime_type || "application/octet-stream";
 
     if ([".c", ".cpp", ".h", ".hpp", ".java", ".py", ".js", ".html", ".css", ".txt", ".json", ".md"].includes(extension)) {
       contentType = "text/plain; charset=utf-8";
     }
 
     res.setHeader("Content-Type", contentType);
-    res.setHeader("Content-Disposition", `inline; filename="${encodeURIComponent(document.originalName)}"`);
+    res.setHeader("Content-Disposition", `inline; filename="${encodeURIComponent(document.original_name)}"`);
     return res.send(buffer);
   } catch (error) {
     console.error("Dropbox view error:", error);
@@ -424,31 +478,32 @@ router.get("/files/:id/view", async (req, res) => {
 /* ── GET /api/dropbox/files/:id/download ───────────────────────── */
 router.get("/files/:id/download", async (req, res) => {
   try {
-    const document = await UploadedDocument.findOne({
-      _id: req.params.id,
-      userId: req.user.id
-    }).select("+storagePath");
+    const { data: document, error: fetchErr } = await supabase
+      .from("uploaded_documents")
+      .select("*")
+      .eq("id", req.params.id)
+      .eq("user_id", req.user.id)
+      .maybeSingle();
 
-    if (!document) {
+    if (fetchErr || !document) {
       return res.status(404).json({ status: "error", message: "File not found" });
     }
 
     // Check legacy local disk path
-    if (document.storagePath && document.storagePath.startsWith("uploads/")) {
-      const absolutePath = path.resolve(process.cwd(), document.storagePath);
+    if (document.storage_path && document.storage_path.startsWith("uploads/")) {
+      const absolutePath = path.resolve(process.cwd(), document.storage_path);
       try {
         await fs.promises.access(absolutePath);
-        return res.download(absolutePath, document.displayName || document.originalName);
+        return res.download(absolutePath, document.display_name || document.original_name);
       } catch (e) {
         return res.status(404).json({ status: "error", message: "File not found on server disk" });
       }
     }
 
-    // Supabase cloud storage fetch
-    const { data, error } = await supabase.storage.from(BUCKET_NAME).download(document.storagePath);
+    const { data, error } = await supabase.storage.from(BUCKET_NAME).download(document.storage_path);
 
     if (error || !data) {
-      const { data: publicUrlData } = supabase.storage.from(BUCKET_NAME).getPublicUrl(document.storagePath);
+      const { data: publicUrlData } = supabase.storage.from(BUCKET_NAME).getPublicUrl(document.storage_path);
       if (publicUrlData?.publicUrl) {
         return res.redirect(publicUrlData.publicUrl);
       }
@@ -458,8 +513,8 @@ router.get("/files/:id/download", async (req, res) => {
     const arrayBuffer = await data.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
 
-    res.setHeader("Content-Type", document.mimeType || "application/octet-stream");
-    res.setHeader("Content-Disposition", `attachment; filename="${encodeURIComponent(document.displayName || document.originalName)}"`);
+    res.setHeader("Content-Type", document.mime_type || "application/octet-stream");
+    res.setHeader("Content-Disposition", `attachment; filename="${encodeURIComponent(document.display_name || document.original_name)}"`);
     return res.send(buffer);
   } catch (error) {
     console.error("Dropbox download error:", error);

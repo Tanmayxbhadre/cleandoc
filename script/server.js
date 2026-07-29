@@ -1,16 +1,14 @@
 const express = require("express");
-const mongoose = require("mongoose");
 const cors = require("cors");
 const multer = require("multer");
 const path = require("path");
 require("dotenv").config();
 
-const User = require("../models/User");
+const { supabase } = require("../utils/supabase");
 const { createSessionToken } = require("../utils/sessionToken");
 
 const app = express();
 const PORT = process.env.PORT || 3001;
-const MONGODB_URI = process.env.MONGODB_URI;
 
 app.use(cors({
   origin: "*",
@@ -20,19 +18,7 @@ app.use(cors({
 app.use(express.json());
 
 console.log(`[CLEANDOC] Initializing server on port ${PORT}...`);
-
-if (!MONGODB_URI) {
-  console.error("[CLEANDOC FATAL] MONGODB_URI environment variable is missing!");
-} else {
-  console.log("[CLEANDOC] Attempting to connect to MongoDB Atlas...");
-  mongoose.connect(MONGODB_URI)
-    .then(() => {
-      console.log("[CLEANDOC SUCCESS] MongoDB connected successfully.");
-    })
-    .catch(error => {
-      console.error("[CLEANDOC ERROR] MongoDB connection failed:", error.message || error);
-    });
-}
+console.log("[CLEANDOC] Using Supabase Postgres Database...");
 
 function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || "").trim().toLowerCase());
@@ -40,7 +26,7 @@ function isValidEmail(email) {
 
 function sanitizeUser(user) {
   return {
-    id: String(user._id),
+    id: String(user.id),
     name: user.name,
     email: user.email
   };
@@ -77,7 +63,11 @@ async function handleSignup(req, res) {
       });
     }
 
-    const existingUser = await User.findOne({ email }).lean();
+    const { data: existingUser } = await supabase
+      .from("users")
+      .select("id")
+      .eq("email", email)
+      .maybeSingle();
 
     if (existingUser) {
       return res.status(409).json({
@@ -86,14 +76,27 @@ async function handleSignup(req, res) {
       });
     }
 
-    const user = await User.create({ name, email, password });
-    const sanitizedUser = sanitizeUser(user);
+    const { data: newUser, error: createError } = await supabase
+      .from("users")
+      .insert({ name, email, password })
+      .select("id, name, email")
+      .single();
+
+    if (createError || !newUser) {
+      console.error("Supabase user insert error:", createError);
+      return res.status(500).json({
+        status: "error",
+        message: "Failed to create user account"
+      });
+    }
+
+    const sanitizedUser = sanitizeUser(newUser);
 
     return res.status(201).json({
       status: "success",
       message: "Signup successful",
       user: sanitizedUser,
-      token: createSessionToken(user)
+      token: createSessionToken({ _id: newUser.id })
     });
   } catch (error) {
     console.error("Signup route error:", error);
@@ -126,9 +129,13 @@ async function handleLogin(req, res) {
       });
     }
 
-    const user = await User.findOne({ email }).lean();
+    const { data: user, error } = await supabase
+      .from("users")
+      .select("*")
+      .eq("email", email)
+      .maybeSingle();
 
-    if (!user || user.password !== password) {
+    if (error || !user || user.password !== password) {
       return res.status(401).json({
         status: "error",
         message: "Invalid email or password"
@@ -139,7 +146,7 @@ async function handleLogin(req, res) {
       status: "success",
       message: "Login successful",
       user: sanitizeUser(user),
-      token: createSessionToken(user)
+      token: createSessionToken({ _id: user.id })
     });
   } catch (error) {
     console.error("Login route error:", error);
@@ -157,7 +164,7 @@ app.get("/", (req, res) => {
 app.get("/api", (req, res) => {
   res.json({
     status: "success",
-    message: "CleanDoc API is running."
+    message: "CleanDoc API is running (Supabase Postgres)."
   });
 });
 
