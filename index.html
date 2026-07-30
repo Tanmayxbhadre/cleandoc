@@ -958,6 +958,14 @@
     body {
       max-width: 100vw;
       overflow-x: hidden;
+      touch-action: manipulation;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    select {
+      font-size: 16px !important; /* Prevents mobile iOS auto-zoom */
     }
 
     @media (max-width: 768px) {
@@ -970,7 +978,14 @@
       .user-box {
         flex-wrap: wrap;
         justify-content: space-between;
-        gap: 0.5rem;
+        gap: 0.6rem;
+      }
+
+      .btn-feedback,
+      .btn-delete-all,
+      .btn-logout {
+        min-height: 40px;
+        padding: 0.5rem 0.9rem;
       }
 
       .sections-toolbar {
@@ -980,13 +995,14 @@
 
       .btn-new-section {
         width: 100%;
+        min-height: 44px;
         justify-content: center;
       }
     }
 
     @media (max-width: 480px) {
       .page-wrap {
-        padding: 1rem 0.75rem 4rem;
+        padding: 0.85rem 0.65rem 4rem;
       }
 
       .site-header {
@@ -1008,7 +1024,7 @@
       }
 
       .dropzone-card {
-        padding: 1.5rem 1rem;
+        padding: 1.25rem 0.85rem;
       }
 
       .badge-row {
@@ -1018,6 +1034,7 @@
       .section-card-header {
         gap: 0.5rem;
         padding: 0.75rem 0.85rem;
+        flex-wrap: wrap;
       }
 
       .section-alias-chips {
@@ -1028,33 +1045,41 @@
       }
 
       .mini-dropzone {
-        margin: 0.55rem 0.75rem;
-        padding: 0.65rem 0.75rem;
-        min-height: 44px;
+        margin: 0.55rem 0.65rem;
+        padding: 0.75rem 0.85rem;
+        min-height: 48px;
         display: flex;
         align-items: center;
         justify-content: center;
       }
 
       .file-card {
-        padding: 0.65rem 0.75rem;
+        padding: 0.75rem 0.75rem;
       }
 
       .file-card-top {
-        gap: 0.5rem;
+        gap: 0.6rem;
+      }
+
+      .file-display-name {
+        font-size: 0.92rem;
+        word-break: break-word;
       }
 
       .file-actions-row {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.35rem;
+        gap: 0.4rem;
+        margin-top: 0.6rem;
       }
 
       .btn-file-action {
-        flex: 1 1 calc(50% - 0.35rem);
-        min-width: 75px;
+        flex: 1 1 calc(50% - 0.4rem);
+        min-width: 90px;
+        min-height: 42px;
         justify-content: center;
-        padding: 0.4rem 0.5rem;
+        padding: 0.5rem 0.6rem;
+        font-size: 0.82rem;
       }
 
       .btn-file-delete {
@@ -1067,6 +1092,20 @@
 
       .form-group {
         min-width: 0;
+      }
+
+      .modal {
+        margin: 1rem;
+        padding: 1.25rem;
+      }
+
+      .modal-actions {
+        flex-direction: column;
+      }
+
+      .modal-actions button {
+        width: 100%;
+        min-height: 44px;
       }
     }
 
@@ -1347,8 +1386,7 @@
       }
 
       async function refreshAll() {
-        await fetchSections();
-        await fetchFiles();
+        await Promise.all([fetchSections(), fetchFiles()]);
         renderAll();
       }
 
@@ -1618,7 +1656,7 @@
           });
         });
 
-        // Save edit
+        // Save edit (Optimistic UI)
         container.querySelectorAll('.btn-save-section').forEach(btn => {
           btn.addEventListener('click', async () => {
             const id = btn.dataset.id;
@@ -1629,7 +1667,19 @@
             const aliases = aliasesRaw.split(',').map(a => a.trim()).filter(a => a);
             if (!name) { showStatus('error', 'Section name cannot be empty'); return; }
 
-            btn.disabled = true;
+            const sec = sections.find(s => s._id === id);
+            const oldName = sec ? sec.name : '';
+            const oldAliases = sec ? [...(sec.aliases || [])] : [];
+
+            if (sec) {
+              sec.name = name;
+              sec.aliases = aliases;
+              files.forEach(f => {
+                if (f.sectionId === id) f.sectionName = name;
+              });
+              renderAll();
+            }
+
             try {
               const res = await fetch(`/api/sections/${id}`, {
                 method: 'PUT',
@@ -1641,19 +1691,28 @@
               if (data.status === 'success') {
                 showStatus('success', `Section updated successfully.`);
                 autoHideStatus();
-                await refreshAll();
               } else {
+                if (sec) {
+                  sec.name = oldName;
+                  sec.aliases = oldAliases;
+                  files.forEach(f => { if (f.sectionId === id) f.sectionName = oldName; });
+                  renderAll();
+                }
                 showStatus('error', data.message || 'Failed to update section');
               }
             } catch (e) {
+              if (sec) {
+                sec.name = oldName;
+                sec.aliases = oldAliases;
+                files.forEach(f => { if (f.sectionId === id) f.sectionName = oldName; });
+                renderAll();
+              }
               showStatus('error', 'Network error — could not update section');
-            } finally {
-              btn.disabled = false;
             }
           });
         });
 
-        // Delete section with files count awareness
+        // Delete section with files count awareness (Optimistic UI)
         container.querySelectorAll('.btn-delete-section').forEach(btn => {
           btn.addEventListener('click', async () => {
             const id = btn.dataset.id;
@@ -1669,6 +1728,19 @@
             const confirmed = await openModal(title, body, confirmText);
             if (!confirmed) return;
 
+            const secIdx = sections.findIndex(s => s._id === id);
+            const deletedSec = sections[secIdx];
+            const affectedFiles = files.filter(f => f.sectionId === id);
+
+            if (secIdx !== -1) {
+              sections.splice(secIdx, 1);
+              affectedFiles.forEach(f => {
+                f.sectionId = null;
+                f.sectionName = 'Unsorted';
+              });
+              renderAll();
+            }
+
             try {
               const res = await fetch(`/api/sections/${id}`, {
                 method: 'DELETE',
@@ -1679,11 +1751,26 @@
               if (data.status === 'success') {
                 showStatus('success', data.message || `Section "${name}" deleted.`);
                 autoHideStatus();
-                await refreshAll();
               } else {
+                if (deletedSec) {
+                  sections.splice(secIdx, 0, deletedSec);
+                  affectedFiles.forEach(f => {
+                    f.sectionId = id;
+                    f.sectionName = name;
+                  });
+                  renderAll();
+                }
                 showStatus('error', data.message || 'Failed to delete section');
               }
             } catch (e) {
+              if (deletedSec) {
+                sections.splice(secIdx, 0, deletedSec);
+                affectedFiles.forEach(f => {
+                  f.sectionId = id;
+                  f.sectionName = name;
+                });
+                renderAll();
+              }
               showStatus('error', 'Network error — could not delete section');
             }
           });
@@ -1714,7 +1801,7 @@
           });
         });
 
-        // Rename save
+        // Rename save (Optimistic UI)
         container.querySelectorAll('.btn-rename-save').forEach(btn => {
           btn.addEventListener('click', async () => {
             const id = btn.dataset.id;
@@ -1722,7 +1809,13 @@
             const displayName = panel ? panel.querySelector('input').value.trim() : '';
             if (!displayName) { showStatus('error', 'Name cannot be empty'); return; }
 
-            btn.disabled = true;
+            const file = files.find(f => f.id === id);
+            const oldDisplayName = file ? file.displayName : '';
+            if (file) {
+              file.displayName = displayName;
+              renderAll();
+            }
+
             try {
               const res = await fetch(`/api/dropbox/files/${id}`, {
                 method: 'PUT',
@@ -1734,14 +1827,13 @@
               if (data.status === 'success') {
                 showStatus('success', 'File renamed.');
                 autoHideStatus();
-                await refreshAll();
               } else {
+                if (file) { file.displayName = oldDisplayName; renderAll(); }
                 showStatus('error', data.message || 'Rename failed');
               }
             } catch (e) {
+              if (file) { file.displayName = oldDisplayName; renderAll(); }
               showStatus('error', 'Network error — rename failed');
-            } finally {
-              btn.disabled = false;
             }
           });
         });
@@ -1767,7 +1859,7 @@
           });
         });
 
-        // Move save
+        // Move save (Optimistic UI)
         container.querySelectorAll('.btn-move-save').forEach(btn => {
           btn.addEventListener('click', async () => {
             const id = btn.dataset.id;
@@ -1775,7 +1867,19 @@
             const select = panel ? panel.querySelector('.move-select') : null;
             const sectionId = select ? select.value : '';
 
-            btn.disabled = true;
+            const targetSec = sections.find(s => s._id === sectionId);
+            const targetName = targetSec ? targetSec.name : 'Unsorted';
+
+            const file = files.find(f => f.id === id);
+            const oldSectionId = file ? file.sectionId : null;
+            const oldSectionName = file ? file.sectionName : 'Unsorted';
+
+            if (file) {
+              file.sectionId = sectionId || null;
+              file.sectionName = targetName;
+              renderAll();
+            }
+
             try {
               const res = await fetch(`/api/dropbox/files/${id}`, {
                 method: 'PUT',
@@ -1785,22 +1889,28 @@
               if (handle401(res)) return;
               const data = await res.json();
               if (data.status === 'success') {
-                const targetName = data.file ? data.file.sectionName : 'section';
                 showStatus('success', `File moved to ${targetName}.`);
                 autoHideStatus();
-                await refreshAll();
               } else {
+                if (file) {
+                  file.sectionId = oldSectionId;
+                  file.sectionName = oldSectionName;
+                  renderAll();
+                }
                 showStatus('error', data.message || 'Move failed');
               }
             } catch (e) {
+              if (file) {
+                file.sectionId = oldSectionId;
+                file.sectionName = oldSectionName;
+                renderAll();
+              }
               showStatus('error', 'Network error — move failed');
-            } finally {
-              btn.disabled = false;
             }
           });
         });
 
-        // Delete file
+        // Delete file (Optimistic UI)
         container.querySelectorAll('.btn-file-delete').forEach(btn => {
           btn.addEventListener('click', async () => {
             const id = btn.dataset.id;
@@ -1812,6 +1922,13 @@
             );
             if (!confirmed) return;
 
+            const fileIndex = files.findIndex(f => f.id === id);
+            const deletedFile = files[fileIndex];
+            if (fileIndex !== -1) {
+              files.splice(fileIndex, 1);
+              renderAll();
+            }
+
             try {
               const res = await fetch(`/api/dropbox/files/${id}`, {
                 method: 'DELETE',
@@ -1822,11 +1939,12 @@
               if (data.status === 'success') {
                 showStatus('success', `"${name}" deleted.`);
                 autoHideStatus();
-                await refreshAll();
               } else {
+                if (deletedFile) { files.splice(fileIndex, 0, deletedFile); renderAll(); }
                 showStatus('error', data.message || 'Delete failed');
               }
             } catch (e) {
+              if (deletedFile) { files.splice(fileIndex, 0, deletedFile); renderAll(); }
               showStatus('error', 'Network error — delete failed');
             }
           });
