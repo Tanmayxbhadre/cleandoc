@@ -13,11 +13,6 @@
   <style>
     /* ── Reset & Base ─────────────────────────────────────── */
     *,
-    *::before,
-    *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
     }
 
     :root {
@@ -965,7 +960,8 @@
     input[type="email"],
     input[type="password"],
     select {
-      font-size: 16px !important; /* Prevents mobile iOS auto-zoom */
+      font-size: 16px !important;
+      /* Prevents mobile iOS auto-zoom */
     }
 
     @media (max-width: 768px) {
@@ -1152,9 +1148,10 @@
         <div class="user-info">
           Logged in as <span class="user-name" id="user-display">Student</span>
         </div>
-        <a href="https://forms.gle/6E1yV1Pd8L8MqMR68" target="_blank" rel="noopener" class="btn-feedback" title="Give Feedback">
+        <a href="https://forms.gle/6E1yV1Pd8L8MqMR68" target="_blank" rel="noopener" class="btn-feedback"
+          title="Give Feedback">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
           </svg>
           Feedback
         </a>
