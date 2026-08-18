@@ -1,0 +1,22 @@
+{
+  "name": "cleandoc",
+  "version": "1.0.0",
+  "description": "CleanDoc - Document Organizer and Management System",
+  "main": "script/server.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "node script/server.js",
+    "start": "node script/server.js"
+  },
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.111.0",
+    "cors": "^2.8.6",
+    "dotenv": "^16.4.5",
+    "express": "^5.2.1",
+    "multer": "^2.1.1"
+  }
+}
