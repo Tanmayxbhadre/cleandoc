@@ -56,7 +56,7 @@
       --text: #e6edf3;
       --muted: #8b949e;
       --indigo: #4f46e5;
-      --indigo-lt: #6366f1;
+      --indigo-lt: #7c7cf8;
       --indigo-bg: rgba(79, 70, 229, 0.1);
       --green: #10b981;
       --green-bg: rgba(16, 185, 129, 0.1);
@@ -164,7 +164,7 @@
 
     .btn-feedback:hover {
       background: rgba(99, 102, 241, 0.25);
-      border-color: #6366f1;
+      border-color: #7c7cf8;
       color: #fff;
     }
 
@@ -429,6 +429,8 @@
 
     .form-input:focus {
       border-color: var(--indigo-lt);
+      outline: 2px solid #7c7cf8;
+      outline-offset: 1px;
     }
 
     .form-input::placeholder {
@@ -853,8 +855,12 @@
       font-family: inherit;
       font-size: 0.85rem;
       padding: 0.4rem 0.65rem;
-      outline: none;
       min-width: 0;
+    }
+
+    .rename-inline input:focus-visible {
+      outline: 2px solid #7c7cf8;
+      outline-offset: 1px;
     }
 
     /* ── Move dropdown ───────────────────────────────────── */
@@ -879,9 +885,13 @@
       font-family: inherit;
       font-size: 0.85rem;
       padding: 0.4rem 0.65rem;
-      outline: none;
       min-width: 140px;
       cursor: pointer;
+    }
+
+    .move-dropdown select:focus-visible {
+      outline: 2px solid #7c7cf8;
+      outline-offset: 1px;
     }
 
     /* ── Empty state ─────────────────────────────────────── */
@@ -1157,6 +1167,22 @@
     .site-footer a:hover {
       opacity: 0.8;
     }
+
+    /* ── Focus visibility (keyboard navigation) ─────────── */
+    :focus-visible {
+      outline: 2px solid #7c7cf8;
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+
+    /* ── Reduced motion ─────────────────────────────────── */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
   </style>
 </head>
 
@@ -1202,6 +1228,7 @@
     </header>
 
     <!-- ── Global Upload ──────────────────────────────────── -->
+    <main id="main-content">
     <div class="global-dropzone-wrap">
       <p class="section-heading">Global Upload — Auto Sort</p>
       <div class="dropzone-card" id="global-dropzone">
@@ -1271,6 +1298,8 @@
       <p>Made with ❤️ of <a href="https://www.createwithtanmay.in/" target="_blank" rel="noopener noreferrer">Tanmay</a>
       </p>
     </footer>
+
+    </main><!-- /#main-content -->
 
   </div>
 

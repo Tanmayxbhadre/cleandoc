@@ -43,10 +43,7 @@
       --border: #21262d;
       --border2: #30363d;
       --text: #e6edf3;
-      --muted: #8b949e;
-      --indigo: #4f46e5;
-      --indigo-lt: #6366f1;
-      --indigo-bg: rgba(79,70,229,0.12);
+      --muted: #8b949e; --indigo: #4f46e5; --indigo-lt: #7c7cf8; --indigo-bg: rgba(79,70,229,0.12);
       --green: #10b981;
     }
     body {
@@ -118,6 +115,21 @@
 
     /* Footer */
     footer { border-top: 1px solid var(--border); padding: 2rem 0; color: var(--muted); font-size: 0.85rem; text-align: center; }
+
+    /* Focus visibility */
+    :focus-visible {
+      outline: 2px solid #7c7cf8;
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
   </style>
 
   <!-- Structured Data -->
@@ -152,6 +164,7 @@
     </div>
   </nav>
 
+  <main id="main-content">
   <div class="container">
     <!-- Breadcrumbs -->
     <nav class="breadcrumb" aria-label="Breadcrumb">
@@ -206,6 +219,7 @@
       </ul>
     </section>
   </div>
+  </main><!-- /#main-content -->
 
   <!-- Footer -->
   <footer>

@@ -47,7 +47,7 @@
       --text: #e6edf3;
       --muted: #8b949e;
       --indigo: #4f46e5;
-      --indigo-lt: #6366f1;
+      --indigo-lt: #7c7cf8;
       --indigo-bg: rgba(79,70,229,0.12);
       --green: #10b981;
     }
@@ -130,6 +130,21 @@
 
     /* Footer */
     footer { border-top: 1px solid var(--border); padding: 2rem 0; color: var(--muted); font-size: 0.85rem; text-align: center; }
+
+    /* Focus visibility */
+    :focus-visible {
+      outline: 2px solid #7c7cf8;
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
   </style>
 
   <!-- Schema.org JSON-LD -->

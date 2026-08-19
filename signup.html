@@ -72,11 +72,12 @@
       color: #e6edf3;
       font-size: 0.875rem;
       font-family: inherit;
-      outline: none;
       transition: border-color 0.15s;
     }
     input:focus {
       border-color: #4f46e5;
+      outline: 2px solid #7c7cf8;
+      outline-offset: 1px;
     }
     .password-input-wrapper {
       position: relative;
@@ -164,9 +165,25 @@
     .page-footer a:hover {
       opacity: 0.85;
     }
+
+    /* Focus visibility */
+    :focus-visible {
+      outline: 2px solid #7c7cf8;
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
   </style>
 </head>
 <body>
+  <main id="main-content" style="display:contents">
   <div class="auth-card">
     <div class="brand-icon">
       <img src="assets/cleandoc-logo-v3.svg" alt="CleanDoc Logo">
@@ -210,6 +227,7 @@
       Already have an account? <a href="login.html">Sign In</a>
     </div>
   </div>
+  </main><!-- /#main-content -->
 
   <footer class="page-footer">
     Made with ❤️ of <a href="https://www.createwithtanmay.in/" target="_blank" rel="noopener noreferrer">Tanmay</a>

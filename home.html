@@ -122,7 +122,7 @@
       --text: #e6edf3;
       --muted: #8b949e;
       --indigo: #4f46e5;
-      --indigo-lt: #6366f1;
+      --indigo-lt: #7c7cf8;
       --indigo-bg: rgba(79, 70, 229, 0.1);
       --green: #10b981;
       --green-bg: rgba(16, 185, 129, 0.1);
@@ -777,7 +777,7 @@
     }
 
     .footer-credit a:hover {
-      color: var(--primary, #6366f1);
+      color: var(--primary, #7c7cf8);
     }
 
 
@@ -860,6 +860,23 @@
         display: none;
       }
     }
+
+    /* ── Focus visibility (keyboard navigation) ─────────── */
+    :focus-visible {
+      outline: 2px solid #7c7cf8;
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
+    /* ── Reduced motion ─────────────────────────────────── */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
   </style>
 </head>
 
@@ -882,6 +899,9 @@
       </div>
     </div>
   </nav>
+
+  <!-- ── Main content ──────────────────────────────────── -->
+  <main id="main-content">
 
   <!-- ── Hero ───────────────────────────────────────────── -->
   <section class="hero">
@@ -1163,6 +1183,8 @@
       </div>
     </div>
   </section>
+
+  </main><!-- /#main-content -->
 
   <!-- ── Footer ─────────────────────────────────────────── -->
   <footer class="footer">

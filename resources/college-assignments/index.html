@@ -38,7 +38,7 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
       --bg: #0d1117; --bg2: #161b22; --border: #21262d; --text: #e6edf3;
-      --muted: #8b949e; --indigo: #4f46e5; --indigo-lt: #6366f1; --indigo-bg: rgba(79,70,229,0.12);
+      --muted: #8b949e; --indigo: #4f46e5; --indigo-lt: #7c7cf8; --indigo-bg: rgba(79,70,229,0.12);
     }
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.65; -webkit-font-smoothing: antialiased; }
     a { color: inherit; text-decoration: none; }
@@ -73,6 +73,21 @@
     .cta-banner p { color: var(--muted); margin-bottom: 1.25rem; }
 
     footer { border-top: 1px solid var(--border); padding: 2rem 0; color: var(--muted); font-size: 0.85rem; text-align: center; }
+
+    /* Focus visibility */
+    :focus-visible {
+      outline: 2px solid #7c7cf8;
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
   </style>
 
   <!-- Schema.org JSON-LD -->
