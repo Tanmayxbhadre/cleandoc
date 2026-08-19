@@ -1411,6 +1411,50 @@
         renderAll();
       }
 
+      /* ── Practical Number Extraction & Natural Sorting ──────── */
+      function getPracticalNumber(fileName) {
+        const str = String(fileName || '').trim();
+        // Match practical, prac, exp, experiment, lab, or p prefix
+        // followed optionally by no, num, number, n, #
+        // followed by optional separators (\s, -, _, .) and digits
+        const match = str.match(/(?:practical|prac|exp|experiment|lab|p)\s*(?:no|num|number|n|#)?[\s\-_.]*(\d+)/i);
+        if (match && match[1]) {
+          return parseInt(match[1], 10);
+        }
+
+        const altMatch = str.match(/(?:no|num|number|#)[\s\-_.]*(\d+)/i);
+        if (altMatch && altMatch[1]) {
+          return parseInt(altMatch[1], 10);
+        }
+
+        return null;
+      }
+
+      function sortFilesByPracticalNumber(fileList) {
+        return (fileList || []).slice().sort((a, b) => {
+          const nameA = a.displayName || a.originalName || '';
+          const nameB = b.displayName || b.originalName || '';
+
+          const numA = getPracticalNumber(nameA);
+          const numB = getPracticalNumber(nameB);
+
+          // Both have practical numbers -> compare numerically
+          if (numA !== null && numB !== null) {
+            if (numA !== numB) {
+              return numA - numB;
+            }
+            return nameA.localeCompare(nameB, undefined, { numeric: true, sensitivity: 'base' });
+          }
+
+          // Numbered files come before non-numbered files
+          if (numA !== null && numB === null) return -1;
+          if (numA === null && numB !== null) return 1;
+
+          // Both non-numbered -> natural alphabetical sort
+          return nameA.localeCompare(nameB, undefined, { numeric: true, sensitivity: 'base' });
+        });
+      }
+
       /* ── Palette for section dots ──────────────────────────── */
       const palette = ['#4f46e5', '#10b981', '#3b82f6', '#8b5cf6', '#f59e0b', '#ec4899', '#06b6d4', '#ef4444'];
       function sectionColor(idx) { return palette[idx % palette.length]; }
@@ -1425,6 +1469,11 @@
           const key = f.sectionId || 'unsorted';
           if (!sectionFiles[key]) sectionFiles[key] = [];
           sectionFiles[key].push(f);
+        });
+
+        // Sort files inside each section numerically by practical number
+        Object.keys(sectionFiles).forEach(key => {
+          sectionFiles[key] = sortFilesByPracticalNumber(sectionFiles[key]);
         });
 
         // Render defined sections
