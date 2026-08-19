@@ -2,6 +2,12 @@
   publish = "."
 
 [[redirects]]
+  from = "/"
+  to = "/home.html"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/api"
   to = "https://cleandoc-backend-usjtqd-f786fd-65-0-185-238.sslip.io/api"
   status = 200
@@ -18,4 +24,3 @@
   to = "https://cleandoc-backend-usjtqd-f786fd-65-0-185-238.sslip.io/uploads/:splat"
   status = 200
   force = true
-
