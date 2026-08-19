@@ -2,13 +2,13 @@
 
 # CleanDoc
 
-### Document organization built for students
+### A student-focused platform for organizing college practical files, assignments, notes and study documents.
 
 [![Node.js](https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=node.js&logoColor=white)](https://cleandoc.netlify.app/)
 [![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=flat-square&logo=supabase&logoColor=white)](https://cleandoc.netlify.app/)
 [![Netlify](https://img.shields.io/badge/Netlify-00C7B7?style=flat-square&logo=netlify&logoColor=white)](https://cleandoc.netlify.app/)
 
-**[Live App](https://cleandoc.netlify.app/)** · **[Portfolio](https://www.createwithtanmay.in/)**
+**[Live Demo](https://cleandoc.netlify.app/)** · **[Portfolio](https://www.createwithtanmay.in/)**
 
 </div>
 

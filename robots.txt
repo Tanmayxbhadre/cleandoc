@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Allow: /home.html
+Allow: /about.html
 Allow: /resources/
 Allow: /resources/*
 Allow: /assets/
