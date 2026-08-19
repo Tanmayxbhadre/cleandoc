@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BSc Computer Science Practical Files & Resources | CleanDoc</title>
+  <meta name="description" content="Access and organize BSc Computer Science practical files, C, Python, DBMS, Data Structures, Java, and Web Development practical programs cleanly with CleanDoc.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://cleandoc.netlify.app/resources/bsc-computer-science-practical-files/">
+  <meta name="theme-color" content="#0d1117">
+  <link rel="manifest" href="/site.webmanifest">
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="CleanDoc">
+  <meta property="og:title" content="BSc Computer Science Practical Files & Resources | CleanDoc">
+  <meta property="og:description" content="Access and organize BSc Computer Science practical files, C, Python, DBMS, Data Structures, Java, and Web Development practical programs.">
+  <meta property="og:url" content="https://cleandoc.netlify.app/resources/bsc-computer-science-practical-files/">
+  <meta property="og:image" content="https://cleandoc.netlify.app/og-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+
+  <!-- Twitter / X -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="BSc Computer Science Practical Files & Resources | CleanDoc">
+  <meta name="twitter:description" content="Access and organize BSc Computer Science practical files, C, Python, DBMS, Data Structures, Java, and Web Development practical programs.">
+  <meta name="twitter:image" content="https://cleandoc.netlify.app/og-preview.png">
+
+  <!-- Google AdSense Verification & Script -->
+  <meta name="google-adsense-account" content="ca-pub-9789060533471287">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9789060533471287" crossorigin="anonymous"></script>
+
+  <link rel="icon" type="image/svg+xml" href="/assets/cleandoc-logo-v3.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0d1117;
+      --bg2: #161b22;
+      --bg3: #1c2128;
+      --border: #21262d;
+      --border2: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --indigo: #4f46e5;
+      --indigo-lt: #6366f1;
+      --indigo-bg: rgba(79,70,229,0.12);
+      --green: #10b981;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 900px; margin: 0 auto; padding: 0 1.25rem; }
+    
+    /* Navbar */
+    .navbar {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(13,17,23,0.85); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .navbar-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.85rem 0;
+    }
+    .nav-brand { display: flex; align-items: center; gap: 0.65rem; font-weight: 700; font-size: 1.05rem; }
+    .nav-brand-icon { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; }
+    .nav-brand-icon img { width: 100%; height: 100%; }
+    .nav-links { display: flex; align-items: center; gap: 1rem; }
+    .nav-link { font-size: 0.875rem; color: var(--muted); transition: color 0.15s; font-weight: 500; }
+    .nav-link:hover { color: var(--text); }
+    .btn-sm { font-size: 0.85rem; font-weight: 600; padding: 0.45rem 0.9rem; border-radius: 6px; background: var(--indigo); color: #fff; }
+
+    /* Breadcrumb */
+    .breadcrumb {
+      display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;
+      font-size: 0.825rem; color: var(--muted); margin: 1.5rem 0 0.5rem 0;
+    }
+    .breadcrumb a { color: var(--indigo-lt); }
+    .breadcrumb a:hover { text-decoration: underline; }
+
+    /* Header */
+    .header-section { padding: 2rem 0 1.5rem 0; border-bottom: 1px solid var(--border); margin-bottom: 2rem; }
+    .badge { display: inline-block; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--indigo-lt); background: var(--indigo-bg); padding: 0.25rem 0.65rem; border-radius: 4px; margin-bottom: 0.75rem; border: 1px solid rgba(99,102,241,0.3); }
+    h1 { font-size: 2.1rem; font-weight: 800; letter-spacing: -0.025em; margin-bottom: 0.75rem; color: var(--text); }
+    .subtitle { font-size: 1.05rem; color: var(--muted); line-height: 1.6; }
+
+    /* Content Styling */
+    .article-content { margin-bottom: 3rem; }
+    h2 { font-size: 1.4rem; font-weight: 700; margin: 2rem 0 1rem 0; color: var(--text); }
+    h3 { font-size: 1.15rem; font-weight: 600; margin: 1.5rem 0 0.75rem 0; color: var(--text); }
+    p { margin-bottom: 1.25rem; color: var(--muted); font-size: 0.975rem; }
+    ul { margin-left: 1.5rem; margin-bottom: 1.5rem; color: var(--muted); font-size: 0.975rem; }
+    li { margin-bottom: 0.5rem; }
+
+    .subject-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem; margin: 1.5rem 0;
+    }
+    .subject-card {
+      background: var(--bg2); border: 1px solid var(--border); border-radius: 8px;
+      padding: 1.25rem;
+    }
+    .subject-card h4 { font-size: 1.05rem; font-weight: 700; color: var(--text); margin-bottom: 0.4rem; }
+    .subject-card p { font-size: 0.85rem; color: var(--muted); margin: 0; }
+
+    /* FAQ Box */
+    .faq-section { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 2rem; margin: 3rem 0; }
+    .faq-item { border-bottom: 1px solid var(--border); padding: 1rem 0; }
+    .faq-item:last-child { border-bottom: none; }
+    .faq-question { font-weight: 600; font-size: 1rem; color: var(--text); cursor: pointer; }
+    .faq-answer { font-size: 0.9rem; color: var(--muted); margin-top: 0.5rem; }
+
+    /* CTA Box */
+    .cta-banner {
+      background: linear-gradient(135deg, rgba(79,70,229,0.15) 0%, rgba(16,185,129,0.1) 100%);
+      border: 1px solid var(--indigo-lt); border-radius: 10px; padding: 2rem; text-align: center; margin: 3rem 0;
+    }
+    .cta-banner h3 { font-size: 1.4rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .cta-banner p { color: var(--muted); margin-bottom: 1.25rem; }
+
+    /* Footer */
+    footer { border-top: 1px solid var(--border); padding: 2rem 0; color: var(--muted); font-size: 0.85rem; text-align: center; }
+  </style>
+
+  <!-- Schema.org JSON-LD -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://cleandoc.netlify.app/" },
+          { "@type": "ListItem", "position": 2, "name": "Resources", "item": "https://cleandoc.netlify.app/resources/" },
+          { "@type": "ListItem", "position": 3, "name": "BSc Computer Science Practical Files", "item": "https://cleandoc.netlify.app/resources/bsc-computer-science-practical-files/" }
+        ]
+      },
+      {
+        "@type": "Article",
+        "headline": "BSc Computer Science Practical Files & Resources",
+        "description": "Comprehensive guide to organizing BSc Computer Science practical files, C, Python, DBMS, Data Structures, and Web Development practical programs.",
+        "url": "https://cleandoc.netlify.app/resources/bsc-computer-science-practical-files/",
+        "author": { "@type": "Organization", "name": "CleanDoc" },
+        "publisher": { "@type": "Organization", "name": "CleanDoc", "logo": { "@type": "ImageObject", "url": "https://cleandoc.netlify.app/assets/cleandoc-logo-v3.svg" } }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How to structure BSc Computer Science practical files?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Organize files by subject (e.g., Python, DBMS, C++), and name practical files in ascending numerical order (Practical 1, Practical 2, etc.) so they remain sorted for easy review."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I store C and Python code files in CleanDoc?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes, CleanDoc supports code files (.py, .c, .cpp, .java, .js, .html, .css) alongside DOCX and PDF documents with in-browser preview support."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="container navbar-inner">
+      <a href="/" class="nav-brand">
+        <span class="nav-brand-icon">
+          <img src="/assets/cleandoc-logo-v3.svg" alt="CleanDoc Logo">
+        </span>
+        CleanDoc
+      </a>
+      <div class="nav-links">
+        <a href="/" class="nav-link">Home</a>
+        <a href="/resources/" class="nav-link">Resources</a>
+        <a href="/login.html" class="nav-link">Log In</a>
+        <a href="/signup.html" class="btn-sm">Get Started</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <!-- Breadcrumbs -->
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>/</span>
+      <a href="/resources/">Resources</a>
+      <span>/</span>
+      <span aria-current="page">BSc Computer Science Practical Files</span>
+    </nav>
+
+    <!-- Header -->
+    <header class="header-section">
+      <span class="badge">Student Resource Guide</span>
+      <h1>BSc Computer Science Practical Files & Resources</h1>
+      <p class="subtitle">
+        A guide for BSc Computer Science, BCA, and Engineering students to structure, name, and manage practical files, source code, and lab manuals efficiently across semesters.
+      </p>
+    </header>
+
+    <!-- Main Content -->
+    <main class="article-content">
+      <h2>Understanding BSc Computer Science Practical Requirements</h2>
+      <p>
+        In BSc Computer Science coursework, practical examinations and lab submissions account for a significant portion of overall grades. Students are required to write, test, and document programs across multiple programming languages and database systems.
+      </p>
+
+      <h2>Key Subjects in Computer Science Practicals</h2>
+      <div class="subject-grid">
+        <div class="subject-card">
+          <h4>Python Programming</h4>
+          <p>Data structures, control flow, functions, OOP, file handling, and pandas/numpy scripts.</p>
+        </div>
+        <div class="subject-card">
+          <h4>Data Structures & Algorithms</h4>
+          <p>LinkedLists, Stacks, Queues, Binary Search Trees, Sorting algorithms, and Graph traversals.</p>
+        </div>
+        <div class="subject-card">
+          <h4>Database Management (DBMS)</h4>
+          <p>SQL queries, DDL/DML, JOIN operations, triggers, PL/SQL procedures, and ER diagrams.</p>
+        </div>
+        <div class="subject-card">
+          <h4>C / C++ Programming</h4>
+          <p>Pointers, memory management, structures, file I/O, classes, and object-oriented design.</p>
+        </div>
+        <div class="subject-card">
+          <h4>Operating Systems & Unix</h4>
+          <p>Shell scripting, process management, CPU scheduling algorithms, and IPC simulations.</p>
+        </div>
+        <div class="subject-card">
+          <h4>Web Technology</h4>
+          <p>HTML5, CSS3, JavaScript, DOM manipulation, responsive layouts, and REST API calls.</p>
+        </div>
+      </div>
+
+      <h2>Best Practices for Organizing Computer Science Practicals</h2>
+      <ul>
+        <li><strong>Consistent File Naming:</strong> Use clear identifiers like <code>P1_LinkedList.py</code> or <code>Practical_No_3_DBMS.docx</code> so files auto-sort in natural numerical order.</li>
+        <li><strong>Separate Word Files from Source Code:</strong> Keep lab report documentation (.docx/.pdf) matched alongside source code (.py/.cpp).</li>
+        <li><strong>Subject-Wise Folders:</strong> Store files in designated subject sections to prevent cross-subject confusion before practical exams.</li>
+      </ul>
+
+      <!-- CTA -->
+      <div class="cta-banner">
+        <h3>Organize Your BSc CS Practicals with CleanDoc</h3>
+        <p>Upload your practical files once. CleanDoc automatically sorts them by subject and orders them by practical number.</p>
+        <a href="/signup.html" class="btn-sm" style="padding: 0.6rem 1.25rem; font-size: 0.95rem;">Start Organizing Free</a>
+      </div>
+
+      <!-- FAQ Section -->
+      <section class="faq-section">
+        <h2>Frequently Asked Questions</h2>
+        <details class="faq-item" open>
+          <summary class="faq-question">How to structure BSc Computer Science practical files?</summary>
+          <div class="faq-answer">
+            Organize files by subject (e.g., Python, DBMS, C++), and name practical files in ascending numerical order (Practical 1, Practical 2, etc.) so they remain sorted for easy review.
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-question">Can I store C and Python code files in CleanDoc?</summary>
+          <div class="faq-answer">
+            Yes, CleanDoc supports code files (.py, .c, .cpp, .java, .js, .html, .css) alongside DOCX and PDF documents with in-browser preview support.
+          </div>
+        </details>
+      </section>
+    </main>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <p>&copy; 2026 CleanDoc. Organize College Notes, Practicals & Assignments effortlessly.</p>
+    </div>
+  </footer>
+
+</body>
+</html>

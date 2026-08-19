@@ -1,0 +1,18 @@
+User-agent: *
+Allow: /
+Allow: /home.html
+Allow: /resources/
+Allow: /resources/*
+Allow: /assets/
+Allow: /og-preview.png
+Allow: /site.webmanifest
+Allow: /ads.txt
+
+Disallow: /index.html
+Disallow: /login.html
+Disallow: /signup.html
+Disallow: /view-document.html
+Disallow: /api/
+Disallow: /uploads/
+
+Sitemap: https://cleandoc.netlify.app/sitemap.xml

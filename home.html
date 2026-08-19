@@ -3,14 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CleanDoc — Your College Documents, Organized</title>
-  <meta name="description" content="CleanDoc helps students upload, auto-sort, and manage college documents, practicals, notes, assignments and study materials in one place.">
+  <title>CleanDoc – Organize College Notes, Practicals & Assignments</title>
+  <meta name="description" content="CleanDoc helps students organize college practical files, notes, assignments and study documents in one simple place.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://cleandoc.netlify.app/">
+  <meta name="theme-color" content="#0d1117">
+  <link rel="manifest" href="/site.webmanifest">
 
   <!-- Open Graph / Facebook / WhatsApp / LinkedIn -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="CleanDoc">
-  <meta property="og:title" content="CleanDoc — Your College Documents, Organized">
-  <meta property="og:description" content="Upload, auto-sort, and manage your college documents by section with CleanDoc.">
+  <meta property="og:title" content="CleanDoc – Organize College Notes, Practicals & Assignments">
+  <meta property="og:description" content="CleanDoc helps students organize college practical files, notes, assignments and study documents in one simple place.">
   <meta property="og:url" content="https://cleandoc.netlify.app/">
   <meta property="og:image" content="https://cleandoc.netlify.app/og-preview.png">
   <meta property="og:image:secure_url" content="https://cleandoc.netlify.app/og-preview.png">
@@ -21,17 +25,80 @@
 
   <!-- Twitter / X -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="CleanDoc — Your College Documents, Organized">
-  <meta name="twitter:description" content="Upload, auto-sort, and manage your college documents by section with CleanDoc.">
+  <meta name="twitter:title" content="CleanDoc – Organize College Notes, Practicals & Assignments">
+  <meta name="twitter:description" content="CleanDoc helps students organize college practical files, notes, assignments and study documents in one simple place.">
   <meta name="twitter:image" content="https://cleandoc.netlify.app/og-preview.png">
 
-  <!-- Google AdSense -->
+  <!-- Google Search Console & AdSense Verification -->
+  <meta name="google-site-verification" content="jHkMAkMk05fdB7Q_s4ICHRClitdcpHBicHdmaEfY8HU">
+  <meta name="google-adsense-account" content="ca-pub-9789060533471287">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9789060533471287" crossorigin="anonymous"></script>
 
   <link rel="icon" type="image/svg+xml" href="assets/cleandoc-logo-v3.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Schema.org JSON-LD Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://cleandoc.netlify.app/#website",
+        "url": "https://cleandoc.netlify.app/",
+        "name": "CleanDoc",
+        "description": "CleanDoc helps students organize college practical files, notes, assignments and study documents in one simple place.",
+        "inLanguage": "en-US"
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://cleandoc.netlify.app/#organization",
+        "name": "CleanDoc",
+        "url": "https://cleandoc.netlify.app/",
+        "logo": "https://cleandoc.netlify.app/assets/cleandoc-logo-v3.svg"
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is CleanDoc?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "CleanDoc is a student-focused platform that helps college students upload, auto-sort, and organize practical files, notes, assignments, PDFs, Word documents, and code files in one simple place."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does CleanDoc help students organize practical files?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "CleanDoc matches uploaded files to subject sections using keywords and aliases, then automatically sorts practical documents in ascending numerical order (Practical 1, 2, 3... 10)."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is CleanDoc useful for BSc Computer Science students?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes, CleanDoc is ideal for BSc Computer Science, BCA, and Engineering students managing practical codes, lab manuals, notes, and semester assignments across multiple subjects."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I organize assignments and lecture notes with CleanDoc?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Absolutely. You can create custom subject sections with aliases for all your courses, making it easy to store and retrieve lecture notes, assignment submissions, and reference PDFs."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -513,6 +580,48 @@
       margin-bottom: 1.25rem;
     }
 
+    /* ── FAQ ─────────────────────────────────────────────── */
+    .faq-grid {
+      margin-top: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .faq-item {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.1rem 1.25rem;
+      transition: border-color 0.15s;
+    }
+
+    .faq-item[open] {
+      border-color: var(--indigo-lt);
+    }
+
+    .faq-question {
+      font-weight: 600;
+      font-size: 0.975rem;
+      color: var(--text);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .faq-question::-webkit-details-marker {
+      display: none;
+    }
+
+    .faq-answer {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 0.75rem;
+      line-height: 1.6;
+    }
+
     /* ── Footer ──────────────────────────────────────────── */
     .footer {
       border-top: 1px solid var(--border);
@@ -586,13 +695,14 @@
 <!-- ── Navbar ─────────────────────────────────────────── -->
 <nav class="navbar">
   <div class="container navbar-inner">
-    <a href="home.html" class="nav-brand">
+    <a href="/" class="nav-brand">
       <span class="nav-brand-icon">
         <img src="assets/cleandoc-logo-v3.svg" alt="CleanDoc Logo">
       </span>
       CleanDoc
     </a>
     <div class="nav-links" id="navLinks">
+      <a href="/resources/" class="nav-link">Resources</a>
       <a href="https://forms.gle/6E1yV1Pd8L8MqMR68" target="_blank" rel="noopener" class="nav-link">Feedback</a>
       <a href="login.html" class="nav-link">Log In</a>
       <a href="signup.html" class="nav-btn nav-btn-primary">Get Started</a>
@@ -610,10 +720,10 @@
         </svg>
         Free for students
       </div>
-      <h1>Keep your documents <span>clean, sorted, and ready.</span></h1>
-      <p class="hero-desc">Upload files once. CleanDoc organizes them into sections so you can view or download them anytime.</p>
+      <h1>Your College Documents, <span>Organized.</span></h1>
+      <p class="hero-desc">CleanDoc helps students organize college practical files, notes, assignments and study documents in one simple place.</p>
       <div class="hero-actions" id="heroActions">
-        <a href="signup.html" class="btn-lg btn-lg-primary">Get Started</a>
+        <a href="signup.html" class="btn-lg btn-lg-primary">Get Started — Free</a>
         <a href="login.html" class="btn-lg btn-lg-ghost">Log In</a>
       </div>
     </div>
@@ -688,7 +798,7 @@
 <section class="section-pad">
   <div class="container">
     <p class="section-label">How it works</p>
-    <h2 class="section-title">Three steps to organized files</h2>
+    <h2 class="section-title">Organize Your College Files</h2>
     <div class="steps-grid">
       <div class="step-card">
         <div class="step-num">1</div>
@@ -713,7 +823,7 @@
 <section class="section-pad">
   <div class="container">
     <p class="section-label">Features</p>
-    <h2 class="section-title">Everything you need</h2>
+    <h2 class="section-title">Everything You Need in One Place</h2>
     <div class="features-grid">
       <div class="feature-item">
         <div class="feature-icon">
@@ -779,11 +889,11 @@
 <section class="section-pad">
   <div class="container">
     <p class="section-label">Why CleanDoc</p>
-    <h2 class="section-title">Stop drowning in messy file names</h2>
+    <h2 class="section-title">Why Use CleanDoc?</h2>
     <div class="why-grid">
       <div class="why-text">
-        <p>Students often end up with downloads folder full of cryptic names like <strong>final.docx</strong>, <strong>final2.pdf</strong>, and <strong>updated-latest.docx</strong>. Finding the right file becomes a guessing game.</p>
-        <p>CleanDoc fixes this by letting you create sections with aliases. Upload a file named "DS_LinkedList_Notes.pdf" and it lands straight in your <strong>Data Structures</strong> section. No manual sorting needed.</p>
+        <p>Students often end up with downloads folders full of cryptic names like <strong>final.docx</strong>, <strong>final2.pdf</strong>, and <strong>updated-latest.docx</strong>. Finding the right practical file or study note becomes a guessing game.</p>
+        <p>CleanDoc fixes this by letting you create sections with aliases. Upload a file named "DS_LinkedList_Notes.pdf" and it lands straight in your <strong>Data Structures</strong> section. Practical files are automatically sorted numerically (Practical 1, 2, 3... 10) so you never miss a submission.</p>
       </div>
       <div class="why-files">
         <div class="why-file-row">
@@ -813,6 +923,40 @@
           Replaced with clean, sorted sections
         </div>
       </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FAQ Section ───────────────────────────────────── -->
+<section class="section-pad">
+  <div class="container">
+    <p class="section-label">FAQ</p>
+    <h2 class="section-title">Frequently Asked Questions</h2>
+    <div class="faq-grid">
+      <details class="faq-item" open>
+        <summary class="faq-question">What is CleanDoc?</summary>
+        <div class="faq-answer">
+          CleanDoc is a student-focused document management platform designed to help college students upload, auto-sort, view, and organize practical files, notes, assignments, PDFs, Word documents, and code files in one place.
+        </div>
+      </details>
+      <details class="faq-item">
+        <summary class="faq-question">How does CleanDoc help students organize practical files?</summary>
+        <div class="faq-answer">
+          CleanDoc automatically matches uploaded files to subject sections based on keywords and aliases (e.g. Python, DBMS, Data Structures). It sorts practicals in ascending numerical order (Practical 1, 2, 3... 10) so students can find study materials instantly.
+        </div>
+      </details>
+      <details class="faq-item">
+        <summary class="faq-question">Is CleanDoc useful for BSc Computer Science students?</summary>
+        <div class="faq-answer">
+          Yes, CleanDoc is ideal for BSc Computer Science, BCA, and Engineering students managing practical codes, lab manuals, lecture notes, and semester assignments across multiple subjects.
+        </div>
+      </details>
+      <details class="faq-item">
+        <summary class="faq-question">Can I organize assignments and lecture notes with CleanDoc?</summary>
+        <div class="faq-answer">
+          Absolutely. You can create custom subject sections with aliases for all your courses, making it easy to store and retrieve lecture notes, assignment submissions, and reference PDFs.
+        </div>
+      </details>
     </div>
   </div>
 </section>

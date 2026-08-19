@@ -1,0 +1,16 @@
+{
+  "name": "CleanDoc — Organize College Documents",
+  "short_name": "CleanDoc",
+  "description": "CleanDoc helps students organize college practical files, notes, assignments and study documents in one simple place.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0d1117",
+  "theme_color": "#0d1117",
+  "icons": [
+    {
+      "src": "/assets/cleandoc-logo-v3.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
