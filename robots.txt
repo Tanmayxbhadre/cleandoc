@@ -7,6 +7,7 @@ Allow: /assets/
 Allow: /og-preview.png
 Allow: /site.webmanifest
 Allow: /ads.txt
+Allow: /googlea52ac89a714ceaa8.html
 
 Disallow: /index.html
 Disallow: /login.html
