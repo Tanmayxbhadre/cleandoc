@@ -42,7 +42,11 @@
   <link rel="icon" type="image/svg+xml" href="assets/cleandoc-logo-v3.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  </noscript>
 
   <!-- Schema.org JSON-LD Structured Data -->
   <script type="application/ld+json">
@@ -503,6 +507,8 @@
     /* ── Sections ────────────────────────────────────────── */
     .section-pad {
       padding: 3rem 0;
+      content-visibility: auto;
+      contain-intrinsic-size: 1px 400px;
     }
 
     .section-pad+.section-pad {
@@ -747,6 +753,8 @@
       border-top: 1px solid var(--border);
       padding: 2rem 0;
       text-align: center;
+      content-visibility: auto;
+      contain-intrinsic-size: 1px 200px;
     }
 
     .footer-brand {
@@ -887,7 +895,7 @@
     <div class="container navbar-inner">
       <a href="/" class="nav-brand">
         <span class="nav-brand-icon">
-          <img src="assets/cleandoc-logo-v3.svg" alt="CleanDoc Logo">
+          <img src="assets/cleandoc-logo-v3.svg" alt="CleanDoc Logo" width="34" height="34">
         </span>
         CleanDoc
       </a>
@@ -1191,7 +1199,7 @@
     <div class="container">
       <div class="footer-brand">
         <span class="nav-brand-icon" style="width:28px;height:28px;">
-          <img src="assets/cleandoc-logo-v3.svg" alt="CleanDoc Logo">
+          <img src="assets/cleandoc-logo-v3.svg" alt="CleanDoc Logo" width="28" height="28">
         </span>
         CleanDoc
       </div>
