@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,14 +9,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  
+
   <!-- JSZip dependency for docx-preview -->
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <!-- docx-preview for in-browser docx rendering -->
   <script src="https://cdn.jsdelivr.net/npm/docx-preview@0.3.3/dist/docx-preview.min.js"></script>
 
   <style>
-    *, *::before, *::after {
+    *,
+    *::before,
+    *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -64,7 +67,8 @@
       backdrop-filter: blur(12px);
     }
 
-    .header-left, .header-right {
+    .header-left,
+    .header-right {
       display: flex;
       align-items: center;
       gap: 0.75rem;
@@ -183,7 +187,9 @@
     }
 
     @keyframes spin {
-      to { transform: rotate(360deg); }
+      to {
+        transform: rotate(360deg);
+      }
     }
 
     .state-title {
@@ -219,7 +225,7 @@
       align-items: center !important;
     }
 
-    .docx-wrapper > section.docx {
+    .docx-wrapper>section.docx {
       background: #ffffff !important;
       color: #111827 !important;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45) !important;
@@ -279,19 +285,23 @@
       .viewer-header {
         padding: 0 1rem;
       }
+
       .header-center {
         max-width: 45%;
       }
+
       .file-size {
         display: none;
       }
-      .docx-wrapper > section.docx {
+
+      .docx-wrapper>section.docx {
         padding: 25px 20px !important;
         border-radius: 4px !important;
       }
     }
   </style>
 </head>
+
 <body>
 
   <!-- Header Toolbar -->
@@ -299,7 +309,8 @@
     <div class="header-left">
       <button class="btn btn-ghost" id="btn-back" onclick="handleBack()">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-          <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+          <line x1="19" y1="12" x2="5" y2="12" />
+          <polyline points="12 19 5 12 12 5" />
         </svg>
         Back
       </button>
@@ -314,8 +325,9 @@
     <div class="header-right">
       <a class="btn btn-primary" id="btn-download" href="#" style="display: none;">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-          <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
         </svg>
         Download
       </a>
@@ -334,8 +346,11 @@
 
     <!-- Error State -->
     <div class="state-container" id="error-state" style="display: none;">
-      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="1.5" style="margin-bottom: 1rem;">
-        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="1.5"
+        style="margin-bottom: 1rem;">
+        <circle cx="12" cy="12" r="10" />
+        <line x1="12" y1="8" x2="12" y2="12" />
+        <line x1="12" y1="16" x2="12.01" y2="16" />
       </svg>
       <div class="state-title" id="error-title">Unable to preview this document</div>
       <div class="state-desc" id="error-desc">
@@ -346,8 +361,10 @@
 
     <!-- Unsupported Format State -->
     <div class="state-container" id="unsupported-state" style="display: none;">
-      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="1.5" style="margin-bottom: 1rem;">
-        <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/>
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="1.5"
+        style="margin-bottom: 1rem;">
+        <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" />
+        <polyline points="13 2 13 9 20 9" />
       </svg>
       <div class="state-title">Preview not available for this file type</div>
       <div class="state-desc">
@@ -451,7 +468,7 @@
         document.getElementById('file-title').title = displayName;
         document.getElementById('file-badge').textContent = (file.fileType || 'FILE').toUpperCase();
         document.getElementById('file-size').textContent = fmtBytes(file.fileSize);
-        
+
         const btnDl = document.getElementById('btn-download');
         btnDl.href = dUrl;
         btnDl.setAttribute('download', displayName);
@@ -495,7 +512,7 @@
           throw new Error(`Failed to download DOCX stream (HTTP ${response.status})`);
         }
         const blob = await response.blob();
-        
+
         if (typeof docx !== 'undefined' && typeof docx.renderAsync === 'function') {
           container.innerHTML = '';
           await docx.renderAsync(blob, container, null, {
@@ -563,4 +580,5 @@
     window.addEventListener('DOMContentLoaded', initViewer);
   </script>
 </body>
+
 </html>
