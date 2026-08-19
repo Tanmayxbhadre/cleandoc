@@ -1573,7 +1573,7 @@
         const labelMap = { document: 'DOC', pdf: 'PDF', image: 'IMG', code: '</>', archive: 'ZIP' };
         const cls = typeMap[f.fileType] || 'other';
         const lbl = labelMap[f.fileType] || 'FILE';
-        const vUrl = `${f.viewUrl}?token=${encodeURIComponent(token)}`;
+        const vUrl = `/view-document.html?id=${encodeURIComponent(f.id)}`;
         const dUrl = `${f.downloadUrl}?token=${encodeURIComponent(token)}`;
         const isDifferentName = f.displayName && f.displayName !== f.originalName;
 
@@ -1615,7 +1615,7 @@
         </div>
 
         <div class="file-actions-row">
-          <a class="btn-file-action btn-file-view" href="${vUrl}" target="_blank" rel="noopener">
+          <a class="btn-file-action btn-file-view" href="${vUrl}" target="_blank" rel="noopener noreferrer">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
             </svg>

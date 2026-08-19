@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CleanDoc — Document Viewer</title>
+  <link rel="icon" type="image/svg+xml" href="assets/cleandoc-logo-v3.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- JSZip dependency for docx-preview -->
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <!-- docx-preview for in-browser docx rendering -->
+  <script src="https://cdn.jsdelivr.net/npm/docx-preview@0.3.3/dist/docx-preview.min.js"></script>
+
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #0d1117;
+      --bg2: #161b22;
+      --bg3: #1c2128;
+      --border: #21262d;
+      --border2: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --indigo: #4f46e5;
+      --indigo-lt: #6366f1;
+      --indigo-bg: rgba(79, 79, 229, 0.15);
+      --green: #10b981;
+      --red: #ef4444;
+      --amber: #f59e0b;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* ── Header Toolbar ─────────────────────────────────────────────── */
+    .viewer-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
+      background-color: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.5rem;
+      z-index: 1000;
+      backdrop-filter: blur(12px);
+    }
+
+    .header-left, .header-right {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-width: 140px;
+    }
+
+    .header-right {
+      justify-content: flex-end;
+    }
+
+    .header-center {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      overflow: hidden;
+      max-width: 60%;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 500;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-ghost:hover {
+      background: var(--bg3);
+      border-color: var(--border2);
+    }
+
+    .btn-primary {
+      background: var(--indigo);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--indigo-lt);
+    }
+
+    .file-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      background: var(--indigo-bg);
+      color: var(--indigo-lt);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      flex-shrink: 0;
+    }
+
+    .file-size {
+      font-size: 0.75rem;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    /* ── Main Viewport ──────────────────────────────────────────────── */
+    .viewer-main {
+      margin-top: 64px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 2rem 1rem;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    /* ── Loading State ──────────────────────────────────────────────── */
+    .state-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4rem 2rem;
+      text-align: center;
+      max-width: 500px;
+      margin: auto;
+    }
+
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border: 3px solid rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      border-top-color: var(--indigo-lt);
+      animation: spin 0.8s linear infinite;
+      margin-bottom: 1.25rem;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .state-title {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: var(--text);
+    }
+
+    .state-desc {
+      font-size: 0.875rem;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 1.5rem;
+    }
+
+    /* ── Document Container ─────────────────────────────────────────── */
+    #document-container {
+      width: 100%;
+      max-width: 1000px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Override docx-preview standard styles for modern aesthetic */
+    .docx-wrapper {
+      background: transparent !important;
+      padding: 0 !important;
+      width: 100% !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+    }
+
+    .docx-wrapper > section.docx {
+      background: #ffffff !important;
+      color: #111827 !important;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45) !important;
+      border-radius: 8px !important;
+      margin-bottom: 2rem !important;
+      padding: 45px 55px !important;
+      width: 100% !important;
+      max-width: 850px !important;
+      box-sizing: border-box !important;
+      min-height: 900px !important;
+    }
+
+    /* Custom PDF Frame */
+    .pdf-frame {
+      width: 100%;
+      max-width: 1000px;
+      height: calc(100vh - 120px);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg2);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Image Preview */
+    .img-preview {
+      max-width: 100%;
+      max-height: calc(100vh - 140px);
+      object-fit: contain;
+      border-radius: 8px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      border: 1px solid var(--border);
+    }
+
+    /* Code / Text Container */
+    .code-container {
+      width: 100%;
+      max-width: 900px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.5rem;
+      overflow-x: auto;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .code-container pre {
+      font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, "Liberation Mono", monospace;
+      font-size: 0.875rem;
+      color: var(--text);
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 640px) {
+      .viewer-header {
+        padding: 0 1rem;
+      }
+      .header-center {
+        max-width: 45%;
+      }
+      .file-size {
+        display: none;
+      }
+      .docx-wrapper > section.docx {
+        padding: 25px 20px !important;
+        border-radius: 4px !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header Toolbar -->
+  <header class="viewer-header">
+    <div class="header-left">
+      <button class="btn btn-ghost" id="btn-back" onclick="handleBack()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+        </svg>
+        Back
+      </button>
+    </div>
+
+    <div class="header-center">
+      <span class="file-badge" id="file-badge">DOC</span>
+      <span class="file-title" id="file-title">Loading document...</span>
+      <span class="file-size" id="file-size"></span>
+    </div>
+
+    <div class="header-right">
+      <a class="btn btn-primary" id="btn-download" href="#" style="display: none;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        Download
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Viewport Area -->
+  <main class="viewer-main">
+
+    <!-- Loading State -->
+    <div class="state-container" id="loading-state">
+      <div class="spinner"></div>
+      <div class="state-title">Loading document...</div>
+      <div class="state-desc">Fetching file contents and rendering preview.</div>
+    </div>
+
+    <!-- Error State -->
+    <div class="state-container" id="error-state" style="display: none;">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="1.5" style="margin-bottom: 1rem;">
+        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+      <div class="state-title" id="error-title">Unable to preview this document</div>
+      <div class="state-desc" id="error-desc">
+        The file may have been deleted, corrupted, or you may not have permission to access it.
+      </div>
+      <a class="btn btn-primary" id="error-download-btn" href="#" style="display: none;">Download Document</a>
+    </div>
+
+    <!-- Unsupported Format State -->
+    <div class="state-container" id="unsupported-state" style="display: none;">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="1.5" style="margin-bottom: 1rem;">
+        <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/>
+      </svg>
+      <div class="state-title">Preview not available for this file type</div>
+      <div class="state-desc">
+        Download the file to open and view it on your device.
+      </div>
+      <a class="btn btn-primary" id="unsupported-download-btn" href="#">Download Document</a>
+    </div>
+
+    <!-- Document Render Container -->
+    <div id="document-container" style="display: none;"></div>
+
+  </main>
+
+  <script>
+    function handleBack() {
+      if (window.history.length > 1) {
+        window.history.back();
+      } else {
+        window.close();
+      }
+    }
+
+    function fmtBytes(bytes) {
+      if (!bytes || isNaN(bytes)) return '';
+      const num = Number(bytes);
+      if (num < 1024) return num + ' B';
+      if (num < 1024 * 1024) return (num / 1024).toFixed(1) + ' KB';
+      return (num / (1024 * 1024)).toFixed(1) + ' MB';
+    }
+
+    function getParam(name) {
+      const urlParams = new URLSearchParams(window.location.search);
+      return urlParams.get(name);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    async function initViewer() {
+      const loadingState = document.getElementById('loading-state');
+      const errorState = document.getElementById('error-state');
+      const unsupportedState = document.getElementById('unsupported-state');
+      const documentContainer = document.getElementById('document-container');
+
+      const fileId = getParam('id');
+      let token = localStorage.getItem('cleanDocToken');
+      if (!token) {
+        token = getParam('token');
+      }
+
+      if (!fileId) {
+        showError("Invalid Document", "No document ID was provided in the URL.");
+        return;
+      }
+
+      if (!token) {
+        showError("Authentication Required", "Please log into CleanDoc to view this document.");
+        return;
+      }
+
+      try {
+        // 1. Fetch file metadata
+        const metaRes = await fetch(`/api/dropbox/files/${encodeURIComponent(fileId)}`, {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        if (!metaRes.ok) {
+          if (metaRes.status === 401) {
+            showError("Access Denied", "Your session has expired. Please log in again.");
+            return;
+          }
+          if (metaRes.status === 404) {
+            showError("Document Not Found", "The requested document could not be found or has been removed.");
+            return;
+          }
+          throw new Error(`Failed to load document metadata (HTTP ${metaRes.status})`);
+        }
+
+        const metaData = await metaRes.json();
+        if (metaData.status !== "success" || !metaData.file) {
+          throw new Error(metaData.message || "Failed to load file details");
+        }
+
+        const file = metaData.file;
+        const displayName = file.displayName || file.originalName || "Document";
+        const fileExt = (displayName.substring(displayName.lastIndexOf('.')).toLowerCase());
+        const dUrl = `${file.downloadUrl}?token=${encodeURIComponent(token)}`;
+        const vUrl = `${file.viewUrl}?token=${encodeURIComponent(token)}`;
+
+        // Update Header UI
+        document.title = `${displayName} — CleanDoc Viewer`;
+        document.getElementById('file-title').textContent = displayName;
+        document.getElementById('file-title').title = displayName;
+        document.getElementById('file-badge').textContent = (file.fileType || 'FILE').toUpperCase();
+        document.getElementById('file-size').textContent = fmtBytes(file.fileSize);
+        
+        const btnDl = document.getElementById('btn-download');
+        btnDl.href = dUrl;
+        btnDl.setAttribute('download', displayName);
+        btnDl.style.display = 'inline-flex';
+
+        const errDl = document.getElementById('error-download-btn');
+        errDl.href = dUrl;
+        errDl.setAttribute('download', displayName);
+
+        const unsupDl = document.getElementById('unsupported-download-btn');
+        unsupDl.href = dUrl;
+        unsupDl.setAttribute('download', displayName);
+
+        // 2. Render based on file extension & type
+        if (fileExt === '.docx' || (fileExt === '.doc' && file.fileType === 'document')) {
+          await renderDocx(vUrl, documentContainer);
+        } else if (fileExt === '.pdf' || file.fileType === 'pdf') {
+          renderPdf(vUrl, documentContainer);
+        } else if (['.png', '.jpg', '.jpeg', '.gif', '.webp'].includes(fileExt) || file.fileType === 'image') {
+          renderImage(vUrl, displayName, documentContainer);
+        } else if (['.txt', '.c', '.cpp', '.h', '.hpp', '.java', '.py', '.js', '.html', '.css', '.json', '.md'].includes(fileExt) || file.fileType === 'code') {
+          await renderText(vUrl, documentContainer);
+        } else {
+          showUnsupported();
+          return;
+        }
+
+        loadingState.style.display = 'none';
+        documentContainer.style.display = 'flex';
+
+      } catch (err) {
+        console.error("[CleanDoc Viewer Error]:", err);
+        showError("Unable to preview this document", "The file may have been deleted, corrupted, or you may not have permission to access it.");
+      }
+    }
+
+    async function renderDocx(viewUrl, container) {
+      try {
+        const response = await fetch(viewUrl);
+        if (!response.ok) {
+          throw new Error(`Failed to download DOCX stream (HTTP ${response.status})`);
+        }
+        const blob = await response.blob();
+        
+        if (typeof docx !== 'undefined' && typeof docx.renderAsync === 'function') {
+          container.innerHTML = '';
+          await docx.renderAsync(blob, container, null, {
+            inWrapper: true,
+            ignoreWidth: false,
+            ignoreHeight: false,
+            ignoreFonts: false,
+            breakPages: true,
+            ignoreLastRenderedPageBreak: true,
+            experimental: false,
+            className: "docx"
+          });
+        } else {
+          throw new Error("DOCX preview engine could not be initialized.");
+        }
+      } catch (error) {
+        console.error("DOCX render error:", error);
+        throw error;
+      }
+    }
+
+    function renderPdf(viewUrl, container) {
+      container.innerHTML = `
+        <iframe class="pdf-frame" src="${escapeHtml(viewUrl)}" title="PDF Document Preview"></iframe>
+      `;
+    }
+
+    function renderImage(viewUrl, altText, container) {
+      container.innerHTML = `
+        <img class="img-preview" src="${escapeHtml(viewUrl)}" alt="${escapeHtml(altText)}">
+      `;
+    }
+
+    async function renderText(viewUrl, container) {
+      const res = await fetch(viewUrl);
+      if (!res.ok) throw new Error("Failed to load text document");
+      const text = await res.text();
+
+      container.innerHTML = `
+        <div class="code-container">
+          <pre><code>${escapeHtml(text)}</code></pre>
+        </div>
+      `;
+    }
+
+    function showError(title, desc) {
+      document.getElementById('loading-state').style.display = 'none';
+      document.getElementById('unsupported-state').style.display = 'none';
+      document.getElementById('document-container').style.display = 'none';
+
+      document.getElementById('error-title').textContent = title;
+      document.getElementById('error-desc').textContent = desc;
+      document.getElementById('error-download-btn').style.display = 'inline-flex';
+      document.getElementById('error-state').style.display = 'flex';
+    }
+
+    function showUnsupported() {
+      document.getElementById('loading-state').style.display = 'none';
+      document.getElementById('error-state').style.display = 'none';
+      document.getElementById('document-container').style.display = 'none';
+
+      document.getElementById('unsupported-state').style.display = 'flex';
+    }
+
+    window.addEventListener('DOMContentLoaded', initViewer);
+  </script>
+</body>
+</html>

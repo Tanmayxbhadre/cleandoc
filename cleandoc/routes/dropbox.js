@@ -421,6 +421,27 @@ router.delete("/files/:id", async (req, res) => {
   }
 });
 
+/* ── GET /api/dropbox/files/:id (file metadata) ────────────────── */
+router.get("/files/:id", async (req, res) => {
+  try {
+    const { data: document, error: fetchErr } = await supabase
+      .from("uploaded_documents")
+      .select("*")
+      .eq("id", req.params.id)
+      .eq("user_id", req.user.id)
+      .maybeSingle();
+
+    if (fetchErr || !document) {
+      return res.status(404).json({ status: "error", message: "File not found" });
+    }
+
+    return res.json({ status: "success", file: publicDocument(document) });
+  } catch (error) {
+    console.error("Dropbox file info error:", error);
+    return res.status(500).json({ status: "error", message: "Failed to fetch file details" });
+  }
+});
+
 /* ── GET /api/dropbox/files/:id/view ───────────────────────────── */
 router.get("/files/:id/view", async (req, res) => {
   try {
