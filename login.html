@@ -18,15 +18,31 @@
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background: #0B0F14;
-      background-image: radial-gradient(circle at 50% 0%, rgba(79, 70, 229, 0.08) 0%, transparent 60%);
+      background-image: 
+        radial-gradient(circle at 15% 25%, rgba(79, 70, 229, 0.07), transparent 45%),
+        radial-gradient(circle at 85% 75%, rgba(16, 185, 129, 0.05), transparent 45%);
       color: #F3F4F6;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 1.5rem;
+      padding: 1.5rem 1rem;
       -webkit-font-smoothing: antialiased;
+    }
+    .auth-container {
+      width: 100%;
+      max-width: 1120px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      gap: 4rem;
+      align-items: center;
+    }
+    .brand-side-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
     }
     @keyframes cardFadeIn {
       from {
@@ -43,7 +59,7 @@
       max-width: 420px;
       background: #151A21;
       border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 18px;
+      border-radius: 20px;
       padding: 2.5rem 2.25rem;
       box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.03);
       animation: cardFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
