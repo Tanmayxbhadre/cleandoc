@@ -281,6 +281,28 @@
       border-radius: 4px;
     }
 
+    /* Responsive Breakpoints */
+    @media (max-width: 480px) {
+      body {
+        padding: 1rem;
+        justify-content: flex-start;
+        padding-top: 2rem;
+      }
+      .auth-card {
+        padding: 1.75rem 1.25rem;
+        border-radius: 16px;
+      }
+      h2 {
+        font-size: 1.25rem;
+      }
+      .tagline {
+        font-size: 0.8125rem;
+      }
+      .brand-title {
+        font-size: 1.125rem;
+      }
+    }
+
     /* Reduced motion */
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
