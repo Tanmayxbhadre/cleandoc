@@ -56,7 +56,7 @@ window.addEventListener("DOMContentLoaded", () => {
     }
 
     loginButton.disabled = true;
-    loginButton.textContent = "Signing in...";
+    loginButton.innerHTML = `<span class="btn-spinner" aria-hidden="true"></span> Signing in...`;
 
     try {
       const response = await fetch("/api/login", {
