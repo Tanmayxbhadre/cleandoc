@@ -3,12 +3,19 @@ window.addEventListener("DOMContentLoaded", () => {
   const nameInput = document.getElementById("name");
   const emailInput = document.getElementById("email");
   const passwordInput = document.getElementById("password");
+  const confirmPasswordInput = document.getElementById("confirmPassword");
+  const signupButton = document.getElementById("signupButton");
   const errorMsg = document.getElementById("errorMsg");
+
+  const passwordStrength = document.getElementById("passwordStrength");
+  const strengthText = document.getElementById("strengthText");
+
   const togglePasswordBtn = document.getElementById("togglePassword");
   if (togglePasswordBtn && passwordInput) {
     togglePasswordBtn.addEventListener("click", () => {
       const isPassword = passwordInput.type === "password";
       passwordInput.type = isPassword ? "text" : "password";
+      if (confirmPasswordInput) confirmPasswordInput.type = passwordInput.type;
 
       const eyeOpen = togglePasswordBtn.querySelector(".eye-open");
       const eyeClosed = togglePasswordBtn.querySelector(".eye-closed");
@@ -24,25 +31,80 @@ window.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  if (passwordInput && passwordStrength && strengthText) {
+    passwordInput.addEventListener("input", () => {
+      const val = passwordInput.value;
+      if (!val) {
+        passwordStrength.style.display = "none";
+        passwordStrength.className = "password-strength";
+        return;
+      }
+      passwordStrength.style.display = "flex";
+
+      let score = 0;
+      if (val.length >= 6) score++;
+      if (val.length >= 10) score++;
+      if (/[0-9]/.test(val)) score++;
+      if (/[^A-Za-z0-9]/.test(val)) score++;
+
+      if (val.length < 6 || score <= 1) {
+        passwordStrength.className = "password-strength strength-weak";
+        strengthText.textContent = "Weak";
+      } else if (score === 2 || score === 3) {
+        passwordStrength.className = "password-strength strength-good";
+        strengthText.textContent = "Good";
+      } else {
+        passwordStrength.className = "password-strength strength-strong";
+        strengthText.textContent = "Strong";
+      }
+    });
+  }
+
+  function showError(msg) {
+    if (!errorMsg) return;
+    errorMsg.className = "error-box";
+    errorMsg.setAttribute("role", "alert");
+    errorMsg.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>${msg}</span>`;
+  }
+
+  function showSuccess(msg) {
+    if (!errorMsg) return;
+    errorMsg.className = "success-box";
+    errorMsg.removeAttribute("role");
+    errorMsg.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polyline points="20 6 9 17 4 12"/></svg><span>${msg}</span>`;
+  }
+
+  function clearErrors() {
+    if (errorMsg) {
+      errorMsg.textContent = "";
+      errorMsg.className = "";
+    }
+  }
+
   if (!form) return;
 
   form.addEventListener("submit", async event => {
     event.preventDefault();
 
-    const name = nameInput.value.trim();
-    const email = emailInput.value.trim().toLowerCase();
-    const password = passwordInput.value;
+    const name = nameInput ? nameInput.value.trim() : "";
+    const email = emailInput ? emailInput.value.trim().toLowerCase() : "";
+    const password = passwordInput ? passwordInput.value : "";
+    const confirmPassword = confirmPasswordInput ? confirmPasswordInput.value : "";
 
-    errorMsg.textContent = "";
-    errorMsg.style.color = "#f87171";
+    clearErrors();
 
     if (!name || !email || !password) {
-      errorMsg.textContent = "Please fill in all fields.";
+      showError("Please fill in all fields.");
       return;
     }
 
     if (password.length < 6) {
-      errorMsg.textContent = "Password must be at least 6 characters long.";
+      showError("Password must be at least 6 characters long.");
+      return;
+    }
+
+    if (confirmPasswordInput && password !== confirmPassword) {
+      showError("Passwords do not match. Please check and try again.");
       return;
     }
 
@@ -67,15 +129,13 @@ window.addEventListener("DOMContentLoaded", () => {
         localStorage.setItem("cleanDocUser", JSON.stringify(data.user));
       }
 
-      errorMsg.style.color = "#34d399";
-      errorMsg.textContent = "Account created! Redirecting to CleanDoc...";
+      showSuccess("Account created! Redirecting to CleanDoc...");
 
       setTimeout(() => {
         window.location.href = "index.html";
       }, 600);
     } catch (error) {
-      errorMsg.style.color = "#f87171";
-      errorMsg.textContent = error.message || "Unable to create account.";
+      showError(error.message || "Unable to create account. Please try again.");
     } finally {
       signupButton.disabled = false;
       signupButton.textContent = "Sign Up";

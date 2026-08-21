@@ -156,6 +156,42 @@
       margin-top: 0.35rem;
       display: block;
     }
+    .password-strength {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 0.5rem;
+    }
+    .strength-bar {
+      display: flex;
+      gap: 4px;
+      flex: 1;
+    }
+    .bar-segment {
+      height: 4px;
+      flex: 1;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 2px;
+      transition: background-color 0.2s ease;
+    }
+    .strength-text {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #9CA3AF;
+      min-width: 50px;
+      text-align: right;
+    }
+    .strength-weak .bar-segment:nth-child(1) { background: #EF4444; }
+    .strength-weak .strength-text { color: #FCA5A5; }
+    .strength-good .bar-segment:nth-child(1),
+    .strength-good .bar-segment:nth-child(2),
+    .strength-good .bar-segment:nth-child(3) { background: #F59E0B; }
+    .strength-good .strength-text { color: #FCD34D; }
+    .strength-strong .bar-segment:nth-child(1),
+    .strength-strong .bar-segment:nth-child(2),
+    .strength-strong .bar-segment:nth-child(3),
+    .strength-strong .bar-segment:nth-child(4) { background: #10B981; }
+    .strength-strong .strength-text { color: #6EE7B7; }
     button[type="submit"] {
       width: 100%;
       padding: 0.75rem;
@@ -268,6 +304,23 @@
               <line x1="2" x2="22" y1="2" y2="22"/>
             </svg>
           </button>
+        </div>
+        <div class="password-strength" id="passwordStrength" style="display: none;">
+          <div class="strength-bar">
+            <span class="bar-segment"></span>
+            <span class="bar-segment"></span>
+            <span class="bar-segment"></span>
+            <span class="bar-segment"></span>
+          </div>
+          <span class="strength-text" id="strengthText">Weak</span>
+        </div>
+        <span class="field-hint">At least 6 characters</span>
+      </div>
+
+      <div class="form-group">
+        <label for="confirmPassword">Confirm password</label>
+        <div class="password-input-wrapper">
+          <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Re-enter your password" autocomplete="new-password" required>
         </div>
       </div>
       <button type="submit" id="signupButton">Sign Up</button>
