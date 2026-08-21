@@ -39,19 +39,49 @@ window.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  function showError(msg) {
+    if (!errorMsg) return;
+    errorMsg.className = "error-box";
+    errorMsg.setAttribute("role", "alert");
+    const formattedMsg = (msg === "Invalid email or password" || msg === "Login failed. Please check your credentials.")
+      ? "Invalid email or password. Please try again."
+      : msg;
+    errorMsg.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>${formattedMsg}</span>`;
+    if (emailInput && (!emailInput.value.trim() || formattedMsg.toLowerCase().includes("email"))) emailInput.classList.add("input-error");
+    if (passwordInput && (!passwordInput.value || formattedMsg.toLowerCase().includes("password") || formattedMsg.toLowerCase().includes("credentials"))) passwordInput.classList.add("input-error");
+  }
+
+  function showSuccess(msg) {
+    if (!errorMsg) return;
+    errorMsg.className = "success-box";
+    errorMsg.removeAttribute("role");
+    errorMsg.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polyline points="20 6 9 17 4 12"/></svg><span>${msg}</span>`;
+  }
+
+  function clearErrors() {
+    if (errorMsg) {
+      errorMsg.textContent = "";
+      errorMsg.className = "";
+    }
+    if (emailInput) emailInput.classList.remove("input-error");
+    if (passwordInput) passwordInput.classList.remove("input-error");
+  }
+
+  if (emailInput) emailInput.addEventListener("input", clearErrors);
+  if (passwordInput) passwordInput.addEventListener("input", clearErrors);
+
   if (!form) return;
 
   form.addEventListener("submit", async event => {
     event.preventDefault();
 
-    const email = emailInput.value.trim().toLowerCase();
-    const password = passwordInput.value;
+    const email = emailInput ? emailInput.value.trim().toLowerCase() : "";
+    const password = passwordInput ? passwordInput.value : "";
 
-    errorMsg.textContent = "";
-    errorMsg.style.color = "#f87171";
+    clearErrors();
 
     if (!email || !password) {
-      errorMsg.textContent = "Please enter both email and password.";
+      showError("Please enter both email and password.");
       return;
     }
 
@@ -68,21 +98,19 @@ window.addEventListener("DOMContentLoaded", () => {
       const data = await response.json();
 
       if (!response.ok || data.status !== "success" || !data.token) {
-        throw new Error(data.message || "Login failed. Please check your credentials.");
+        throw new Error(data.message || "Invalid email or password.");
       }
 
       localStorage.setItem("cleanDocToken", data.token);
       localStorage.setItem("cleanDocUser", JSON.stringify(data.user));
 
-      errorMsg.style.color = "#34d399";
-      errorMsg.textContent = "Login successful! Redirecting...";
+      showSuccess("Login successful! Redirecting...");
 
       setTimeout(() => {
         window.location.href = "index.html";
       }, 500);
     } catch (error) {
-      errorMsg.style.color = "#f87171";
-      errorMsg.textContent = error.message || "Unable to connect to server.";
+      showError(error.message || "Unable to connect to server. Please try again.");
     } finally {
       loginButton.disabled = false;
       loginButton.textContent = "Sign In";
