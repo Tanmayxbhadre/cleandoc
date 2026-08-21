@@ -236,39 +236,78 @@
     @keyframes spin {
       to { transform: rotate(360deg); }
     }
-    #errorMsg {
-      font-size: 0.82rem;
+    .terms-notice {
+      font-size: 0.75rem;
+      color: #9CA3AF;
       text-align: center;
       margin-top: 1rem;
-      min-height: 1.25rem;
+      line-height: 1.4;
+    }
+    .terms-notice .legal-text {
+      color: #D1D5DB;
+      font-weight: 500;
+    }
+    #errorMsg {
+      font-size: 0.84rem;
+      text-align: left;
+      margin-top: 1rem;
+      min-height: 0;
+      transition: all 0.2s ease;
+    }
+    #errorMsg:not(:empty) {
+      padding: 0.75rem 0.9rem;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      line-height: 1.4;
+    }
+    #errorMsg.error-box {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.25);
+      color: #FCA5A5;
+    }
+    #errorMsg.success-box {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      color: #6EE7B7;
+    }
+    input.input-error {
+      border-color: #EF4444 !important;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15) !important;
     }
     .auth-footer {
       text-align: center;
-      margin-top: 1.5rem;
-      font-size: 0.85rem;
-      color: #8b949e;
+      margin-top: 1.75rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 0.875rem;
+      color: #9CA3AF;
     }
     .auth-footer a {
-      color: #58a6ff;
+      color: #818CF8;
       text-decoration: none;
       font-weight: 600;
+      transition: color 0.15s ease;
     }
     .auth-footer a:hover {
+      color: #A5B4FC;
       text-decoration: underline;
     }
     .page-footer {
-      margin-top: 1.5rem;
+      margin-top: 2rem;
       text-align: center;
-      font-size: 0.85rem;
-      color: #8b949e;
+      font-size: 0.8125rem;
+      color: #6B7280;
     }
     .page-footer a {
-      color: #58a6ff;
+      color: #9CA3AF;
       text-decoration: underline;
-      font-weight: 600;
+      font-weight: 500;
+      transition: color 0.15s ease;
     }
     .page-footer a:hover {
-      opacity: 0.85;
+      color: #F3F4F6;
     }
 
     /* Focus visibility */
@@ -347,6 +386,7 @@
         </div>
       </div>
       <button type="submit" id="signupButton">Create Account</button>
+      <p class="terms-notice">By creating an account, you agree to our <span class="legal-text">Terms of Service</span> and <span class="legal-text">Privacy Policy</span>.</p>
     </form>
 
     <div id="errorMsg" aria-live="polite"></div>
@@ -358,7 +398,7 @@
   </main><!-- /#main-content -->
 
   <footer class="page-footer">
-    Made with ❤️ of <a href="https://www.createwithtanmay.in/" target="_blank" rel="noopener noreferrer">Tanmay</a>
+    Made with ❤️ by <a href="https://www.createwithtanmay.in/" target="_blank" rel="noopener noreferrer">Tanmay</a>
   </footer>
 
   <script src="script/signup.js"></script>
