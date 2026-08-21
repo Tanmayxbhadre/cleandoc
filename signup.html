@@ -181,55 +181,47 @@
       box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.03);
       animation: cardFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .brand-area {
-      text-align: center;
-      margin-bottom: 1.5rem;
+    .compact-brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
     }
-    .brand-icon {
-      width: 52px; height: 52px;
-      display: flex; align-items: center; justify-content: center;
-      margin: 0 auto 0.65rem;
-      filter: drop-shadow(0 4px 12px rgba(29, 158, 117, 0.25));
-      transition: transform 0.2s ease;
+    .card-logo {
+      width: 32px;
+      height: 32px;
+      filter: drop-shadow(0 2px 8px rgba(29, 158, 117, 0.25));
     }
-    .brand-icon:hover {
-      transform: scale(1.05);
-    }
-    .brand-icon img {
-      width: 100%; height: 100%;
-      object-fit: contain;
-    }
-    .brand-title {
-      font-size: 1.25rem;
+    .card-brand-name {
+      font-size: 1.125rem;
       font-weight: 700;
       color: #F3F4F6;
-      letter-spacing: -0.02em;
-      margin-bottom: 0.2rem;
-    }
-    .brand-tagline {
-      font-size: 0.8125rem;
-      color: #9CA3AF;
-      font-weight: 400;
+      letter-spacing: -0.015em;
     }
     .auth-header {
       text-align: center;
-      margin-bottom: 1.75rem;
-      padding-top: 1.25rem;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      margin-bottom: 1.25rem;
     }
     h2 {
       font-size: 1.375rem;
       font-weight: 700;
       color: #F9FAFB;
       letter-spacing: -0.015em;
-      margin-bottom: 0.35rem;
+      margin-bottom: 0.25rem;
     }
     .tagline {
-      font-size: 0.875rem;
+      font-size: 0.85rem;
       color: #9CA3AF;
     }
+    .card-divider {
+      margin-top: 1.15rem;
+      margin-bottom: 1rem;
+      border: none;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
     .form-group {
-      margin-bottom: 1.25rem;
+      margin-bottom: 1rem;
     }
     label {
       display: block;
@@ -590,15 +582,12 @@
     </div>
 
     <div class="auth-card">
-    <div class="brand-area">
-      <div class="brand-icon">
-        <img src="assets/cleandoc-logo-v3.svg" alt="CleanDoc Logo">
-      </div>
-      <h1 class="brand-title">CleanDoc</h1>
-      <p class="brand-tagline">Your college documents, organized.</p>
+    <div class="brand-area compact-brand">
+      <img src="assets/cleandoc-logo-v3.svg" alt="CleanDoc Logo" class="card-logo">
+      <span class="card-brand-name">CleanDoc</span>
     </div>
     <div class="auth-header">
-      <h2>Create your CleanDoc account</h2>
+      <h2>Create your account</h2>
       <p class="tagline">Keep your college documents organized in one place.</p>
     </div>
 
@@ -663,10 +652,12 @@
         </div>
       </div>
       <button type="submit" id="signupButton">Create Account</button>
-      <p class="terms-notice">By creating an account, you agree to our <span class="legal-text">Terms of Service</span> and <span class="legal-text">Privacy Policy</span>.</p>
+      <p class="terms-notice">By creating an account, you agree to our <span class="legal-text">Terms</span> and <span class="legal-text">Privacy Policy</span>.</p>
     </form>
 
     <div id="errorMsg" aria-live="polite"></div>
+
+    <hr class="card-divider">
 
     <div class="auth-footer">
       Already have an account? <a href="login.html">Sign In</a>
