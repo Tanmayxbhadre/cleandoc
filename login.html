@@ -256,15 +256,36 @@
       color: #A5B4FC;
       text-decoration: underline;
     }
+    .input-icon-wrapper {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: center;
+    }
+    .input-icon-wrapper .input-icon {
+      position: absolute;
+      left: 0.9rem;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      color: #9CA3AF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1;
+    }
+    .input-icon-wrapper input {
+      padding-left: 2.75rem;
+    }
     input {
       width: 100%;
       background: #0B0F14;
       border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 0.75rem 1rem;
       color: #F9FAFB;
       font-size: 0.9375rem;
-      min-height: 46px;
+      min-height: 48px;
       font-family: inherit;
       transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
     }
@@ -280,11 +301,23 @@
       box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
       background: #0F141C;
     }
+    /* Fix Chrome/Safari autofill background turning white */
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover,
+    input:-webkit-autofill:focus,
+    input:-webkit-autofill:active {
+      -webkit-box-shadow: 0 0 0 1000px #0B0F14 inset !important;
+      -webkit-text-fill-color: #F9FAFB !important;
+      caret-color: #F9FAFB !important;
+      border-color: rgba(255, 255, 255, 0.16) !important;
+      transition: background-color 5000s ease-in-out 0s;
+    }
     .password-input-wrapper {
       position: relative;
       width: 100%;
     }
     .password-input-wrapper input {
+      padding-left: 2.75rem;
       padding-right: 2.85rem;
     }
     .toggle-password-btn {
@@ -536,14 +569,22 @@
     <form id="loginForm">
       <div class="form-group">
         <label for="email">Email address</label>
-        <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+        <div class="input-icon-wrapper">
+          <span class="input-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          </span>
+          <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+        </div>
       </div>
       <div class="form-group">
         <div class="label-row">
           <label for="password" style="margin-bottom:0;">Password</label>
           <a href="#" id="forgotPasswordLink" class="forgot-link">Forgot password?</a>
         </div>
-        <div class="password-input-wrapper">
+        <div class="password-input-wrapper input-icon-wrapper">
+          <span class="input-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </span>
           <input type="password" id="password" name="password" placeholder="Enter your password" autocomplete="current-password" required>
           <button type="button" id="togglePassword" class="toggle-password-btn" aria-label="Show password" title="Show password">
             <svg class="eye-icon eye-open" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
