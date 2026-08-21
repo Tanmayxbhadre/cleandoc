@@ -43,6 +43,123 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
+      padding-right: 1rem;
+    }
+    .panel-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      margin-bottom: 1.5rem;
+    }
+    .panel-brand img {
+      width: 36px;
+      height: 36px;
+      filter: drop-shadow(0 4px 12px rgba(29, 158, 117, 0.25));
+    }
+    .panel-brand span {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #F9FAFB;
+      letter-spacing: -0.02em;
+    }
+    .panel-title {
+      font-size: 2.125rem;
+      font-weight: 800;
+      line-height: 1.25;
+      color: #F9FAFB;
+      letter-spacing: -0.025em;
+      margin-bottom: 0.85rem;
+    }
+    .panel-subtitle {
+      font-size: 0.9375rem;
+      line-height: 1.55;
+      color: #9CA3AF;
+      margin-bottom: 1.75rem;
+      max-width: 480px;
+    }
+    .feature-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-bottom: 2rem;
+    }
+    .feature-item {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: 0.875rem;
+      color: #E5E7EB;
+      font-weight: 500;
+    }
+    .feature-icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(16, 185, 129, 0.15);
+      color: #10B981;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .mini-preview {
+      background: #11161D;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 1.15rem;
+      max-width: 440px;
+      box-shadow: 0 16px 32px -8px rgba(0, 0, 0, 0.4);
+    }
+    .preview-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.85rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .preview-folder {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: #F3F4F6;
+    }
+    .preview-tag {
+      font-size: 0.7rem;
+      background: rgba(79, 70, 229, 0.15);
+      color: #818CF8;
+      padding: 0.15rem 0.5rem;
+      border-radius: 9999px;
+      font-weight: 500;
+    }
+    .preview-file-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .preview-file {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      padding: 0.45rem 0.65rem;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      color: #D1D5DB;
+    }
+    .preview-file-name {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .preview-file-badge {
+      font-size: 0.7rem;
+      color: #6B7280;
     }
     @keyframes cardFadeIn {
       from {
@@ -341,7 +458,69 @@
 </head>
 <body>
   <main id="main-content" style="display:contents">
-  <div class="auth-card">
+  <div class="auth-container">
+    <div class="brand-side-panel">
+      <div class="panel-brand">
+        <img src="assets/cleandoc-logo-v3.svg" alt="CleanDoc Logo">
+        <span>CleanDoc</span>
+      </div>
+      <h1 class="panel-title">Your college documents, finally organized.</h1>
+      <p class="panel-subtitle">Keep practicals, assignments, notes and important college files in one clean workspace.</p>
+      
+      <div class="feature-list">
+        <div class="feature-item">
+          <div class="feature-icon">✓</div>
+          <span>Keep your practical files organized</span>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">✓</div>
+          <span>Find documents faster</span>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">✓</div>
+          <span>Access everything in one place</span>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">✓</div>
+          <span>Built specifically for college students</span>
+        </div>
+      </div>
+
+      <div class="mini-preview">
+        <div class="preview-header">
+          <div class="preview-folder">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+            <span>B.Sc Computer Science / Sem 5</span>
+          </div>
+          <span class="preview-tag">Workspace</span>
+        </div>
+        <div class="preview-file-list">
+          <div class="preview-file">
+            <div class="preview-file-name">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#818CF8" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <span>DBMS_Practical_Journal.pdf</span>
+            </div>
+            <span class="preview-file-badge">2.4 MB</span>
+          </div>
+          <div class="preview-file">
+            <div class="preview-file-name">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#818CF8" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <span>OS_Lab_Assignment_03.pdf</span>
+            </div>
+            <span class="preview-file-badge">1.1 MB</span>
+          </div>
+          <div class="preview-file">
+            <div class="preview-file-name">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#818CF8" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <span>Software_Engg_Notes.pdf</span>
+            </div>
+            <span class="preview-file-badge">+12 files</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-card">
     <div class="brand-area">
       <div class="brand-icon">
         <img src="assets/cleandoc-logo-v3.svg" alt="CleanDoc Logo">
@@ -388,7 +567,8 @@
     <div class="auth-footer">
       Don't have an account? <a href="signup.html">Sign Up</a>
     </div>
-  </div>
+  </div><!-- /.auth-card -->
+  </div><!-- /.auth-container -->
   </main><!-- /#main-content -->
 
   <footer class="page-footer">
