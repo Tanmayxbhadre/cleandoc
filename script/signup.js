@@ -109,7 +109,7 @@ window.addEventListener("DOMContentLoaded", () => {
     }
 
     signupButton.disabled = true;
-    signupButton.textContent = "Creating account...";
+    signupButton.innerHTML = `<span class="btn-spinner" aria-hidden="true"></span> Creating account...`;
 
     try {
       const response = await fetch("/api/signup", {
@@ -138,7 +138,7 @@ window.addEventListener("DOMContentLoaded", () => {
       showError(error.message || "Unable to create account. Please try again.");
     } finally {
       signupButton.disabled = false;
-      signupButton.textContent = "Sign Up";
+      signupButton.textContent = "Create Account";
     }
   });
 });
