@@ -6,6 +6,7 @@ require("dotenv").config();
 
 const { supabase } = require("../utils/supabase");
 const { createSessionToken } = require("../utils/sessionToken");
+const bcrypt = require("bcryptjs");
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -76,9 +77,11 @@ async function handleSignup(req, res) {
       });
     }
 
+    const hashedPassword = await bcrypt.hash(password, 10);
+
     const { data: newUser, error: createError } = await supabase
       .from("users")
-      .insert({ name, email, password })
+      .insert({ name, email, password: hashedPassword })
       .select("id, name, email")
       .single();
 
@@ -135,7 +138,34 @@ async function handleLogin(req, res) {
       .eq("email", email)
       .maybeSingle();
 
-    if (error || !user || user.password !== password) {
+    if (error || !user) {
+      return res.status(401).json({
+        status: "error",
+        message: "Invalid email or password"
+      });
+    }
+
+    let isPasswordValid = false;
+
+    if (user.password) {
+      if (user.password.startsWith("$2a$") || user.password.startsWith("$2b$") || user.password.startsWith("$2y$")) {
+        isPasswordValid = await bcrypt.compare(password, user.password);
+      } else {
+        // Fallback check for legacy unhashed plain-text passwords
+        isPasswordValid = (user.password === password);
+        if (isPasswordValid) {
+          // Seamlessly auto-upgrade plain-text password to bcrypt hash in database
+          try {
+            const upgradedHash = await bcrypt.hash(password, 10);
+            await supabase.from("users").update({ password: upgradedHash }).eq("id", user.id);
+          } catch (upgradeError) {
+            console.error("Failed to auto-upgrade legacy password to bcrypt:", upgradeError);
+          }
+        }
+      }
+    }
+
+    if (!isPasswordValid) {
       return res.status(401).json({
         status: "error",
         message: "Invalid email or password"
