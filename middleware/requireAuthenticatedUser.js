@@ -1,11 +1,17 @@
 const { supabase } = require("../utils/supabase");
-const { verifySessionToken } = require("../utils/sessionToken");
+
+function extractUserName(user) {
+  if (user.user_metadata && user.user_metadata.name) return user.user_metadata.name;
+  if (user.user_metadata && user.user_metadata.full_name) return user.user_metadata.full_name;
+  if (user.email) return user.email.split("@")[0];
+  return "User";
+}
 
 function sanitizeUser(user) {
   return {
     id: String(user.id),
-    name: user.name,
-    email: user.email
+    name: extractUserName(user),
+    email: user.email || ""
   };
 }
 
@@ -34,30 +40,17 @@ async function requireAuthenticatedUser(req, res, next) {
       });
     }
 
-    const payload = verifySessionToken(token);
+    const { data, error } = await supabase.auth.getUser(token);
 
-    if (!payload?.userId) {
+    if (error || !data?.user) {
       return res.status(401).json({
         status: "error",
-        message: "Invalid or expired session"
+        message: "Invalid or expired session. Please log in again."
       });
     }
 
-    const { data: user, error } = await supabase
-      .from("users")
-      .select("id, name, email")
-      .eq("id", payload.userId)
-      .maybeSingle();
-
-    if (error || !user) {
-      return res.status(401).json({
-        status: "error",
-        message: "User session is no longer valid. Please log in again."
-      });
-    }
-
-    req.authUser = sanitizeUser(user);
-    req.user = sanitizeUser(user);
+    req.authUser = sanitizeUser(data.user);
+    req.user = req.authUser;
     return next();
   } catch (error) {
     console.error("Authentication middleware error:", error);
@@ -69,3 +62,4 @@ async function requireAuthenticatedUser(req, res, next) {
 }
 
 module.exports = requireAuthenticatedUser;
+

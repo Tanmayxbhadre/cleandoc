@@ -67,36 +67,72 @@ async function handleSignup(req, res) {
       .from("users")
       .select("id")
       .eq("email", email)
-      .maybeSingle();
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { data: { name } }
+    });
 
-    if (existingUser) {
-      return res.status(409).json({
-        status: "error",
-        message: "An account with this email already exists"
-      });
+    let user = data?.user;
+    let session = data?.session;
+
+    if (error) {
+      console.error("Supabase Auth signUp error:", error);
+      const isAlreadyRegistered = error.message && error.message.toLowerCase().includes("already registered");
+      const isRateLimit = error.message && error.message.toLowerCase().includes("rate limit");
+
+      if (isAlreadyRegistered) {
+        return res.status(409).json({
+          status: "error",
+          message: "An account with this email already exists"
+        });
+      }
+
+      // If hit email sending rate limit, fallback to admin user creation (bypasses email confirmation)
+      if (isRateLimit) {
+        console.log("[CLEANDOC] Rate limit hit on signUp email, attempting admin.createUser fallback...");
+        const { data: adminData, error: adminError } = await supabase.auth.admin.createUser({
+          email,
+          password,
+          email_confirm: true,
+          user_metadata: { name }
+        });
+
+        if (!adminError && adminData?.user) {
+          user = adminData.user;
+          // Sign in to generate valid session token for client
+          const { data: loginData } = await supabase.auth.signInWithPassword({ email, password });
+          session = loginData?.session || null;
+        } else {
+          console.error("Admin user creation fallback error:", adminError);
+          return res.status(429).json({
+            status: "error",
+            message: "Email rate limit exceeded by Supabase. You can disable 'Confirm email' in Supabase Dashboard (Auth > Settings) or try again later."
+          });
+        }
+      } else {
+        return res.status(400).json({
+          status: "error",
+          message: error.message || "Failed to create user account"
+        });
+      }
     }
 
-    const { data: newUser, error: createError } = await supabase
-      .from("users")
-      .insert({ name, email, password })
-      .select("id, name, email")
-      .single();
-
-    if (createError || !newUser) {
-      console.error("Supabase user insert error:", createError);
+    if (!user) {
       return res.status(500).json({
         status: "error",
-        message: "Failed to create user account"
+        message: "Failed to create user account with Supabase Auth"
       });
     }
 
-    const sanitizedUser = sanitizeUser(newUser);
+    const sanitizedUser = sanitizeUser(user, name);
 
     return res.status(201).json({
       status: "success",
-      message: "Signup successful",
+      message: session ? "Signup successful" : "Signup successful! Please check your email if confirmation is required.",
       user: sanitizedUser,
-      token: createSessionToken({ _id: newUser.id })
+      token: session ? session.access_token : null,
+      session: session
     });
   } catch (error) {
     console.error("Signup route error:", error);

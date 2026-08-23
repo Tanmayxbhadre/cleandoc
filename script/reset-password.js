@@ -6,8 +6,19 @@ window.addEventListener("DOMContentLoaded", () => {
   const resetBtn = document.getElementById("resetBtn");
   const togglePasswordBtn = document.getElementById("togglePassword");
 
-  const urlParams = new URLSearchParams(window.location.search);
-  const token = urlParams.get("token");
+  function getResetToken() {
+    const urlParams = new URLSearchParams(window.location.search);
+    let token = urlParams.get("token") || urlParams.get("access_token");
+
+    if (!token && window.location.hash) {
+      const hashParams = new URLSearchParams(window.location.hash.substring(1));
+      token = hashParams.get("access_token") || hashParams.get("token");
+    }
+
+    return token || "";
+  }
+
+  const token = getResetToken();
 
   if (!token) {
     showError("Invalid or missing reset token. Please request a new password reset link.");

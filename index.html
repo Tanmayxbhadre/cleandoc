@@ -1323,8 +1323,27 @@
     (function () {
       'use strict';
 
-      /* ── Auth guard ────────────────────────────────────────── */
-      const token = localStorage.getItem('cleanDocToken');
+      /* ── Auth guard & OAuth callback check ──────────────────── */
+      if (window.location.hash && window.location.hash.includes('access_token=')) {
+        const hashParams = new URLSearchParams(window.location.hash.substring(1));
+        const oauthToken = hashParams.get('access_token');
+        if (oauthToken) {
+          localStorage.setItem('cleanDocToken', oauthToken);
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+          fetch('/api/auth/me', { headers: { 'Authorization': `Bearer ${oauthToken}` } })
+            .then(res => res.json())
+            .then(data => {
+              if (data.status === 'success' && data.user) {
+                localStorage.setItem('cleanDocUser', JSON.stringify(data.user));
+                const userElem = document.getElementById('user-display');
+                if (userElem) userElem.textContent = data.user.name;
+              }
+            })
+            .catch(console.error);
+        }
+      }
+
+      let token = localStorage.getItem('cleanDocToken');
       const user = JSON.parse(localStorage.getItem('cleanDocUser') || 'null');
 
       if (!token) { window.location.href = 'home.html'; return; }
