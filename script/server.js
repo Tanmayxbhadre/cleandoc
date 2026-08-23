@@ -7,6 +7,8 @@ require("dotenv").config();
 const { supabase } = require("../utils/supabase");
 const { createSessionToken } = require("../utils/sessionToken");
 const bcrypt = require("bcryptjs");
+const crypto = require("crypto");
+const { sendPasswordResetEmail } = require("../utils/mailer");
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -187,6 +189,149 @@ async function handleLogin(req, res) {
   }
 }
 
+async function handleForgotPassword(req, res) {
+  try {
+    const rawEmail = typeof req.body?.email === "string" ? req.body.email : "";
+    const email = rawEmail.trim().toLowerCase();
+
+    if (!email || !isValidEmail(email)) {
+      return res.status(400).json({
+        status: "error",
+        message: "Please enter a valid email address"
+      });
+    }
+
+    const { data: user, error } = await supabase
+      .from("users")
+      .select("id, email")
+      .eq("email", email)
+      .maybeSingle();
+
+    if (error) {
+      console.error("Supabase user search error during forgot-password:", error);
+    }
+
+    const successMsg = "If an account with that email exists, a password reset link has been sent.";
+
+    if (!user) {
+      return res.status(200).json({
+        status: "success",
+        message: successMsg
+      });
+    }
+
+    const resetToken = crypto.randomBytes(32).toString("hex");
+    const resetTokenExpires = new Date(Date.now() + 3600000).toISOString();
+
+    const { error: updateError } = await supabase
+      .from("users")
+      .update({
+        reset_token: resetToken,
+        reset_token_expires: resetTokenExpires
+      })
+      .eq("id", user.id);
+
+    if (updateError) {
+      console.error("Failed to store reset token in database:", updateError);
+      return res.status(500).json({
+        status: "error",
+        message: "Failed to generate password reset token"
+      });
+    }
+
+    const protocol = req.protocol || "http";
+    const host = req.get("host") || "localhost:3001";
+    const resetUrl = `${protocol}://${host}/reset-password.html?token=${resetToken}`;
+
+    await sendPasswordResetEmail(email, resetUrl);
+
+    return res.status(200).json({
+      status: "success",
+      message: successMsg
+    });
+  } catch (error) {
+    console.error("Forgot password route error:", error);
+    return res.status(500).json({
+      status: "error",
+      message: "Internal server error"
+    });
+  }
+}
+
+async function handleResetPassword(req, res) {
+  try {
+    const rawToken = typeof req.body?.token === "string" ? req.body.token : "";
+    const rawPassword = typeof req.body?.password === "string" ? req.body.password : "";
+
+    const token = rawToken.trim();
+    const password = rawPassword;
+
+    if (!token) {
+      return res.status(400).json({
+        status: "error",
+        message: "Reset token is missing or invalid"
+      });
+    }
+
+    if (!password || password.length < 6) {
+      return res.status(400).json({
+        status: "error",
+        message: "Password must be at least 6 characters long"
+      });
+    }
+
+    const { data: user, error } = await supabase
+      .from("users")
+      .select("id, reset_token, reset_token_expires")
+      .eq("reset_token", token)
+      .maybeSingle();
+
+    if (error || !user) {
+      return res.status(400).json({
+        status: "error",
+        message: "Invalid or expired password reset link"
+      });
+    }
+
+    if (user.reset_token_expires && new Date(user.reset_token_expires).getTime() < Date.now()) {
+      return res.status(400).json({
+        status: "error",
+        message: "Password reset link has expired. Please request a new one."
+      });
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    const { error: updateError } = await supabase
+      .from("users")
+      .update({
+        password: hashedPassword,
+        reset_token: null,
+        reset_token_expires: null
+      })
+      .eq("id", user.id);
+
+    if (updateError) {
+      console.error("Failed to update password in database:", updateError);
+      return res.status(500).json({
+        status: "error",
+        message: "Failed to update password. Please try again."
+      });
+    }
+
+    return res.status(200).json({
+      status: "success",
+      message: "Password reset successfully. You can now log in with your new password."
+    });
+  } catch (error) {
+    console.error("Reset password route error:", error);
+    return res.status(500).json({
+      status: "error",
+      message: "Internal server error"
+    });
+  }
+}
+
 app.get("/", (req, res) => {
   res.sendFile(path.join(__dirname, "..", "home.html"));
 });
@@ -208,6 +353,10 @@ app.post("/signup", handleSignup);
 app.post("/api/signup", handleSignup);
 app.post("/login", handleLogin);
 app.post("/api/login", handleLogin);
+app.post("/forgot-password", handleForgotPassword);
+app.post("/api/forgot-password", handleForgotPassword);
+app.post("/reset-password", handleResetPassword);
+app.post("/api/reset-password", handleResetPassword);
 app.use("/api/dropbox", dropboxRouter);
 app.use("/api/sections", sectionsRouter);
 
