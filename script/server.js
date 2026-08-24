@@ -8,7 +8,6 @@ const { supabase } = require("../utils/supabase");
 const { createSessionToken } = require("../utils/sessionToken");
 const bcrypt = require("bcryptjs");
 const crypto = require("crypto");
-const { sendPasswordResetEmail } = require("../utils/mailer");
 
 const requireAuthenticatedUser = require("../middleware/requireAuthenticatedUser");
 
