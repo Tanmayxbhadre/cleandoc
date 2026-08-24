@@ -154,6 +154,29 @@ async function handleSignup(req, res) {
   }
 }
 
+async function ensureLegacyUserInAuth(email) {
+  try {
+    const { data: legacyUser } = await supabase
+      .from("users")
+      .select("id, name, email, password")
+      .ilike("email", email.trim().toLowerCase())
+      .maybeSingle();
+
+    if (legacyUser && legacyUser.id) {
+      await supabase.auth.admin.createUser({
+        id: legacyUser.id,
+        email: legacyUser.email.trim().toLowerCase(),
+        email_confirm: true,
+        user_metadata: { name: legacyUser.name || "" }
+      });
+      return legacyUser;
+    }
+  } catch (err) {
+    // If already in auth.users or ignore
+  }
+  return null;
+}
+
 async function handleLogin(req, res) {
   try {
     const rawEmail = typeof req.body?.email === "string" ? req.body.email : "";
@@ -176,10 +199,48 @@ async function handleLogin(req, res) {
       });
     }
 
-    const { data, error } = await supabase.auth.signInWithPassword({
+    let { data, error } = await supabase.auth.signInWithPassword({
       email,
       password
     });
+
+    // Backward-compatibility check for legacy users in public.users table
+    if (error || !data?.user || !data?.session) {
+      const { data: legacyUser } = await supabase
+        .from("users")
+        .select("id, name, email, password")
+        .ilike("email", email)
+        .maybeSingle();
+
+      if (legacyUser && legacyUser.password) {
+        let isLegacyMatch = false;
+        if (legacyUser.password.startsWith("$2a$") || legacyUser.password.startsWith("$2b$") || legacyUser.password.startsWith("$2y$")) {
+          isLegacyMatch = await bcrypt.compare(password, legacyUser.password);
+        } else {
+          isLegacyMatch = (legacyUser.password === password);
+        }
+
+        if (isLegacyMatch) {
+          try {
+            await supabase.auth.admin.createUser({
+              id: legacyUser.id,
+              email: legacyUser.email.trim().toLowerCase(),
+              password: password,
+              email_confirm: true,
+              user_metadata: { name: legacyUser.name || "" }
+            });
+          } catch (createErr) {
+            await supabase.auth.admin.updateUserById(legacyUser.id, { password });
+          }
+
+          const retryLogin = await supabase.auth.signInWithPassword({ email, password });
+          if (retryLogin.data?.session) {
+            data = retryLogin.data;
+            error = null;
+          }
+        }
+      }
+    }
 
     if (error || !data?.user || !data?.session) {
       console.error("Supabase Auth signInWithPassword error:", error);
@@ -218,6 +279,9 @@ async function handleForgotPassword(req, res) {
         message: "Please enter a valid email address"
       });
     }
+
+    // Ensure legacy user exists in Supabase Auth so Supabase can dispatch the reset email
+    await ensureLegacyUserInAuth(email);
 
     const origin = req.get("origin") || (req.protocol + "://" + (req.get("host") || "localhost:3001"));
     const redirectTo = `${origin}/reset-password.html`;
