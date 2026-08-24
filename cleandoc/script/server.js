@@ -4,8 +4,22 @@ const multer = require("multer");
 const path = require("path");
 require("dotenv").config();
 
-const { supabase } = require("../utils/supabase");
+const { supabase, createClient, supabaseUrl, supabaseKey } = require("../utils/supabase");
 const { createSessionToken } = require("../utils/sessionToken");
+const bcrypt = require("bcryptjs");
+const crypto = require("crypto");
+const { sendPasswordResetEmail } = require("../utils/mailer");
+
+const requireAuthenticatedUser = require("../middleware/requireAuthenticatedUser");
+
+// Isolated auth client for end-user auth operations (login, signup, reset)
+const authClient = createClient(supabaseUrl, supabaseKey, {
+  auth: {
+    persistSession: false,
+    autoRefreshToken: false,
+    detectSessionInUrl: false
+  }
+});
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -18,17 +32,25 @@ app.use(cors({
 app.use(express.json());
 
 console.log(`[CLEANDOC] Initializing server on port ${PORT}...`);
-console.log("[CLEANDOC] Using Supabase Postgres Database...");
+console.log("[CLEANDOC] Using Supabase Auth & Database...");
 
 function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || "").trim().toLowerCase());
 }
 
-function sanitizeUser(user) {
+function extractName(user, defaultFallback = "") {
+  if (!user) return defaultFallback;
+  if (user.user_metadata && user.user_metadata.name) return user.user_metadata.name;
+  if (user.user_metadata && user.user_metadata.full_name) return user.user_metadata.full_name;
+  if (user.email) return user.email.split("@")[0];
+  return defaultFallback || "User";
+}
+
+function sanitizeUser(user, fallbackName = "") {
   return {
     id: String(user.id),
-    name: user.name,
-    email: user.email
+    name: extractName(user, fallbackName),
+    email: user.email || ""
   };
 }
 
@@ -63,14 +85,12 @@ async function handleSignup(req, res) {
       });
     }
 
-    const { data: existingUser } = await supabase
-      .from("users")
-      .select("id")
-      .eq("email", email)
-    const { data, error } = await supabase.auth.signUp({
+    const { data, error } = await authClient.auth.signUp({
       email,
       password,
-      options: { data: { name } }
+      options: {
+        data: { name }
+      }
     });
 
     let user = data?.user;
@@ -101,7 +121,7 @@ async function handleSignup(req, res) {
         if (!adminError && adminData?.user) {
           user = adminData.user;
           // Sign in to generate valid session token for client
-          const { data: loginData } = await supabase.auth.signInWithPassword({ email, password });
+          const { data: loginData } = await authClient.auth.signInWithPassword({ email, password });
           session = loginData?.session || null;
         } else {
           console.error("Admin user creation fallback error:", adminError);
@@ -143,6 +163,29 @@ async function handleSignup(req, res) {
   }
 }
 
+async function ensureLegacyUserInAuth(email) {
+  try {
+    const { data: legacyUser } = await supabase
+      .from("users")
+      .select("id, name, email, password")
+      .ilike("email", email.trim().toLowerCase())
+      .maybeSingle();
+
+    if (legacyUser && legacyUser.id) {
+      await supabase.auth.admin.createUser({
+        id: legacyUser.id,
+        email: legacyUser.email.trim().toLowerCase(),
+        email_confirm: true,
+        user_metadata: { name: legacyUser.name || "" }
+      });
+      return legacyUser;
+    }
+  } catch (err) {
+    // If already in auth.users or ignore
+  }
+  return null;
+}
+
 async function handleLogin(req, res) {
   try {
     const rawEmail = typeof req.body?.email === "string" ? req.body.email : "";
@@ -165,24 +208,65 @@ async function handleLogin(req, res) {
       });
     }
 
-    const { data: user, error } = await supabase
-      .from("users")
-      .select("*")
-      .eq("email", email)
-      .maybeSingle();
+    let { data, error } = await authClient.auth.signInWithPassword({
+      email,
+      password
+    });
 
-    if (error || !user || user.password !== password) {
+    // Backward-compatibility check for legacy users in public.users table
+    if (error || !data?.user || !data?.session) {
+      const { data: legacyUser } = await supabase
+        .from("users")
+        .select("id, name, email, password")
+        .ilike("email", email)
+        .maybeSingle();
+
+      if (legacyUser && legacyUser.password) {
+        let isLegacyMatch = false;
+        if (legacyUser.password.startsWith("$2a$") || legacyUser.password.startsWith("$2b$") || legacyUser.password.startsWith("$2y$")) {
+          isLegacyMatch = await bcrypt.compare(password, legacyUser.password);
+        } else {
+          isLegacyMatch = (legacyUser.password === password);
+        }
+
+        if (isLegacyMatch) {
+          try {
+            await supabase.auth.admin.createUser({
+              id: legacyUser.id,
+              email: legacyUser.email.trim().toLowerCase(),
+              password: password,
+              email_confirm: true,
+              user_metadata: { name: legacyUser.name || "" }
+            });
+          } catch (createErr) {
+            await supabase.auth.admin.updateUserById(legacyUser.id, { password });
+          }
+
+          const retryLogin = await authClient.auth.signInWithPassword({ email, password });
+          if (retryLogin.data?.session) {
+            data = retryLogin.data;
+            error = null;
+          }
+        }
+      }
+    }
+
+    if (error || !data?.user || !data?.session) {
+      console.error("Supabase Auth signInWithPassword error:", error);
       return res.status(401).json({
         status: "error",
-        message: "Invalid email or password"
+        message: error?.message || "Invalid email or password"
       });
     }
+
+    const sanitizedUser = sanitizeUser(data.user);
 
     return res.status(200).json({
       status: "success",
       message: "Login successful",
-      user: sanitizeUser(user),
-      token: createSessionToken({ _id: user.id })
+      user: sanitizedUser,
+      token: data.session.access_token,
+      session: data.session
     });
   } catch (error) {
     console.error("Login route error:", error);
@@ -193,14 +277,172 @@ async function handleLogin(req, res) {
   }
 }
 
+async function handleForgotPassword(req, res) {
+  try {
+    const rawEmail = typeof req.body?.email === "string" ? req.body.email : "";
+    const email = rawEmail.trim().toLowerCase();
+
+    if (!email || !isValidEmail(email)) {
+      return res.status(400).json({
+        status: "error",
+        message: "Please enter a valid email address"
+      });
+    }
+
+    // Ensure legacy user exists in Supabase Auth so Supabase can dispatch the reset email
+    await ensureLegacyUserInAuth(email);
+
+    const origin = req.get("origin") || (req.protocol + "://" + (req.get("host") || "localhost:3001"));
+    const redirectTo = `${origin}/reset-password.html`;
+
+    console.log(`[CLEANDOC] Requesting Supabase to send password reset email to: ${email} (redirectTo: ${redirectTo})`);
+
+    const { data, error } = await authClient.auth.resetPasswordForEmail(email, {
+      redirectTo
+    });
+
+    if (error) {
+      console.error("Supabase Auth resetPasswordForEmail error:", error);
+      if (error.message && error.message.toLowerCase().includes("rate limit")) {
+        return res.status(429).json({
+          status: "error",
+          message: "Supabase email rate limit reached. Please wait a few minutes before trying again."
+        });
+      }
+      return res.status(400).json({
+        status: "error",
+        message: "Unable to send the reset link. Please try again."
+      });
+    }
+
+    return res.status(200).json({
+      status: "success",
+      message: "If an account exists with this email, we've sent you a password reset link."
+    });
+  } catch (error) {
+    console.error("Forgot password route error:", error);
+    return res.status(500).json({
+      status: "error",
+      message: "Internal server error"
+    });
+  }
+}
+
+async function handleResetPassword(req, res) {
+  try {
+    const rawToken = typeof req.body?.token === "string" ? req.body.token : (typeof req.body?.access_token === "string" ? req.body.access_token : "");
+    const rawPassword = typeof req.body?.password === "string" ? req.body.password : "";
+
+    const token = rawToken.trim();
+    const password = rawPassword;
+
+    if (!password || password.length < 6) {
+      return res.status(400).json({
+        status: "error",
+        message: "Password must be at least 6 characters long"
+      });
+    }
+
+    if (!token) {
+      return res.status(400).json({
+        status: "error",
+        message: "This password reset link is invalid or has expired."
+      });
+    }
+
+    let userId = null;
+
+    // 1. Try resolving as Supabase access token (from recovery redirect URL hash)
+    const { data: userData } = await authClient.auth.getUser(token);
+    if (userData?.user?.id) {
+      userId = userData.user.id;
+    } else {
+      // 2. Try verifying as OTP / token_hash
+      const { data: otpData } = await authClient.auth.verifyOtp({
+        token_hash: token,
+        type: "recovery"
+      });
+      if (otpData?.user?.id) {
+        userId = otpData.user.id;
+      }
+    }
+
+    if (!userId) {
+      return res.status(400).json({
+        status: "error",
+        message: "This password reset link is invalid or has expired."
+      });
+    }
+
+    const { error: updateError } = await supabase.auth.admin.updateUserById(userId, {
+      password: password
+    });
+
+    if (updateError) {
+      console.error("Failed to update user password in Supabase Auth:", updateError);
+      return res.status(500).json({
+        status: "error",
+        message: "Unable to update your password. Please try again."
+      });
+    }
+
+    return res.status(200).json({
+      status: "success",
+      message: "Password updated successfully."
+    });
+  } catch (error) {
+    console.error("Reset password route error:", error);
+    return res.status(500).json({
+      status: "error",
+      message: "Internal server error"
+    });
+  }
+}
+
+function handleGoogleAuthRedirect(req, res) {
+  try {
+    const protocol = req.protocol || "http";
+    const host = req.get("host") || "localhost:3001";
+    const redirectTo = `${protocol}://${host}/index.html`;
+
+    const supabaseUrl = process.env.SUPABASE_URL || "https://xzhpduhbcbujziblbyhu.supabase.co";
+    const authUrl = `${supabaseUrl}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(redirectTo)}`;
+
+    return res.redirect(authUrl);
+  } catch (error) {
+    console.error("Google auth redirect error:", error);
+    return res.status(500).send("Failed to initiate Google authentication");
+  }
+}
+
 app.get("/", (req, res) => {
   res.sendFile(path.join(__dirname, "..", "home.html"));
+});
+
+app.get("/home", (req, res) => {
+  res.sendFile(path.join(__dirname, "..", "home.html"));
+});
+
+app.get("/login", (req, res) => {
+  res.sendFile(path.join(__dirname, "..", "login.html"));
+});
+
+app.get("/signup", (req, res) => {
+  res.sendFile(path.join(__dirname, "..", "signup.html"));
+});
+
+app.get("/forgot-password", (req, res) => {
+  res.sendFile(path.join(__dirname, "..", "forgot-password.html"));
+});
+
+app.get("/reset-password", (req, res) => {
+  res.sendFile(path.join(__dirname, "..", "reset-password.html"));
 });
 
 app.get("/api", (req, res) => {
   res.json({
     status: "success",
-    message: "CleanDoc API is running (Supabase Postgres)."
+    message: "CleanDoc API is running (Supabase Auth)."
   });
 });
 
@@ -214,6 +456,21 @@ app.post("/signup", handleSignup);
 app.post("/api/signup", handleSignup);
 app.post("/login", handleLogin);
 app.post("/api/login", handleLogin);
+app.post("/forgot-password", handleForgotPassword);
+app.post("/api/forgot-password", handleForgotPassword);
+app.post("/reset-password", handleResetPassword);
+app.post("/api/reset-password", handleResetPassword);
+
+app.get("/auth/google", handleGoogleAuthRedirect);
+app.get("/api/auth/google", handleGoogleAuthRedirect);
+
+app.get("/api/auth/me", requireAuthenticatedUser, (req, res) => {
+  return res.json({
+    status: "success",
+    user: req.user
+  });
+});
+
 app.use("/api/dropbox", dropboxRouter);
 app.use("/api/sections", sectionsRouter);
 
@@ -256,3 +513,4 @@ app.use((error, req, res, next) => {
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
+

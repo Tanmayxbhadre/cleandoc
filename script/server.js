@@ -4,13 +4,22 @@ const multer = require("multer");
 const path = require("path");
 require("dotenv").config();
 
-const { supabase } = require("../utils/supabase");
+const { supabase, createClient, supabaseUrl, supabaseKey } = require("../utils/supabase");
 const { createSessionToken } = require("../utils/sessionToken");
 const bcrypt = require("bcryptjs");
 const crypto = require("crypto");
 const { sendPasswordResetEmail } = require("../utils/mailer");
 
 const requireAuthenticatedUser = require("../middleware/requireAuthenticatedUser");
+
+// Isolated auth client for end-user auth operations (login, signup, reset)
+const authClient = createClient(supabaseUrl, supabaseKey, {
+  auth: {
+    persistSession: false,
+    autoRefreshToken: false,
+    detectSessionInUrl: false
+  }
+});
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -76,7 +85,7 @@ async function handleSignup(req, res) {
       });
     }
 
-    const { data, error } = await supabase.auth.signUp({
+    const { data, error } = await authClient.auth.signUp({
       email,
       password,
       options: {
@@ -112,7 +121,7 @@ async function handleSignup(req, res) {
         if (!adminError && adminData?.user) {
           user = adminData.user;
           // Sign in to generate valid session token for client
-          const { data: loginData } = await supabase.auth.signInWithPassword({ email, password });
+          const { data: loginData } = await authClient.auth.signInWithPassword({ email, password });
           session = loginData?.session || null;
         } else {
           console.error("Admin user creation fallback error:", adminError);
@@ -199,7 +208,7 @@ async function handleLogin(req, res) {
       });
     }
 
-    let { data, error } = await supabase.auth.signInWithPassword({
+    let { data, error } = await authClient.auth.signInWithPassword({
       email,
       password
     });
@@ -233,7 +242,7 @@ async function handleLogin(req, res) {
             await supabase.auth.admin.updateUserById(legacyUser.id, { password });
           }
 
-          const retryLogin = await supabase.auth.signInWithPassword({ email, password });
+          const retryLogin = await authClient.auth.signInWithPassword({ email, password });
           if (retryLogin.data?.session) {
             data = retryLogin.data;
             error = null;
@@ -288,7 +297,7 @@ async function handleForgotPassword(req, res) {
 
     console.log(`[CLEANDOC] Requesting Supabase to send password reset email to: ${email} (redirectTo: ${redirectTo})`);
 
-    const { data, error } = await supabase.auth.resetPasswordForEmail(email, {
+    const { data, error } = await authClient.auth.resetPasswordForEmail(email, {
       redirectTo
     });
 
@@ -344,12 +353,12 @@ async function handleResetPassword(req, res) {
     let userId = null;
 
     // 1. Try resolving as Supabase access token (from recovery redirect URL hash)
-    const { data: userData } = await supabase.auth.getUser(token);
+    const { data: userData } = await authClient.auth.getUser(token);
     if (userData?.user?.id) {
       userId = userData.user.id;
     } else {
       // 2. Try verifying as OTP / token_hash
-      const { data: otpData } = await supabase.auth.verifyOtp({
+      const { data: otpData } = await authClient.auth.verifyOtp({
         token_hash: token,
         type: "recovery"
       });

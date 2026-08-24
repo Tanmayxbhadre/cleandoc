@@ -1,4 +1,13 @@
-const { supabase } = require("../utils/supabase");
+const { createClient, supabaseUrl, supabaseKey } = require("../utils/supabase");
+
+// Use an isolated auth client so getUser(token) never mutates the singleton database client
+const authClient = createClient(supabaseUrl, supabaseKey, {
+  auth: {
+    persistSession: false,
+    autoRefreshToken: false,
+    detectSessionInUrl: false
+  }
+});
 
 function extractUserName(user) {
   if (user.user_metadata && user.user_metadata.name) return user.user_metadata.name;
@@ -40,7 +49,7 @@ async function requireAuthenticatedUser(req, res, next) {
       });
     }
 
-    const { data, error } = await supabase.auth.getUser(token);
+    const { data, error } = await authClient.auth.getUser(token);
 
     if (error || !data?.user) {
       return res.status(401).json({
