@@ -171,7 +171,14 @@ window.addEventListener("DOMContentLoaded", () => {
         body: JSON.stringify({ token, password })
       });
 
-      const data = await response.json();
+      let data = {};
+      try {
+        data = await response.json();
+      } catch (parseErr) {
+        if (!response.ok) {
+          throw new Error("Unable to reach backend server. Please verify your backend is running.");
+        }
+      }
 
       if (!response.ok || data.status !== "success") {
         if (data.message && (data.message.toLowerCase().includes("invalid") || data.message.toLowerCase().includes("expired"))) {
