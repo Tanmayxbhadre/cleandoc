@@ -8,6 +8,7 @@ const { supabase } = require("../utils/supabase");
 const { createSessionToken } = require("../utils/sessionToken");
 const bcrypt = require("bcryptjs");
 const crypto = require("crypto");
+const { sendPasswordResetEmail } = require("../utils/mailer");
 
 const requireAuthenticatedUser = require("../middleware/requireAuthenticatedUser");
 
@@ -75,10 +76,6 @@ async function handleSignup(req, res) {
       });
     }
 
-    let user = null;
-    let session = null;
-
-    // 1. Try standard Supabase Auth signUp
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
@@ -87,69 +84,55 @@ async function handleSignup(req, res) {
       }
     });
 
-    if (data?.user) {
-      // In Supabase Auth, empty identities array means email is already registered
-      if (Array.isArray(data.user.identities) && data.user.identities.length === 0) {
-        return res.status(409).json({
-          status: "error",
-          message: "An account with this email already exists. Please log in instead."
-        });
-      }
-      user = data.user;
-      session = data.session || null;
-    }
+    let user = data?.user;
+    let session = data?.session;
 
     if (error) {
-      console.warn("Supabase Auth signUp returned error, handling fallback:", error.message);
-      const isAlreadyRegistered = error.message && (
-        error.message.toLowerCase().includes("already registered") ||
-        error.message.toLowerCase().includes("email_exists") ||
-        error.code === "email_exists"
-      );
+      console.error("Supabase Auth signUp error:", error);
+      const isAlreadyRegistered = error.message && error.message.toLowerCase().includes("already registered");
+      const isRateLimit = error.message && error.message.toLowerCase().includes("rate limit");
 
       if (isAlreadyRegistered) {
         return res.status(409).json({
           status: "error",
-          message: "An account with this email already exists. Please log in instead."
+          message: "An account with this email already exists"
         });
       }
 
-      // Fallback: Admin creation (handles email rate limits or unconfigured mailers smoothly)
-      const { data: adminData, error: adminError } = await supabase.auth.admin.createUser({
-        email,
-        password,
-        email_confirm: true,
-        user_metadata: { name }
-      });
+      // If hit email sending rate limit, fallback to admin user creation (bypasses email confirmation)
+      if (isRateLimit) {
+        console.log("[CLEANDOC] Rate limit hit on signUp email, attempting admin.createUser fallback...");
+        const { data: adminData, error: adminError } = await supabase.auth.admin.createUser({
+          email,
+          password,
+          email_confirm: true,
+          user_metadata: { name }
+        });
 
-      if (adminError) {
-        if (adminError.code === "email_exists" || adminError.message?.toLowerCase().includes("already registered")) {
-          return res.status(409).json({
+        if (!adminError && adminData?.user) {
+          user = adminData.user;
+          // Sign in to generate valid session token for client
+          const { data: loginData } = await supabase.auth.signInWithPassword({ email, password });
+          session = loginData?.session || null;
+        } else {
+          console.error("Admin user creation fallback error:", adminError);
+          return res.status(429).json({
             status: "error",
-            message: "An account with this email already exists. Please log in instead."
+            message: "Email rate limit exceeded by Supabase. You can disable 'Confirm email' in Supabase Dashboard (Auth > Settings) or try again later."
           });
         }
+      } else {
         return res.status(400).json({
           status: "error",
-          message: adminError.message || error.message || "Failed to create user account"
+          message: error.message || "Failed to create user account"
         });
       }
-
-      if (adminData?.user) {
-        user = adminData.user;
-      }
-    }
-
-    // Ensure session is generated so user is logged in right away
-    if (user && !session) {
-      const { data: loginData } = await supabase.auth.signInWithPassword({ email, password });
-      session = loginData?.session || null;
     }
 
     if (!user) {
       return res.status(500).json({
         status: "error",
-        message: "Failed to create user account. Please try again."
+        message: "Failed to create user account with Supabase Auth"
       });
     }
 
@@ -157,7 +140,7 @@ async function handleSignup(req, res) {
 
     return res.status(201).json({
       status: "success",
-      message: "Signup successful",
+      message: session ? "Signup successful" : "Signup successful! Please check your email if confirmation is required.",
       user: sanitizedUser,
       token: session ? session.access_token : null,
       session: session
@@ -303,56 +286,29 @@ async function handleForgotPassword(req, res) {
     const origin = req.get("origin") || (req.protocol + "://" + (req.get("host") || "localhost:3001"));
     const redirectTo = `${origin}/reset-password.html`;
 
-    let actionLink = null;
+    console.log(`[CLEANDOC] Requesting Supabase to send password reset email to: ${email} (redirectTo: ${redirectTo})`);
 
     const { data, error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo
     });
 
     if (error) {
-      console.warn("Supabase Auth resetPasswordForEmail encountered rate limit, generating direct recovery link:", error.message);
-
-      // Auto-fallback: Generate direct Supabase recovery link using Admin API
-      const { data: linkData, error: linkError } = await supabase.auth.admin.generateLink({
-        type: "recovery",
-        email: email,
-        options: { redirectTo }
-      });
-
-      if (!linkError && linkData?.properties) {
-        const hashedToken = linkData.properties.hashed_token;
-        const directResetPageLink = `${origin}/reset-password.html?token=${encodeURIComponent(hashedToken)}`;
-        actionLink = directResetPageLink;
-
-        console.log(`\n======================================================`);
-        console.log(`⚡ [CLEANDOC RESET PASSWORD FORM LINK for ${email}]:`);
-        console.log(directResetPageLink);
-        console.log(`======================================================\n`);
-
-        // If Resend API Key is set, automatically deliver the email
-        if (process.env.RESEND_API_KEY && process.env.RESEND_API_KEY !== "re_xxxxxxxxx") {
-          try {
-            const { sendPasswordResetEmail } = require("../utils/resend");
-            await sendPasswordResetEmail(email, directResetPageLink);
-            console.log(`[RESEND] Reset email delivered to ${email} via Resend.`);
-          } catch (resendErr) {
-            console.warn("[RESEND] Delivery error:", resendErr.message);
-          }
-        }
-      } else {
-        return res.status(400).json({
+      console.error("Supabase Auth resetPasswordForEmail error:", error);
+      if (error.message && error.message.toLowerCase().includes("rate limit")) {
+        return res.status(429).json({
           status: "error",
-          message: "Unable to send the reset link. Please try again."
+          message: "Supabase email rate limit reached. Please wait a few minutes before trying again."
         });
       }
+      return res.status(400).json({
+        status: "error",
+        message: "Unable to send the reset link. Please try again."
+      });
     }
-
-    const isLocal = origin.includes("localhost") || origin.includes("127.0.0.1");
 
     return res.status(200).json({
       status: "success",
-      message: "If an account exists with this email, we've sent you a password reset link.",
-      dev_link: isLocal ? actionLink : undefined
+      message: "If an account exists with this email, we've sent you a password reset link."
     });
   } catch (error) {
     console.error("Forgot password route error:", error);
@@ -503,6 +459,51 @@ app.get("/api/auth/me", requireAuthenticatedUser, (req, res) => {
   return res.json({
     status: "success",
     user: req.user
+  });
+});
+
+app.use("/api/dropbox", dropboxRouter);
+app.use("/api/sections", sectionsRouter);
+
+app.use((error, req, res, next) => {
+  if (error instanceof multer.MulterError) {
+    if (error.code === "LIMIT_FILE_SIZE") {
+      return res.status(400).json({
+        status: "error",
+        message: "File size must be 10MB or smaller"
+      });
+    }
+
+    return res.status(400).json({
+      status: "error",
+      message: error.message || "Upload failed"
+    });
+  }
+
+  if (
+    error &&
+    (
+      error.message === "Only PDF, DOC, DOCX, JPG, PNG, GIF, and WEBP files are supported." ||
+      error.message === "Only documents, PDFs, images, code files, text files, and ZIP files are supported."
+    )
+  ) {
+    return res.status(400).json({
+      status: "error",
+      message: error.message
+    });
+  }
+
+  console.error("Unhandled server error:", error);
+
+  return res.status(500).json({
+    status: "error",
+    message: "Internal server error"
+  });
+});
+
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+});
   });
 });
 
