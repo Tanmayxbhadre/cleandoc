@@ -1,3 +1,10 @@
+// Forward password recovery links from Supabase email directly to reset-password.html
+if (window.location.hash && window.location.hash.includes('type=recovery')) {
+  window.location.href = 'reset-password.html' + window.location.hash;
+} else if (window.location.search && window.location.search.includes('type=recovery')) {
+  window.location.href = 'reset-password.html' + window.location.search;
+}
+
 window.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("loginForm");
   const emailInput = document.getElementById("email");

@@ -1548,6 +1548,13 @@
 
   <!-- ── Client Scripts ──────────────────────────────────── -->
   <script>
+    // Forward password recovery links from Supabase email directly to reset-password.html
+    if (window.location.hash && window.location.hash.includes('type=recovery')) {
+      window.location.href = 'reset-password.html' + window.location.hash;
+    } else if (window.location.search && window.location.search.includes('type=recovery')) {
+      window.location.href = 'reset-password.html' + window.location.search;
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       // 1. Auth state check
       const token = localStorage.getItem('cleanDocToken');

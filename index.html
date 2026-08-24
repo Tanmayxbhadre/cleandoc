@@ -1327,6 +1327,14 @@
       if (window.location.hash && window.location.hash.includes('access_token=')) {
         const hashParams = new URLSearchParams(window.location.hash.substring(1));
         const oauthToken = hashParams.get('access_token');
+        const tokenType = hashParams.get('type');
+
+        // Forward password recovery links directly to reset-password.html
+        if (tokenType === 'recovery') {
+          window.location.href = 'reset-password.html' + window.location.hash;
+          return;
+        }
+
         if (oauthToken) {
           localStorage.setItem('cleanDocToken', oauthToken);
           history.replaceState(null, '', window.location.pathname + window.location.search);

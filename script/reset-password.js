@@ -7,14 +7,14 @@ window.addEventListener("DOMContentLoaded", () => {
   const togglePasswordBtn = document.getElementById("togglePassword");
 
   function getResetToken() {
-    // 1. Check URL query parameters (?token=... or ?access_token=...)
+    // 1. Check URL query parameters (?token=... or ?access_token=... or ?token_hash=... or ?code=...)
     const urlParams = new URLSearchParams(window.location.search);
-    let token = urlParams.get("token") || urlParams.get("access_token");
+    let token = urlParams.get("token") || urlParams.get("access_token") || urlParams.get("token_hash") || urlParams.get("code");
 
     // 2. Check URL hash parameters (#access_token=...&type=recovery from Supabase Auth email redirect)
     if (!token && window.location.hash) {
       const hashParams = new URLSearchParams(window.location.hash.substring(1));
-      token = hashParams.get("access_token") || hashParams.get("token");
+      token = hashParams.get("access_token") || hashParams.get("token") || hashParams.get("token_hash") || hashParams.get("code");
     }
 
     return token ? token.trim() : "";
