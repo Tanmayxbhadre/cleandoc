@@ -504,48 +504,4 @@ app.use((error, req, res, next) => {
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
-  });
-});
 
-app.use("/api/dropbox", dropboxRouter);
-app.use("/api/sections", sectionsRouter);
-
-app.use((error, req, res, next) => {
-  if (error instanceof multer.MulterError) {
-    if (error.code === "LIMIT_FILE_SIZE") {
-      return res.status(400).json({
-        status: "error",
-        message: "File size must be 10MB or smaller"
-      });
-    }
-
-    return res.status(400).json({
-      status: "error",
-      message: error.message || "Upload failed"
-    });
-  }
-
-  if (
-    error &&
-    (
-      error.message === "Only PDF, DOC, DOCX, JPG, PNG, GIF, and WEBP files are supported." ||
-      error.message === "Only documents, PDFs, images, code files, text files, and ZIP files are supported."
-    )
-  ) {
-    return res.status(400).json({
-      status: "error",
-      message: error.message
-    });
-  }
-
-  console.error("Unhandled server error:", error);
-
-  return res.status(500).json({
-    status: "error",
-    message: "Internal server error"
-  });
-});
-
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-});
