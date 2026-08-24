@@ -219,19 +219,32 @@ async function handleForgotPassword(req, res) {
       });
     }
 
-    const protocol = req.protocol || "http";
-    const host = req.get("host") || "localhost:3001";
-    const redirectTo = `${protocol}://${host}/reset-password.html`;
+    const origin = req.get("origin") || (req.protocol + "://" + (req.get("host") || "localhost:3001"));
+    const redirectTo = `${origin}/reset-password.html`;
 
-    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
+    console.log(`[CLEANDOC] Requesting Supabase to send password reset email to: ${email} (redirectTo: ${redirectTo})`);
+
+    const { data, error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo
+    });
 
     if (error) {
       console.error("Supabase Auth resetPasswordForEmail error:", error);
+      if (error.message && error.message.toLowerCase().includes("rate limit")) {
+        return res.status(429).json({
+          status: "error",
+          message: "Supabase email rate limit reached. Please wait a few minutes before trying again."
+        });
+      }
+      return res.status(400).json({
+        status: "error",
+        message: "Unable to send the reset link. Please try again."
+      });
     }
 
     return res.status(200).json({
       status: "success",
-      message: "If an account with that email exists, a password reset link has been sent."
+      message: "If an account exists with this email, we've sent you a password reset link."
     });
   } catch (error) {
     console.error("Forgot password route error:", error);
@@ -260,20 +273,35 @@ async function handleResetPassword(req, res) {
     if (!token) {
       return res.status(400).json({
         status: "error",
-        message: "Reset session token is missing"
+        message: "This password reset link is invalid or has expired."
       });
     }
 
-    const { data: userData, error: userError } = await supabase.auth.getUser(token);
+    let userId = null;
 
-    if (userError || !userData?.user) {
+    // 1. Try resolving as Supabase access token (from recovery redirect URL hash)
+    const { data: userData } = await supabase.auth.getUser(token);
+    if (userData?.user?.id) {
+      userId = userData.user.id;
+    } else {
+      // 2. Try verifying as OTP / token_hash
+      const { data: otpData } = await supabase.auth.verifyOtp({
+        token_hash: token,
+        type: "recovery"
+      });
+      if (otpData?.user?.id) {
+        userId = otpData.user.id;
+      }
+    }
+
+    if (!userId) {
       return res.status(400).json({
         status: "error",
-        message: "Invalid or expired password reset link"
+        message: "This password reset link is invalid or has expired."
       });
     }
 
-    const { error: updateError } = await supabase.auth.admin.updateUserById(userData.user.id, {
+    const { error: updateError } = await supabase.auth.admin.updateUserById(userId, {
       password: password
     });
 
@@ -281,13 +309,13 @@ async function handleResetPassword(req, res) {
       console.error("Failed to update user password in Supabase Auth:", updateError);
       return res.status(500).json({
         status: "error",
-        message: updateError.message || "Failed to update password. Please try again."
+        message: "Unable to update your password. Please try again."
       });
     }
 
     return res.status(200).json({
       status: "success",
-      message: "Password reset successfully. You can now log in with your new password."
+      message: "Password updated successfully."
     });
   } catch (error) {
     console.error("Reset password route error:", error);
@@ -316,6 +344,26 @@ function handleGoogleAuthRedirect(req, res) {
 
 app.get("/", (req, res) => {
   res.sendFile(path.join(__dirname, "..", "home.html"));
+});
+
+app.get("/home", (req, res) => {
+  res.sendFile(path.join(__dirname, "..", "home.html"));
+});
+
+app.get("/login", (req, res) => {
+  res.sendFile(path.join(__dirname, "..", "login.html"));
+});
+
+app.get("/signup", (req, res) => {
+  res.sendFile(path.join(__dirname, "..", "signup.html"));
+});
+
+app.get("/forgot-password", (req, res) => {
+  res.sendFile(path.join(__dirname, "..", "forgot-password.html"));
+});
+
+app.get("/reset-password", (req, res) => {
+  res.sendFile(path.join(__dirname, "..", "reset-password.html"));
 });
 
 app.get("/api", (req, res) => {
