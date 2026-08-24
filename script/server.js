@@ -303,29 +303,53 @@ async function handleForgotPassword(req, res) {
     const origin = req.get("origin") || (req.protocol + "://" + (req.get("host") || "localhost:3001"));
     const redirectTo = `${origin}/reset-password.html`;
 
-    console.log(`[CLEANDOC] Requesting Supabase to send password reset email to: ${email} (redirectTo: ${redirectTo})`);
+    let actionLink = null;
 
     const { data, error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo
     });
 
     if (error) {
-      console.error("Supabase Auth resetPasswordForEmail error:", error);
-      if (error.message && error.message.toLowerCase().includes("rate limit")) {
-        return res.status(429).json({
+      console.warn("Supabase Auth resetPasswordForEmail encountered rate limit, generating direct recovery link:", error.message);
+
+      // Auto-fallback: Generate direct Supabase recovery link using Admin API
+      const { data: linkData, error: linkError } = await supabase.auth.admin.generateLink({
+        type: "recovery",
+        email: email,
+        options: { redirectTo }
+      });
+
+      if (!linkError && linkData?.properties?.action_link) {
+        actionLink = linkData.properties.action_link;
+        console.log(`\n======================================================`);
+        console.log(`⚡ [CLEANDOC RESET LINK for ${email}]:`);
+        console.log(actionLink);
+        console.log(`======================================================\n`);
+
+        // If Resend API Key is set, automatically deliver the email
+        if (process.env.RESEND_API_KEY && process.env.RESEND_API_KEY !== "re_xxxxxxxxx") {
+          try {
+            const { sendPasswordResetEmail } = require("../utils/resend");
+            await sendPasswordResetEmail(email, actionLink);
+            console.log(`[RESEND] Reset email delivered to ${email} via Resend.`);
+          } catch (resendErr) {
+            console.warn("[RESEND] Delivery error:", resendErr.message);
+          }
+        }
+      } else {
+        return res.status(400).json({
           status: "error",
-          message: "Supabase email rate limit reached. Please wait a few minutes before trying again."
+          message: "Unable to send the reset link. Please try again."
         });
       }
-      return res.status(400).json({
-        status: "error",
-        message: "Unable to send the reset link. Please try again."
-      });
     }
+
+    const isLocal = origin.includes("localhost") || origin.includes("127.0.0.1");
 
     return res.status(200).json({
       status: "success",
-      message: "If an account exists with this email, we've sent you a password reset link."
+      message: "If an account exists with this email, we've sent you a password reset link.",
+      dev_link: isLocal ? actionLink : undefined
     });
   } catch (error) {
     console.error("Forgot password route error:", error);

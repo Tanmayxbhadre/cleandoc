@@ -32,10 +32,19 @@ window.addEventListener("DOMContentLoaded", () => {
     if (emailInput) emailInput.classList.remove("input-error");
   }
 
-  function renderSuccessState(sentEmail) {
+  function renderSuccessState(sentEmail, devLink) {
     clearErrors();
     const card = document.querySelector(".auth-card");
     if (!card) return;
+
+    const devLinkHtml = devLink ? `
+      <div style="margin-top:1rem;padding:0.75rem;background:rgba(99,102,241,0.1);border:1px solid rgba(99,102,241,0.25);border-radius:8px;text-align:center;">
+        <p style="font-size:0.75rem;color:#818cf8;margin-bottom:0.4rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Development Quick Access</p>
+        <a href="${devLink}" style="display:inline-block;padding:0.45rem 0.9rem;background:#4f46e5;color:#fff;border-radius:6px;text-decoration:none;font-size:0.8125rem;font-weight:500;">
+          Open Password Reset Form &rarr;
+        </a>
+      </div>
+    ` : "";
 
     card.innerHTML = `
       <div class="compact-brand">
@@ -54,6 +63,8 @@ window.addEventListener("DOMContentLoaded", () => {
           Please check your inbox and spam folder. The link is valid for 1 hour.
         </p>
       </div>
+
+      ${devLinkHtml}
 
       <div style="margin-top:1.5rem;display:flex;flex-direction:column;gap:0.75rem;">
         <button type="button" id="resendBtn" class="google-auth-btn" style="margin:0;min-height:40px;font-size:0.875rem;justify-content:center;background:#11141b;color:#d1d5db;border:1px solid rgba(255,255,255,0.1);border-radius:8px;cursor:pointer;padding:0.6rem 1rem;">
@@ -160,7 +171,7 @@ window.addEventListener("DOMContentLoaded", () => {
         throw new Error(data.message || "Unable to send the reset link. Please try again.");
       }
 
-      renderSuccessState(email);
+      renderSuccessState(email, data.dev_link);
     } catch (error) {
       showError(error.message || "Unable to send the reset link. Please try again.");
       submitBtn.disabled = false;
