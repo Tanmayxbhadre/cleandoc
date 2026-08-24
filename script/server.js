@@ -319,18 +319,21 @@ async function handleForgotPassword(req, res) {
         options: { redirectTo }
       });
 
-      if (!linkError && linkData?.properties?.action_link) {
-        actionLink = linkData.properties.action_link;
+      if (!linkError && linkData?.properties) {
+        const hashedToken = linkData.properties.hashed_token;
+        const directResetPageLink = `${origin}/reset-password.html?token=${encodeURIComponent(hashedToken)}`;
+        actionLink = directResetPageLink;
+
         console.log(`\n======================================================`);
-        console.log(`⚡ [CLEANDOC RESET LINK for ${email}]:`);
-        console.log(actionLink);
+        console.log(`⚡ [CLEANDOC RESET PASSWORD FORM LINK for ${email}]:`);
+        console.log(directResetPageLink);
         console.log(`======================================================\n`);
 
         // If Resend API Key is set, automatically deliver the email
         if (process.env.RESEND_API_KEY && process.env.RESEND_API_KEY !== "re_xxxxxxxxx") {
           try {
             const { sendPasswordResetEmail } = require("../utils/resend");
-            await sendPasswordResetEmail(email, actionLink);
+            await sendPasswordResetEmail(email, directResetPageLink);
             console.log(`[RESEND] Reset email delivered to ${email} via Resend.`);
           } catch (resendErr) {
             console.warn("[RESEND] Delivery error:", resendErr.message);
