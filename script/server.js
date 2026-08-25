@@ -380,10 +380,47 @@ async function handleResetPassword(req, res) {
 
     return res.status(200).json({
       status: "success",
-      message: "Password updated successfully."
+      message: "Password updated successfully! You can now log in with your new password."
     });
   } catch (error) {
     console.error("Reset password route error:", error);
+    return res.status(500).json({
+      status: "error",
+      message: "Internal server error"
+    });
+  }
+}
+
+async function handleChangePassword(req, res) {
+  try {
+    const rawPassword = typeof req.body?.password === "string" ? req.body.password : "";
+    const password = rawPassword.trim();
+
+    if (!password || password.length < 6) {
+      return res.status(400).json({
+        status: "error",
+        message: "New password must be at least 6 characters long."
+      });
+    }
+
+    const { error: updateError } = await supabase.auth.admin.updateUserById(req.user.id, {
+      password: password
+    });
+
+    if (updateError) {
+      console.error("Failed to change password in Supabase Auth:", updateError);
+      return res.status(500).json({
+        status: "error",
+        message: updateError.message || "Failed to update password. Please try again."
+      });
+    }
+
+    return res.status(200).json({
+      status: "success",
+      message: "Password changed successfully!"
+    });
+  } catch (error) {
+    console.error("Change password route error:", error);
     return res.status(500).json({
       status: "error",
       message: "Internal server error"
@@ -458,6 +495,9 @@ app.post("/forgot-password", handleForgotPassword);
 app.post("/api/forgot-password", handleForgotPassword);
 app.post("/reset-password", handleResetPassword);
 app.post("/api/reset-password", handleResetPassword);
+app.post("/change-password", requireAuthenticatedUser, handleChangePassword);
+app.post("/api/auth/change-password", requireAuthenticatedUser, handleChangePassword);
+app.post("/api/change-password", requireAuthenticatedUser, handleChangePassword);
 
 app.get("/auth/google", handleGoogleAuthRedirect);
 app.get("/api/auth/google", handleGoogleAuthRedirect);
