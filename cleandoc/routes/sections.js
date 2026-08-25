@@ -15,7 +15,12 @@ router.get("/", async (req, res) => {
       .eq("user_id", req.user.id)
       .order("created_at", { ascending: true });
 
-    if (error) throw error;
+    if (error) {
+      console.error("[SECTIONS ERROR]", error);
+      throw error;
+    }
+
+    console.log(`[SECTIONS] User ID: ${req.user.id} -> Found ${sections?.length || 0} sections`);
 
     const formattedSections = (sections || []).map(s => ({
       _id: String(s.id),

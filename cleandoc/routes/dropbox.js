@@ -44,12 +44,22 @@ function detectFileType(file) {
   return "other";
 }
 
+const ACADEMIC_STOP_WORDS = new Set([
+  "practical", "practicals", "prac", "assignment", "assignments", "asgn",
+  "notes", "note", "lab", "experiment", "exp", "file", "files", "report",
+  "reports", "doc", "docx", "pdf", "code", "submission", "manual"
+]);
+
 /* ── Dynamic auto-sort: match filename against user's sections ─── */
-async function detectSection(userId, fileName) {
-  const { data: sections } = await supabase
-    .from("sections")
-    .select("*")
-    .eq("user_id", userId);
+async function detectSection(userId, fileName, preFetchedSections = null) {
+  let sections = preFetchedSections;
+  if (!sections) {
+    const { data } = await supabase
+      .from("sections")
+      .select("*")
+      .eq("user_id", userId);
+    sections = data || [];
+  }
 
   const normalized = normalizeText(fileName);
   let bestMatch = null;
@@ -59,7 +69,10 @@ async function detectSection(userId, fileName) {
     let score = 0;
 
     const normName = normalizeText(section.name);
-    const nameTokens = normName.split(" ").filter(t => t.length > 0);
+    const rawTokens = normName.split(" ").filter(t => t.length > 0);
+    const meaningfulTokens = rawTokens.filter(t => !ACADEMIC_STOP_WORDS.has(t) && t.length >= 2);
+    const nameTokens = meaningfulTokens.length > 0 ? meaningfulTokens : rawTokens;
+
     for (const token of nameTokens) {
       const pattern = new RegExp(`\\b${token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i");
       if (pattern.test(normalized)) {
@@ -172,8 +185,13 @@ router.post("/upload", upload.array("files"), async (req, res) => {
   }
 
   try {
+    const { data: userSections } = await supabase
+      .from("sections")
+      .select("*")
+      .eq("user_id", req.user.id);
+
     const documents = await Promise.all(files.map(async file => {
-      const { sectionId, sectionName } = await detectSection(req.user.id, file.originalname);
+      const { sectionId, sectionName } = await detectSection(req.user.id, file.originalname, userSections);
       const { storagePath, storedName } = await uploadToSupabase(req.user.id, file);
 
       const { data: doc, error: insertError } = await supabase
@@ -292,11 +310,19 @@ router.put("/files/:id", async (req, res) => {
 
     // Handle rename
     if (typeof req.body?.displayName === "string") {
-      const trimmed = req.body.displayName.trim();
+      let trimmed = req.body.displayName.trim();
       if (trimmed.length > 255) {
         return res.status(400).json({ status: "error", message: "Display name is too long" });
       }
-      displayName = trimmed || document.original_name;
+      if (trimmed) {
+        const originalExt = path.extname(String(document.original_name || "")).toLowerCase();
+        if (originalExt && !trimmed.toLowerCase().endsWith(originalExt)) {
+          trimmed = `${trimmed}${originalExt}`;
+        }
+        displayName = trimmed;
+      } else {
+        displayName = document.original_name;
+      }
     }
 
     // Handle move to section
@@ -467,22 +493,27 @@ router.get("/files/:id/view", async (req, res) => {
       }
     }
 
-    const { data: publicUrlData } = supabase.storage.from(BUCKET_NAME).getPublicUrl(document.storage_path);
-    const { data, error } = await supabase.storage.from(BUCKET_NAME).download(document.storage_path);
+    // Fast direct URL redirect via Supabase Storage
+    const { data: signedData } = await supabase.storage.from(BUCKET_NAME).createSignedUrl(document.storage_path, 3600);
+    if (signedData?.signedUrl) {
+      return res.redirect(302, signedData.signedUrl);
+    }
 
+    const { data: publicUrlData } = supabase.storage.from(BUCKET_NAME).getPublicUrl(document.storage_path);
+    if (publicUrlData?.publicUrl) {
+      return res.redirect(302, publicUrlData.publicUrl);
+    }
+
+    // Fallback: server download stream
+    const { data, error } = await supabase.storage.from(BUCKET_NAME).download(document.storage_path);
     if (error || !data) {
-      if (publicUrlData?.publicUrl) {
-        return res.redirect(publicUrlData.publicUrl);
-      }
       return res.status(404).json({ status: "error", message: "File not found in storage" });
     }
 
     const arrayBuffer = await data.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
-
     const extension = path.extname(String(document.original_name || "")).toLowerCase();
     let contentType = document.mime_type || "application/octet-stream";
-
     if ([".c", ".cpp", ".h", ".hpp", ".java", ".py", ".js", ".html", ".css", ".txt", ".json", ".md"].includes(extension)) {
       contentType = "text/plain; charset=utf-8";
     }
@@ -521,13 +552,24 @@ router.get("/files/:id/download", async (req, res) => {
       }
     }
 
-    const { data, error } = await supabase.storage.from(BUCKET_NAME).download(document.storage_path);
+    // Fast direct signed URL download redirect via Supabase Storage
+    const downloadName = document.display_name || document.original_name;
+    const { data: signedData } = await supabase.storage.from(BUCKET_NAME).createSignedUrl(document.storage_path, 3600, {
+      download: downloadName
+    });
 
+    if (signedData?.signedUrl) {
+      return res.redirect(302, signedData.signedUrl);
+    }
+
+    const { data: publicUrlData } = supabase.storage.from(BUCKET_NAME).getPublicUrl(document.storage_path);
+    if (publicUrlData?.publicUrl) {
+      return res.redirect(302, publicUrlData.publicUrl);
+    }
+
+    // Fallback: server download stream
+    const { data, error } = await supabase.storage.from(BUCKET_NAME).download(document.storage_path);
     if (error || !data) {
-      const { data: publicUrlData } = supabase.storage.from(BUCKET_NAME).getPublicUrl(document.storage_path);
-      if (publicUrlData?.publicUrl) {
-        return res.redirect(publicUrlData.publicUrl);
-      }
       return res.status(404).json({ status: "error", message: "File not found in storage" });
     }
 
@@ -535,7 +577,7 @@ router.get("/files/:id/download", async (req, res) => {
     const buffer = Buffer.from(arrayBuffer);
 
     res.setHeader("Content-Type", document.mime_type || "application/octet-stream");
-    res.setHeader("Content-Disposition", `attachment; filename="${encodeURIComponent(document.display_name || document.original_name)}"`);
+    res.setHeader("Content-Disposition", `attachment; filename="${encodeURIComponent(downloadName)}"`);
     return res.send(buffer);
   } catch (error) {
     console.error("Dropbox download error:", error);

@@ -44,6 +44,12 @@ function detectFileType(file) {
   return "other";
 }
 
+const ACADEMIC_STOP_WORDS = new Set([
+  "practical", "practicals", "prac", "assignment", "assignments", "asgn",
+  "notes", "note", "lab", "experiment", "exp", "file", "files", "report",
+  "reports", "doc", "docx", "pdf", "code", "submission", "manual"
+]);
+
 /* ── Dynamic auto-sort: match filename against user's sections ─── */
 async function detectSection(userId, fileName, preFetchedSections = null) {
   let sections = preFetchedSections;
@@ -63,7 +69,10 @@ async function detectSection(userId, fileName, preFetchedSections = null) {
     let score = 0;
 
     const normName = normalizeText(section.name);
-    const nameTokens = normName.split(" ").filter(t => t.length > 0);
+    const rawTokens = normName.split(" ").filter(t => t.length > 0);
+    const meaningfulTokens = rawTokens.filter(t => !ACADEMIC_STOP_WORDS.has(t) && t.length >= 2);
+    const nameTokens = meaningfulTokens.length > 0 ? meaningfulTokens : rawTokens;
+
     for (const token of nameTokens) {
       const pattern = new RegExp(`\\b${token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i");
       if (pattern.test(normalized)) {
@@ -301,11 +310,19 @@ router.put("/files/:id", async (req, res) => {
 
     // Handle rename
     if (typeof req.body?.displayName === "string") {
-      const trimmed = req.body.displayName.trim();
+      let trimmed = req.body.displayName.trim();
       if (trimmed.length > 255) {
         return res.status(400).json({ status: "error", message: "Display name is too long" });
       }
-      displayName = trimmed || document.original_name;
+      if (trimmed) {
+        const originalExt = path.extname(String(document.original_name || "")).toLowerCase();
+        if (originalExt && !trimmed.toLowerCase().endsWith(originalExt)) {
+          trimmed = `${trimmed}${originalExt}`;
+        }
+        displayName = trimmed;
+      } else {
+        displayName = document.original_name;
+      }
     }
 
     // Handle move to section

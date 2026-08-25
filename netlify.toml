@@ -33,6 +33,16 @@
   status = 200
 
 [[redirects]]
+  from = "/dashboard"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/app"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
   from = "/api"
   to = "https://cleandoc-backend-usjtqd-f786fd-65-0-185-238.sslip.io/api"
   status = 200

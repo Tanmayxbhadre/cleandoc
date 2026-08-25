@@ -474,6 +474,10 @@ app.get("/reset-password", (req, res) => {
   res.sendFile(path.join(__dirname, "..", "reset-password.html"));
 });
 
+app.get(["/dashboard", "/app"], (req, res) => {
+  res.sendFile(path.join(__dirname, "..", "index.html"));
+});
+
 app.get("/api", (req, res) => {
   res.json({
     status: "success",
@@ -517,7 +521,7 @@ app.use((error, req, res, next) => {
     if (error.code === "LIMIT_FILE_SIZE") {
       return res.status(400).json({
         status: "error",
-        message: "File size must be 10MB or smaller"
+        message: "File size must be 25MB or smaller"
       });
     }
 
