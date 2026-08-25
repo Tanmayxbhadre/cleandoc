@@ -93,63 +93,49 @@ async function handleSignup(req, res) {
       }
     });
 
-    let user = data?.user;
-    let session = data?.session;
+    let user = null;
+    let session = null;
 
-    if (error) {
-      console.error("Supabase Auth signUp error:", error);
-      const isAlreadyRegistered = error.message && error.message.toLowerCase().includes("already registered");
-      const isRateLimit = error.message && error.message.toLowerCase().includes("rate limit");
+    // Create user with admin API to ensure email is auto-confirmed and avoids confirmation hurdles
+    const { data: createData, error: createError } = await supabase.auth.admin.createUser({
+      email,
+      password,
+      email_confirm: true,
+      user_metadata: { name }
+    });
+
+    if (createError) {
+      console.error("Supabase Auth createUser error:", createError);
+      const isAlreadyRegistered = createError.message && (
+        createError.message.toLowerCase().includes("already registered") ||
+        createError.message.toLowerCase().includes("already been registered") ||
+        createError.message.toLowerCase().includes("user already exists")
+      );
 
       if (isAlreadyRegistered) {
         return res.status(409).json({
           status: "error",
-          message: "An account with this email already exists"
+          message: "An account with this email already exists. Please log in instead."
         });
       }
 
-      // If hit email sending rate limit, fallback to admin user creation (bypasses email confirmation)
-      if (isRateLimit) {
-        console.log("[CLEANDOC] Rate limit hit on signUp email, attempting admin.createUser fallback...");
-        const { data: adminData, error: adminError } = await supabase.auth.admin.createUser({
-          email,
-          password,
-          email_confirm: true,
-          user_metadata: { name }
-        });
-
-        if (!adminError && adminData?.user) {
-          user = adminData.user;
-          // Sign in to generate valid session token for client
-          const { data: loginData } = await authClient.auth.signInWithPassword({ email, password });
-          session = loginData?.session || null;
-        } else {
-          console.error("Admin user creation fallback error:", adminError);
-          return res.status(429).json({
-            status: "error",
-            message: "Email rate limit exceeded by Supabase. You can disable 'Confirm email' in Supabase Dashboard (Auth > Settings) or try again later."
-          });
-        }
-      } else {
-        return res.status(400).json({
-          status: "error",
-          message: error.message || "Failed to create user account"
-        });
-      }
-    }
-
-    if (!user) {
-      return res.status(500).json({
+      return res.status(400).json({
         status: "error",
-        message: "Failed to create user account with Supabase Auth"
+        message: createError.message || "Failed to create user account"
       });
     }
+
+    user = createData.user;
+
+    // Sign in immediately to create valid session token for client
+    const { data: loginData } = await authClient.auth.signInWithPassword({ email, password });
+    session = loginData?.session || null;
 
     const sanitizedUser = sanitizeUser(user, name);
 
     return res.status(201).json({
       status: "success",
-      message: session ? "Signup successful" : "Signup successful! Please check your email if confirmation is required.",
+      message: "Signup successful",
       user: sanitizedUser,
       token: session ? session.access_token : null,
       session: session
@@ -213,6 +199,20 @@ async function handleLogin(req, res) {
       password
     });
 
+    // Auto-confirm if user was created without email confirmation
+    if (error && error.message && error.message.toLowerCase().includes("email not confirmed")) {
+      const { data: list } = await supabase.auth.admin.listUsers();
+      const unconfirmedUser = list?.users?.find(u => u.email === email);
+      if (unconfirmedUser) {
+        await supabase.auth.admin.updateUserById(unconfirmedUser.id, { email_confirm: true });
+        const retry = await authClient.auth.signInWithPassword({ email, password });
+        if (retry.data?.session) {
+          data = retry.data;
+          error = null;
+        }
+      }
+    }
+
     // Backward-compatibility check for legacy users in public.users table
     if (error || !data?.user || !data?.session) {
       const { data: legacyUser } = await supabase
@@ -239,7 +239,7 @@ async function handleLogin(req, res) {
               user_metadata: { name: legacyUser.name || "" }
             });
           } catch (createErr) {
-            await supabase.auth.admin.updateUserById(legacyUser.id, { password });
+            await supabase.auth.admin.updateUserById(legacyUser.id, { password, email_confirm: true });
           }
 
           const retryLogin = await authClient.auth.signInWithPassword({ email, password });
