@@ -393,13 +393,19 @@ async function handleResetPassword(req, res) {
 
 function handleGoogleAuthRedirect(req, res) {
   try {
-    const protocol = req.protocol || "http";
-    const host = req.get("host") || "localhost:3001";
-    const redirectTo = `${protocol}://${host}/index.html`;
+    const referer = req.get("referer") || "";
+    const host = req.get("x-forwarded-host") || req.get("host") || "";
+    let origin = "https://cleandoc.netlify.app";
 
+    if (referer.includes("localhost") || host.includes("localhost")) {
+      origin = "http://localhost:3001";
+    }
+
+    const redirectTo = `${origin}/index.html`;
     const supabaseUrl = process.env.SUPABASE_URL || "https://xzhpduhbcbujziblbyhu.supabase.co";
     const authUrl = `${supabaseUrl}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(redirectTo)}`;
 
+    console.log(`[CLEANDOC] Initiating Google OAuth -> Redirecting to: ${redirectTo}`);
     return res.redirect(authUrl);
   } catch (error) {
     console.error("Google auth redirect error:", error);
