@@ -85,14 +85,6 @@ async function handleSignup(req, res) {
       });
     }
 
-    const { data, error } = await authClient.auth.signUp({
-      email,
-      password,
-      options: {
-        data: { name }
-      }
-    });
-
     let user = null;
     let session = null;
 
