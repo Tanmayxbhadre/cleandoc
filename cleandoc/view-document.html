@@ -5,10 +5,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CleanDoc — Document Viewer</title>
+  <meta name="robots" content="noindex, nofollow">
   <link rel="icon" type="image/svg+xml" href="assets/cleandoc-logo-v3.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  </noscript>
 
   <!-- JSZip dependency for docx-preview -->
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
@@ -33,7 +38,7 @@
       --text: #e6edf3;
       --muted: #8b949e;
       --indigo: #4f46e5;
-      --indigo-lt: #6366f1;
+      --indigo-lt: #7c7cf8;
       --indigo-bg: rgba(79, 79, 229, 0.15);
       --green: #10b981;
       --red: #ef4444;
@@ -297,6 +302,21 @@
       .docx-wrapper>section.docx {
         padding: 25px 20px !important;
         border-radius: 4px !important;
+      }
+    }
+
+    /* Focus visibility */
+    :focus-visible {
+      outline: 2px solid #7c7cf8;
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
       }
     }
   </style>

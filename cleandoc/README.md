@@ -1,67 +1,170 @@
+<div align="center">
+
 # CleanDoc
 
-CleanDoc is a simple, modern document organization system.
+### A student-focused platform for organizing college practical files, assignments, notes, and study documents.
 
-## Overview
-CleanDoc allows users to:
-1. **Sign Up & Log In**: Access a personal dashboard.
-2. **Global Upload (Auto-Sort)**: Drop multiple files to auto-organize them into sections based on section names and aliases.
-3. **Section Dropboxes**: Upload files directly into specific sections without auto-detection.
-4. **Section Management**: Create, rename, and delete sections with custom aliases.
-5. **File Management**: View, download, rename, move between sections, and delete files with ease.
+[![Node.js](https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=flat-square&logo=supabase&logoColor=white)](https://supabase.com/)
+[![Netlify](https://img.shields.io/badge/Netlify-00C7B7?style=flat-square&logo=netlify&logoColor=white)](https://cleandoc.netlify.app/)
+[![Hostinger](https://img.shields.io/badge/Hostinger_SMTP-673DE6?style=flat-square&logo=hostinger&logoColor=white)](https://createwithtanmay.in/)
 
-## Technology Stack
-- **Backend**: Node.js, Express, MongoDB (Mongoose), Multer
-- **Frontend**: HTML5, Vanilla JavaScript, CSS3 (Mobile responsive)
+**[Live Demo](https://cleandoc.netlify.app/)** · **[Portfolio](https://www.createwithtanmay.in/)**
 
-## Running Locally
+</div>
+
+---
+
+## The Problem
+
+College students accumulate dozens of practical files, PDFs, assignment submissions, lab reports, and code files scattered across their devices. Finding a specific practical from weeks ago often means digging through cluttered Downloads or desktop folders.
+
+CleanDoc replaces that with a single organized workspace: named subject sections, intelligent auto-routing by filename, and a fast interface for viewing, managing, and downloading everything.
+
+---
+
+## What It Does
+
+CleanDoc is a personal document management system tailored for students:
+1. **Subject Sections**: Create dedicated sections like `JAVA practicals`, `Operating System`, `Data Structures`, etc.
+2. **Dynamic Auto-Sort**: Drop one or multiple files at once. CleanDoc analyzes filenames and automatically routes them into the best matching section based on section names and custom aliases.
+3. **Unsorted Inbox**: Any unclassified files land in an Unsorted section, ready to be manually placed.
+4. **Practical Number Sorting**: Practical files (e.g. `P1`, `Practical No 5A`, `Practical No 6`) are naturally sorted numerically rather than basic alphabetical sorting.
+
+---
+
+## Features
+
+### 📂 Intelligent Section Organization
+- Create, rename, and delete custom subject sections.
+- Define custom aliases per section (e.g., `OS` or `operating-system` for `Operating Systems`).
+- Case-insensitive matching that normalizes hyphens, underscores, and spacing.
+
+### ⚡ Auto-Sort & Batch Uploads
+- Global drag-and-drop zone for bulk file uploads.
+- Auto-routing assigns each document to its matching subject section.
+- Direct Section Dropboxes to upload directly into a chosen folder.
+
+### 📄 Document Management
+- In-browser file preview for supported text, code, and images.
+- Fast direct downloads via Supabase Storage signed URLs.
+- Rename files and easily move files between sections.
+- Delete single files or clear workspace files with one click.
+
+### 🔐 Secure Supabase Authentication
+- Native Supabase Auth with JWT session management.
+- Instant auto-confirmed signups with automatic login.
+- 100% email-based Password Reset flow via **Hostinger Custom SMTP** (`admin@createwithtanmay.in`).
+- Complete user isolation — each user only accesses their private documents and sections.
+
+---
+
+## Supported File Types
+
+| Type | Extensions |
+|---|---|
+| **Documents** | `.doc`, `.docx`, `.pdf` |
+| **Images** | `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp` |
+| **Code** | `.c`, `.cpp`, `.h`, `.hpp`, `.java`, `.py`, `.js`, `.html`, `.css`, `.txt` |
+| **Archives** | `.zip` |
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| **Frontend** | HTML5, Vanilla JavaScript, CSS3 |
+| **Backend** | Node.js, Express.js |
+| **Database** | Supabase Postgres |
+| **File Storage** | Supabase Storage (Buckets) |
+| **Authentication** | Supabase Auth (JWT) |
+| **Email / SMTP** | Hostinger Custom SMTP (`admin@createwithtanmay.in`) |
+| **File Handling** | Multer |
+| **Frontend Deployment** | Netlify |
+| **Backend Deployment** | Dokploy / VPS / Docker |
+
+---
+
+## Project Structure
+
+```
+cleandoc/
+├── script/
+│   ├── server.js              # Express API server & routes
+│   ├── login.js               # Client-side login handler
+│   ├── signup.js              # Client-side signup handler
+│   ├── forgot-password.js     # Client-side forgot password handler
+│   └── reset-password.js      # Client-side reset password handler
+├── routes/
+│   ├── dropbox.js             # Uploads, auto-sorting, and document management
+│   └── sections.js            # Section CRUD operations
+├── middleware/
+│   └── requireAuthenticatedUser.js  # JWT session authentication middleware
+├── utils/
+│   ├── supabase.js            # Supabase admin and database client
+│   └── sessionToken.js        # Helper utilities
+├── index.html                 # Main CleanDoc student dashboard
+├── home.html                  # Landing page
+├── login.html                 # Sign In page
+├── signup.html                # Sign Up page
+├── forgot-password.html       # Request password reset page
+├── reset-password.html        # Set new password page
+└── netlify.toml               # Netlify routing and API proxy configuration
+```
+
+---
+
+## Local Development
+
+### 1. Prerequisites
+- Node.js 18+
+- A Supabase Project with `sections` and `uploaded_documents` tables
+- A Supabase Storage bucket (default: `cleandoc-files`)
+
+### 2. Installation
 
 ```bash
+git clone https://github.com/Tanmayxbhadre/cleandoc.git
+cd cleandoc
 npm install
-npm run dev
 ```
 
-App will run at `http://localhost:3001`.
+### 3. Environment Setup
 
-## Public Deployment
+Create a `.env` file in the root directory:
 
-CleanDoc has two parts:
-
-1. Frontend pages hosted on Netlify
-2. Node/Express backend hosted on Railway, Render, or another Node server
-
-Netlify alone cannot run the Express server, MongoDB login/signup routes, or persistent file uploads.
-
-### Backend setup
-
-Deploy this same repository to a Node backend host such as Railway or Render.
-
-Set these environment variables on the backend host:
-
-```text
-MONGODB_URI=your_mongodb_connection_string
-SESSION_SECRET=any_long_random_secret
+```env
 PORT=3001
+SUPABASE_URL=https://your-project.supabase.co
+SUPABASE_KEY=your-supabase-service-role-key
+SUPABASE_BUCKET=cleandoc-files
 ```
 
-The backend must respond at:
+### 4. Start the Application
 
-```text
-https://your-backend-url/api
+```bash
+# Start backend server
+node script/server.js
 ```
 
-### Netlify setup
+Open `http://localhost:3001` in your browser.
 
-After the backend is deployed, update `netlify.toml` and replace:
+---
 
-```text
-https://study-mate-production-9634.up.railway.app
-```
+## Deployment
 
-with your current backend URL.
+* **Frontend (Netlify)**: Deploys static HTML, JS, and CSS. The `netlify.toml` file automatically proxies `/api/*` requests to the live backend server.
+* **Backend (Dokploy / VPS / Cloud)**: Runs the Express server container on port `3001` with environment variables configured in the hosting dashboard.
 
-Then push to GitHub. Netlify will redeploy the frontend and proxy `/api/*` requests to the backend.
+---
 
-### Common issue
+## Contributing
 
-If login/signup works locally but not on Netlify, the backend URL in `netlify.toml` is usually wrong, offline, or missing `MONGODB_URI`.
+Pull requests and issues are welcome! Feel free to open an issue for bug reports or feature requests.
+
+---
+
+<div align="center">
+<sub>Made with ❤️ by <a href="https://www.createwithtanmay.in/">Tanmay Bhadre</a></sub>
+</div>

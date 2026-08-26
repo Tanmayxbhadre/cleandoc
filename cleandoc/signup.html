@@ -4,214 +4,665 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CleanDoc — Sign Up</title>
+  <meta name="robots" content="noindex, nofollow">
   <link rel="icon" type="image/svg+xml" href="assets/cleandoc-logo-v3.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  </noscript>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background: #0d1117;
-      color: #e6edf3;
+      background: #0a0c10;
+      color: #e5e7eb;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 1.5rem;
+      padding: 1.5rem 1rem;
       -webkit-font-smoothing: antialiased;
     }
+
+    .auth-container {
+      width: 100%;
+      max-width: 1024px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: 1fr 400px;
+      gap: 4rem;
+      align-items: center;
+    }
+
+    /* Left brand panel */
+    .brand-side-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-right: 1rem;
+    }
+
+    .panel-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 2rem;
+    }
+
+    .panel-brand img {
+      width: 32px;
+      height: 32px;
+    }
+
+    .panel-brand span {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #f3f4f6;
+      letter-spacing: -0.02em;
+    }
+
+    .panel-title {
+      font-size: 2.25rem;
+      font-weight: 700;
+      line-height: 1.2;
+      color: #f9fafb;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.75rem;
+    }
+
+    .panel-subtitle {
+      font-size: 1rem;
+      line-height: 1.6;
+      color: #9ca3af;
+      margin-bottom: 2rem;
+      max-width: 400px;
+    }
+
+    .feature-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.875rem;
+      color: #d1d5db;
+      font-weight: 500;
+    }
+
+    .feature-item svg {
+      flex-shrink: 0;
+      color: #4f46e5;
+    }
+
+    /* Auth card */
     .auth-card {
       width: 100%;
-      max-width: 400px;
-      background: #161b22;
-      border: 1px solid #30363d;
-      border-radius: 14px;
-      padding: 2.25rem 2rem;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+      background: #111318;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 12px;
+      padding: 2rem 1.75rem;
     }
-    .brand-icon {
-      width: 56px; height: 56px;
-      display: flex; align-items: center; justify-content: center;
-      margin: 0 auto 1.25rem;
+
+    .compact-brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
     }
-    .brand-icon img {
-      width: 100%; height: 100%;
-      object-fit: contain;
+
+    .card-logo {
+      width: 28px;
+      height: 28px;
     }
-    h2 {
-      font-size: 1.4rem;
+
+    .card-brand-name {
+      font-size: 1rem;
       font-weight: 700;
-      text-align: center;
-      margin-bottom: 0.35rem;
+      color: #f3f4f6;
+      letter-spacing: -0.01em;
     }
+
+    .auth-header {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .auth-header h2 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #f9fafb;
+      letter-spacing: -0.01em;
+      margin-bottom: 0.25rem;
+    }
+
     .tagline {
-      font-size: 0.85rem;
-      color: #8b949e;
-      text-align: center;
-      margin-bottom: 1.75rem;
+      font-size: 0.875rem;
+      color: #9ca3af;
     }
+
     .form-group {
       margin-bottom: 1.1rem;
     }
+
     label {
       display: block;
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: #8b949e;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: #d1d5db;
       margin-bottom: 0.35rem;
     }
+
+    .input-icon-wrapper {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-icon-wrapper .input-icon {
+      position: absolute;
+      left: 0.85rem;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      color: #6b7280;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1;
+    }
+
+    .input-icon-wrapper input {
+      padding-left: 2.6rem;
+    }
+
     input {
       width: 100%;
-      background: #0d1117;
-      border: 1px solid #30363d;
+      background: #0a0c10;
+      border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 8px;
-      padding: 0.7rem 0.875rem;
-      color: #e6edf3;
-      font-size: 0.875rem;
+      padding: 0.65rem 0.9rem;
+      color: #f9fafb;
+      font-size: 0.9375rem;
+      min-height: 44px;
       font-family: inherit;
-      outline: none;
-      transition: border-color 0.15s;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
+
+    input::placeholder {
+      color: #4b5563;
+    }
+
+    input:hover {
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+
     input:focus {
+      outline: none;
       border-color: #4f46e5;
+      box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.15);
     }
+
+    /* Chrome/Safari autofill fix */
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover,
+    input:-webkit-autofill:focus,
+    input:-webkit-autofill:active {
+      -webkit-box-shadow: 0 0 0 1000px #0a0c10 inset !important;
+      -webkit-text-fill-color: #f9fafb !important;
+      caret-color: #f9fafb !important;
+      border-color: rgba(255, 255, 255, 0.1) !important;
+      transition: background-color 5000s ease-in-out 0s;
+    }
+
     .password-input-wrapper {
       position: relative;
       width: 100%;
     }
+
     .password-input-wrapper input {
+      padding-left: 2.6rem;
       padding-right: 2.75rem;
     }
+
     .toggle-password-btn {
       position: absolute;
-      right: 0.75rem;
+      right: 0.6rem;
       top: 50%;
       transform: translateY(-50%);
       background: transparent;
       border: none;
-      color: #8b949e;
+      color: #6b7280;
       cursor: pointer;
-      padding: 0.25rem;
+      padding: 0.3rem;
       display: flex;
       align-items: center;
       justify-content: center;
       border-radius: 4px;
-      transition: color 0.15s, background-color 0.15s;
+      transition: color 0.15s ease, background-color 0.15s ease;
     }
+
     .toggle-password-btn:hover {
-      color: #e6edf3;
-      background-color: rgba(255, 255, 255, 0.08);
+      color: #e5e7eb;
+      background-color: rgba(255, 255, 255, 0.05);
     }
+
     .toggle-password-btn:focus-visible {
       outline: 2px solid #4f46e5;
       outline-offset: 1px;
     }
+
+    .field-hint {
+      font-size: 0.75rem;
+      color: #6b7280;
+      margin-top: 0.35rem;
+      display: block;
+    }
+
+    .password-strength {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 0.5rem;
+    }
+
+    .strength-bar {
+      display: flex;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .bar-segment {
+      height: 4px;
+      flex: 1;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 2px;
+      transition: background-color 0.2s ease;
+    }
+
+    .strength-text {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #9ca3af;
+      min-width: 50px;
+      text-align: right;
+    }
+
+    .strength-weak .bar-segment:nth-child(1) { background: #ef4444; }
+    .strength-weak .strength-text { color: #fca5a5; }
+    .strength-good .bar-segment:nth-child(1),
+    .strength-good .bar-segment:nth-child(2),
+    .strength-good .bar-segment:nth-child(3) { background: #f59e0b; }
+    .strength-good .strength-text { color: #fcd34d; }
+    .strength-strong .bar-segment:nth-child(1),
+    .strength-strong .bar-segment:nth-child(2),
+    .strength-strong .bar-segment:nth-child(3),
+    .strength-strong .bar-segment:nth-child(4) { background: #10b981; }
+    .strength-strong .strength-text { color: #6ee7b7; }
+
     button[type="submit"] {
       width: 100%;
-      padding: 0.75rem;
+      min-height: 42px;
+      padding: 0.65rem 1.25rem;
       background: #4f46e5;
-      color: #fff;
+      color: #ffffff;
       border: none;
       border-radius: 8px;
-      font-size: 0.9rem;
-      font-weight: 600;
+      font-size: 0.9375rem;
+      font-weight: 500;
       font-family: inherit;
       cursor: pointer;
       margin-top: 0.5rem;
-      transition: background 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: background-color 0.15s ease;
     }
-    button[type="submit"]:hover {
+
+    button[type="submit"]:hover:not(:disabled) {
       background: #4338ca;
     }
+
+    button[type="submit"]:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
     button[type="submit"]:disabled {
       opacity: 0.6;
       cursor: not-allowed;
     }
-    #errorMsg {
-      font-size: 0.82rem;
-      text-align: center;
-      margin-top: 1rem;
-      min-height: 1.25rem;
+
+    .google-auth-btn {
+      width: 100%;
+      min-height: 42px;
+      padding: 0.65rem 1.25rem;
+      background: #11141b;
+      color: #f3f4f6;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      text-decoration: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+      margin-top: 0.75rem;
+      margin-bottom: 1.25rem;
     }
+
+    .google-auth-btn:hover {
+      background: #181c26;
+      border-color: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      margin: 1rem 0;
+      color: #4b5563;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+    }
+
+    .auth-divider::before,
+    .auth-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .auth-divider span {
+      padding: 0 0.75rem;
+    }
+
+    .btn-spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .terms-notice {
+      font-size: 0.75rem;
+      color: #6b7280;
+      text-align: center;
+      margin-top: 0.75rem;
+      line-height: 1.4;
+    }
+
+    .terms-notice .legal-text {
+      color: #9ca3af;
+      font-weight: 500;
+    }
+
+    #errorMsg {
+      font-size: 0.8125rem;
+      text-align: left;
+      margin-top: 0.75rem;
+      min-height: 0;
+      transition: all 0.2s ease;
+    }
+
+    #errorMsg:not(:empty) {
+      padding: 0.6rem 0.75rem;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      line-height: 1.4;
+    }
+
+    #errorMsg.error-box {
+      background: rgba(239, 68, 68, 0.08);
+      border: 1px solid rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+    }
+
+    #errorMsg.success-box {
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+    }
+
+    input.input-error {
+      border-color: #ef4444 !important;
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.12) !important;
+    }
+
     .auth-footer {
       text-align: center;
-      margin-top: 1.5rem;
-      font-size: 0.85rem;
-      color: #8b949e;
+      margin-top: 1.25rem;
+      padding-top: 1.1rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 0.875rem;
+      color: #9ca3af;
     }
+
     .auth-footer a {
-      color: #58a6ff;
+      color: #818cf8;
       text-decoration: none;
-      font-weight: 600;
+      font-weight: 500;
+      transition: color 0.15s ease;
     }
+
     .auth-footer a:hover {
+      color: #a5b4fc;
       text-decoration: underline;
     }
+
     .page-footer {
-      margin-top: 1.5rem;
+      margin-top: 2rem;
       text-align: center;
-      font-size: 0.85rem;
-      color: #8b949e;
+      font-size: 0.8125rem;
+      color: #4b5563;
     }
+
     .page-footer a {
-      color: #58a6ff;
+      color: #6b7280;
       text-decoration: underline;
-      font-weight: 600;
+      font-weight: 500;
+      transition: color 0.15s ease;
     }
+
     .page-footer a:hover {
-      opacity: 0.85;
+      color: #9ca3af;
+    }
+
+    /* Focus visibility */
+    :focus-visible {
+      outline: 2px solid #4f46e5;
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .auth-container {
+        grid-template-columns: 1fr;
+        max-width: 420px;
+        gap: 0;
+      }
+      .brand-side-panel {
+        display: none;
+      }
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 1rem;
+        justify-content: flex-start;
+        padding-top: 1.5rem;
+      }
+      .auth-card {
+        padding: 1.5rem 1.25rem;
+        border-radius: 10px;
+      }
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="auth-card">
-    <div class="brand-icon">
-      <img src="assets/cleandoc-logo-v3.svg" alt="CleanDoc Logo">
-    </div>
-    <h2>Create Account</h2>
-    <p class="tagline">Sign up to start organizing your documents</p>
+  <main id="main-content" style="display:contents">
+  <div class="auth-container">
+    <div class="brand-side-panel">
+      <div class="panel-brand">
+        <img src="assets/cleandoc-logo-v3.svg" alt="CleanDoc Logo">
+        <span>CleanDoc</span>
+      </div>
+      <h1 class="panel-title">Your college documents, finally organized.</h1>
+      <p class="panel-subtitle">Keep practicals, assignments, notes and important college files in one clean workspace.</p>
 
-    <form id="signupForm">
-      <div class="form-group">
-        <label for="name">Full Name</label>
-        <input type="text" id="name" name="name" placeholder="John Doe" autocomplete="name" required>
-      </div>
-      <div class="form-group">
-        <label for="email">Email Address</label>
-        <input type="email" id="email" name="email" placeholder="student@example.com" autocomplete="email" required>
-      </div>
-      <div class="form-group">
-        <label for="password">Password</label>
-        <div class="password-input-wrapper">
-          <input type="password" id="password" name="password" placeholder="At least 6 characters" autocomplete="new-password" required>
-          <button type="button" id="togglePassword" class="toggle-password-btn" aria-label="Show password" title="Show password">
-            <svg class="eye-icon eye-open" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
-              <circle cx="12" cy="12" r="3"/>
-            </svg>
-            <svg class="eye-icon eye-closed" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
-              <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/>
-              <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/>
-              <path d="M6.61 6.61A13.52 13.52 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/>
-              <line x1="2" x2="22" y1="2" y2="22"/>
-            </svg>
-          </button>
+      <div class="feature-list">
+        <div class="feature-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          <span>Keep your practical files organized</span>
+        </div>
+        <div class="feature-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          <span>Find documents faster</span>
+        </div>
+        <div class="feature-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          <span>Access everything in one place</span>
+        </div>
+        <div class="feature-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          <span>Built specifically for college students</span>
         </div>
       </div>
-      <button type="submit" id="signupButton">Sign Up</button>
-    </form>
-
-    <div id="errorMsg" aria-live="polite"></div>
-
-    <div class="auth-footer">
-      Already have an account? <a href="login.html">Sign In</a>
     </div>
-  </div>
+
+    <div class="auth-card">
+      <div class="compact-brand">
+        <img src="assets/cleandoc-logo-v3.svg" alt="CleanDoc Logo" class="card-logo">
+        <span class="card-brand-name">CleanDoc</span>
+      </div>
+      <div class="auth-header">
+        <h2>Create your CleanDoc account</h2>
+        <p class="tagline">Keep your college documents organized in one place.</p>
+      </div>
+
+      <a href="/api/auth/google" class="google-auth-btn">
+        <svg class="google-icon" width="18" height="18" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+          <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+          <path fill="#FBBC05" d="M5.84 14.1c-.22-.66-.35-1.36-.35-2.1s.13-1.44.35-2.1V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.62z"/>
+          <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+        </svg>
+        <span>Continue with Google</span>
+      </a>
+
+      <div class="auth-divider">
+        <span>OR</span>
+      </div>
+
+      <form id="signupForm">
+        <div class="form-group">
+          <label for="name">Full name</label>
+          <div class="input-icon-wrapper">
+            <span class="input-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </span>
+            <input type="text" id="name" name="name" placeholder="Enter your full name" autocomplete="name" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="email">Email address</label>
+          <div class="input-icon-wrapper">
+            <span class="input-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            </span>
+            <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <div class="password-input-wrapper input-icon-wrapper">
+            <span class="input-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </span>
+            <input type="password" id="password" name="password" placeholder="Create a password" autocomplete="new-password" required>
+            <button type="button" id="togglePassword" class="toggle-password-btn" aria-label="Show password" title="Show password">
+              <svg class="eye-icon eye-open" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              <svg class="eye-icon eye-closed" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+                <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/>
+                <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/>
+                <path d="M6.61 6.61A13.52 13.52 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/>
+                <line x1="2" x2="22" y1="2" y2="22"/>
+              </svg>
+            </button>
+          </div>
+          <div class="password-strength" id="passwordStrength" style="display: none;">
+            <div class="strength-bar">
+              <span class="bar-segment"></span>
+              <span class="bar-segment"></span>
+              <span class="bar-segment"></span>
+              <span class="bar-segment"></span>
+            </div>
+            <span class="strength-text" id="strengthText">Weak</span>
+          </div>
+          <span class="field-hint">At least 6 characters</span>
+        </div>
+
+        <div class="form-group">
+          <label for="confirmPassword">Confirm password</label>
+          <div class="password-input-wrapper input-icon-wrapper">
+            <span class="input-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </span>
+            <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Re-enter your password" autocomplete="new-password" required>
+          </div>
+        </div>
+        <button type="submit" id="signupButton">Create account</button>
+        <p class="terms-notice">By creating an account, you agree to our <span class="legal-text">Terms</span> and <span class="legal-text">Privacy Policy</span>.</p>
+      </form>
+
+      <div id="errorMsg" aria-live="polite"></div>
+
+      <div class="auth-footer">
+        Already have an account? <a href="login.html">Log in</a>
+      </div>
+    </div><!-- /.auth-card -->
+  </div><!-- /.auth-container -->
+  </main><!-- /#main-content -->
 
   <footer class="page-footer">
-    Made with ❤️ of <a href="https://www.createwithtanmay.in/" target="_blank" rel="noopener noreferrer">Tanmay</a>
+    Made with ❤️ by <a href="https://www.createwithtanmay.in/" target="_blank" rel="noopener noreferrer">Tanmay</a>
   </footer>
 
   <script src="script/signup.js"></script>

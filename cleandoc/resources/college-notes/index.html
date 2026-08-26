@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>College Notes & Study Materials | CleanDoc</title>
+  <meta name="description" content="Keep your college subject notes, lecture PDFs, Word documents, and revision files organized and easily accessible with CleanDoc.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://cleandoc.netlify.app/resources/college-notes/">
+  <meta name="theme-color" content="#0d1117">
+  <link rel="manifest" href="/site.webmanifest">
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="CleanDoc">
+  <meta property="og:title" content="College Notes & Study Materials | CleanDoc">
+  <meta property="og:description" content="Keep your college subject notes, lecture PDFs, Word documents, and revision files organized cleanly.">
+  <meta property="og:url" content="https://cleandoc.netlify.app/resources/college-notes/">
+  <meta property="og:image" content="https://cleandoc.netlify.app/og-preview.png">
+
+  <!-- Twitter / X -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="College Notes & Study Materials | CleanDoc">
+  <meta name="twitter:description" content="Keep your college subject notes, lecture PDFs, Word documents, and revision files organized cleanly.">
+  <meta name="twitter:image" content="https://cleandoc.netlify.app/og-preview.png">
+
+  <!-- Google Search Console & AdSense Verification -->
+  <meta name="google-site-verification" content="jHkMAkMk05fdB7Q_s4ICHRClitdcpHBicHdmaEfY8HU">
+  <meta name="google-adsense-account" content="ca-pub-9789060533471287">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9789060533471287" crossorigin="anonymous"></script>
+
+  <link rel="icon" type="image/svg+xml" href="/assets/cleandoc-logo-v3.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  </noscript>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0d1117; --bg2: #161b22; --border: #21262d; --text: #e6edf3;
+      --muted: #8b949e; --indigo: #4f46e5; --indigo-lt: #7c7cf8; --indigo-bg: rgba(79,70,229,0.12);
+    }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 900px; margin: 0 auto; padding: 0 1.25rem; }
+    
+    .navbar { position: sticky; top: 0; z-index: 100; background: rgba(13,17,23,0.85); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+    .navbar-inner { display: flex; align-items: center; justify-content: space-between; padding: 0.85rem 0; }
+    .nav-brand { display: flex; align-items: center; gap: 0.65rem; font-weight: 700; font-size: 1.05rem; }
+    .nav-brand-icon { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; }
+    .nav-brand-icon img { width: 100%; height: 100%; }
+    .nav-links { display: flex; align-items: center; gap: 1rem; }
+    .nav-link { font-size: 0.875rem; color: var(--muted); transition: color 0.15s; font-weight: 500; }
+    .nav-link:hover { color: var(--text); }
+    .btn-sm { font-size: 0.85rem; font-weight: 600; padding: 0.45rem 0.9rem; border-radius: 6px; background: var(--indigo); color: #fff; }
+
+    .breadcrumb { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; font-size: 0.825rem; color: var(--muted); margin: 1.5rem 0 0.5rem 0; }
+    .breadcrumb a { color: var(--indigo-lt); }
+    
+    .header-section { padding: 2rem 0 1.5rem 0; border-bottom: 1px solid var(--border); margin-bottom: 2rem; }
+    .badge { display: inline-block; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--indigo-lt); background: var(--indigo-bg); padding: 0.25rem 0.65rem; border-radius: 4px; margin-bottom: 0.75rem; border: 1px solid rgba(99,102,241,0.3); }
+    h1 { font-size: 2.1rem; font-weight: 800; letter-spacing: -0.025em; margin-bottom: 0.75rem; color: var(--text); }
+    .subtitle { font-size: 1.05rem; color: var(--muted); line-height: 1.6; }
+
+    .article-content { margin-bottom: 3rem; }
+    h2 { font-size: 1.4rem; font-weight: 700; margin: 2rem 0 1rem 0; color: var(--text); }
+    p { margin-bottom: 1.25rem; color: var(--muted); font-size: 0.975rem; }
+    ul { margin-left: 1.5rem; margin-bottom: 1.5rem; color: var(--muted); font-size: 0.975rem; }
+    li { margin-bottom: 0.5rem; }
+
+    .cta-banner { background: linear-gradient(135deg, rgba(79,70,229,0.15) 0%, rgba(16,185,129,0.1) 100%); border: 1px solid var(--indigo-lt); border-radius: 10px; padding: 2rem; text-align: center; margin: 3rem 0; }
+    .cta-banner h3 { font-size: 1.4rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .cta-banner p { color: var(--muted); margin-bottom: 1.25rem; }
+
+    footer { border-top: 1px solid var(--border); padding: 2rem 0; color: var(--muted); font-size: 0.85rem; text-align: center; }
+
+    /* Focus visibility */
+    :focus-visible {
+      outline: 2px solid #7c7cf8;
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+
+  <!-- Schema.org JSON-LD -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://cleandoc.netlify.app/" },
+          { "@type": "ListItem", "position": 2, "name": "Resources", "item": "https://cleandoc.netlify.app/resources/" },
+          { "@type": "ListItem", "position": 3, "name": "College Notes", "item": "https://cleandoc.netlify.app/resources/college-notes/" }
+        ]
+      },
+      {
+        "@type": "Article",
+        "headline": "College Notes & Subject Study Materials Guide",
+        "description": "Keep your college subject notes, lecture PDFs, Word documents, and revision files organized cleanly.",
+        "url": "https://cleandoc.netlify.app/resources/college-notes/",
+        "author": { "@type": "Organization", "name": "CleanDoc" }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="container navbar-inner">
+      <a href="/" class="nav-brand">
+        <span class="nav-brand-icon"><img src="/assets/cleandoc-logo-v3.svg" alt="CleanDoc Logo"></span>
+        CleanDoc
+      </a>
+      <div class="nav-links">
+        <a href="/" class="nav-link">Home</a>
+        <a href="/resources/" class="nav-link">Resources</a>
+        <a href="/about.html" class="nav-link">About</a>
+        <a href="/login.html" class="nav-link">Log In</a>
+        <a href="/signup.html" class="btn-sm">Get Started</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a> <span>/</span> <a href="/resources/">Resources</a> <span>/</span> <span aria-current="page">College Notes</span>
+    </nav>
+
+    <header class="header-section">
+      <span class="badge">Study Guide</span>
+      <h1>College Notes & Subject Materials</h1>
+      <p class="subtitle">Streamline your lecture notes, subject cheatsheets, reference slides, and revision documents in one place.</p>
+    </header>
+
+    <main class="article-content">
+      <h2>Organizing Subject Lecture Notes & Slides</h2>
+      <p>Whether you receive lecture slides in PDF form or write digital notes in Word (.docx), keeping notes organized by course subject saves hours during exam week.</p>
+
+      <h2>Key Benefits of Subject Note Organization</h2>
+      <ul>
+        <li><strong>Automatic Alias Classification:</strong> Configure custom aliases (e.g., <code>CS201</code>, <code>Python</code>, <code>DBMS</code>) to sort new note uploads instantly.</li>
+        <li><strong>Instant Document Preview:</strong> Read through lecture PDFs or DOCX files directly inside CleanDoc without opening external apps.</li>
+        <li><strong>Mobile Study Access:</strong> Access your college study files on your laptop or smartphone anytime.</li>
+      </ul>
+
+      <div class="cta-banner">
+        <h3>Streamline Your College Study Notes with CleanDoc</h3>
+        <p>Create free subject sections and store all your semester study notes in one spot.</p>
+        <a href="/signup.html" class="btn-sm" style="padding: 0.6rem 1.25rem; font-size: 0.95rem;">Start Organizing Free</a>
+      </div>
+    </main>
+  </div>
+
+  <footer>
+    <div class="container"><p><a href="/">Home</a> &nbsp;•&nbsp; <a href="/resources/">Resources</a> &nbsp;•&nbsp; <a href="/about.html">About CleanDoc</a> &nbsp;•&nbsp; &copy; 2026 CleanDoc. Organize College Notes, Practicals & Assignments effortlessly.</p></div>
+  </footer>
+
+</body>
+</html>

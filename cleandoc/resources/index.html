@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>College Study Resources & Practical Files | CleanDoc</title>
+  <meta name="description" content="Explore college practical files, BSc Computer Science study materials, code snippets, notes, and assignment organization guides with CleanDoc.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://cleandoc.netlify.app/resources/">
+  <meta name="theme-color" content="#0d1117">
+  <link rel="manifest" href="/site.webmanifest">
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="CleanDoc">
+  <meta property="og:title" content="College Study Resources & Practical Files | CleanDoc">
+  <meta property="og:description" content="Explore college practical files, BSc Computer Science study materials, code snippets, notes, and assignment guides.">
+  <meta property="og:url" content="https://cleandoc.netlify.app/resources/">
+  <meta property="og:image" content="https://cleandoc.netlify.app/og-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+
+  <!-- Twitter / X -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="College Study Resources & Practical Files | CleanDoc">
+  <meta name="twitter:description" content="Explore college practical files, BSc Computer Science study materials, code snippets, notes, and assignment guides.">
+  <!-- Google Search Console & AdSense Verification -->
+  <meta name="google-site-verification" content="jHkMAkMk05fdB7Q_s4ICHRClitdcpHBicHdmaEfY8HU">
+  <meta name="google-adsense-account" content="ca-pub-9789060533471287">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9789060533471287" crossorigin="anonymous"></script>
+
+  <link rel="icon" type="image/svg+xml" href="/assets/cleandoc-logo-v3.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  </noscript>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0d1117;
+      --bg2: #161b22;
+      --bg3: #1c2128;
+      --border: #21262d;
+      --border2: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e; --indigo: #4f46e5; --indigo-lt: #7c7cf8; --indigo-bg: rgba(79,70,229,0.12);
+      --green: #10b981;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 980px; margin: 0 auto; padding: 0 1.25rem; }
+    
+    /* Navbar */
+    .navbar {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(13,17,23,0.85); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .navbar-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.85rem 0;
+    }
+    .nav-brand { display: flex; align-items: center; gap: 0.65rem; font-weight: 700; font-size: 1.05rem; }
+    .nav-brand-icon { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; }
+    .nav-brand-icon img { width: 100%; height: 100%; }
+    .nav-links { display: flex; align-items: center; gap: 1rem; }
+    .nav-link { font-size: 0.875rem; color: var(--muted); transition: color 0.15s; font-weight: 500; }
+    .nav-link:hover { color: var(--text); }
+    .btn-sm { font-size: 0.85rem; font-weight: 600; padding: 0.45rem 0.9rem; border-radius: 6px; background: var(--indigo); color: #fff; }
+
+    /* Breadcrumbs */
+    .breadcrumb {
+      display: flex; align-items: center; gap: 0.5rem;
+      font-size: 0.825rem; color: var(--muted); margin: 1.5rem 0 0.5rem 0;
+    }
+    .breadcrumb a { color: var(--indigo-lt); }
+    .breadcrumb a:hover { text-decoration: underline; }
+
+    /* Hero */
+    .header-section { padding: 2.5rem 0 1.5rem 0; border-bottom: 1px solid var(--border); margin-bottom: 2rem; }
+    h1 { font-size: 2rem; font-weight: 800; letter-spacing: -0.025em; margin-bottom: 0.75rem; color: var(--text); }
+    .subtitle { font-size: 1.05rem; color: var(--muted); max-width: 720px; line-height: 1.6; }
+
+    /* Grid */
+    .resource-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.25rem; margin-bottom: 3rem;
+    }
+    .card {
+      background: var(--bg2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 1.5rem; transition: border-color 0.2s, transform 0.2s; display: flex; flex-direction: column;
+    }
+    .card:hover { border-color: var(--indigo-lt); transform: translateY(-2px); }
+    .card-tag { font-size: 0.725rem; font-weight: 700; text-transform: uppercase; color: var(--indigo-lt); margin-bottom: 0.5rem; }
+    .card-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .card-desc { font-size: 0.875rem; color: var(--muted); flex: 1; margin-bottom: 1rem; }
+    .card-link { font-size: 0.875rem; font-weight: 600; color: var(--indigo-lt); display: inline-flex; align-items: center; gap: 0.35rem; }
+
+    /* Content block */
+    .content-box {
+      background: var(--bg2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 2rem; margin-bottom: 2.5rem;
+    }
+    h2 { font-size: 1.35rem; font-weight: 700; margin-bottom: 1rem; color: var(--text); }
+    p { margin-bottom: 1rem; color: var(--muted); font-size: 0.95rem; }
+    ul { margin-left: 1.5rem; margin-bottom: 1.5rem; color: var(--muted); font-size: 0.95rem; }
+    li { margin-bottom: 0.4rem; }
+
+    /* Footer */
+    footer { border-top: 1px solid var(--border); padding: 2rem 0; color: var(--muted); font-size: 0.85rem; text-align: center; }
+
+    /* Focus visibility */
+    :focus-visible {
+      outline: 2px solid #7c7cf8;
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+
+  <!-- Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://cleandoc.netlify.app/" },
+      { "@type": "ListItem", "position": 2, "name": "Resources", "item": "https://cleandoc.netlify.app/resources/" }
+    ]
+  }
+  </script>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="container navbar-inner">
+      <a href="/" class="nav-brand">
+        <span class="nav-brand-icon">
+          <img src="/assets/cleandoc-logo-v3.svg" alt="CleanDoc Logo">
+        </span>
+        CleanDoc
+      </a>
+      <div class="nav-links">
+        <a href="/" class="nav-link">Home</a>
+        <a href="/resources/" class="nav-link" style="color:var(--text);font-weight:600">Resources</a>
+        <a href="/about.html" class="nav-link">About</a>
+        <a href="/login.html" class="nav-link">Log In</a>
+        <a href="/signup.html" class="btn-sm">Get Started</a>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main-content">
+  <div class="container">
+    <!-- Breadcrumbs -->
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>/</span>
+      <span aria-current="page">Resources</span>
+    </nav>
+
+    <!-- Header -->
+    <header class="header-section">
+      <h1>College Study Resources & Practical Files</h1>
+      <p class="subtitle">
+        Explore curated guides, computer science practical file structures, assignment organization tips, and document management strategies for college students.
+      </p>
+    </header>
+
+    <!-- Resource Cards Grid -->
+    <div class="resource-grid">
+      <article class="card">
+        <div class="card-tag">Computer Science</div>
+        <h2 class="card-title"><a href="/resources/bsc-computer-science-practical-files/">BSc Computer Science Practical Files</a></h2>
+        <p class="card-desc">Comprehensive guide to organizing BSc CS practical files for C, Python, Data Structures, DBMS, Java, Operating Systems, and Web Development.</p>
+        <a href="/resources/bsc-computer-science-practical-files/" class="card-link">View BSc CS Guide &rarr;</a>
+      </article>
+
+      <article class="card">
+        <div class="card-tag">Assignments</div>
+        <h2 class="card-title"><a href="/resources/college-assignments/">College Assignments & Study Resources</a></h2>
+        <p class="card-desc">Tips and structures for organizing college assignments, lab submissions, term papers, and project documentation in one clean place.</p>
+        <a href="/resources/college-assignments/" class="card-link">View Assignment Guide &rarr;</a>
+      </article>
+
+      <article class="card">
+        <div class="card-tag">Study Notes</div>
+        <h2 class="card-title"><a href="/resources/college-notes/">College Notes & Subject Materials</a></h2>
+        <p class="card-desc">Best practices for storing lecture notes, subject-wise PDFs, Word documents, and revision slides efficiently across semesters.</p>
+        <a href="/resources/college-notes/" class="card-link">View Notes Guide &rarr;</a>
+      </article>
+    </div>
+
+    <!-- Content Block -->
+    <section class="content-box">
+      <h2>Why Clean Study Document Organization Matters</h2>
+      <p>
+        During a college semester, students handle dozens of practical codes, lab manuals, assignment drafts, and lecture PDFs. Without a clear system, files get lost in crowded downloads folders under names like <code>final_v2.docx</code> or <code>practical_new.pdf</code>.
+      </p>
+      <p>CleanDoc helps you maintain a streamlined workflow:</p>
+      <ul>
+        <li><strong>Subject-Wise Auto Sorting:</strong> Group files by subject using automatic folder matching and keyword aliases.</li>
+        <li><strong>Numerical Practical Ordering:</strong> Keep practical files sorted logically (Practical 1, 2, 3... 10) instead of random upload dates.</li>
+        <li><strong>In-Browser Viewing:</strong> Preview DOCX documents, PDFs, images, and code files directly without cluttering your local storage.</li>
+      </ul>
+    </section>
+  </div>
+  </main><!-- /#main-content -->
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <p><a href="/">Home</a> &nbsp;•&nbsp; <a href="/about.html">About CleanDoc</a> &nbsp;•&nbsp; &copy; 2026 CleanDoc. Organize College Notes, Practicals & Assignments effortlessly.</p>
+    </div>
+  </footer>
+
+</body>
+</html>
