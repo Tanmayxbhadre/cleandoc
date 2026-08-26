@@ -2393,51 +2393,64 @@
         btnElement.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="spin" style="animation: spin 1s linear infinite;"><circle cx="12" cy="12" r="10" stroke-dasharray="32" stroke-dashoffset="10"/></svg><span class="btn-text">Sharing...</span>`;
 
         try {
-          const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth <= 768;
+          const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (window.innerWidth <= 768 && ('ontouchstart' in window || navigator.maxTouchPoints > 0));
           const shareUrl = window.location.origin + `/view-document.html?id=${encodeURIComponent(f.id)}`;
           const downloadUrlWithToken = f.downloadUrl ? `${f.downloadUrl}?token=${encodeURIComponent(token)}` : shareUrl;
           const shareMessage = `📄 ${f.displayName}\nShared from CleanDoc\n${shareUrl}`;
 
-          // CASE A — Native Web Share API with File Sharing support on Mobile
-          if (isMobile && navigator.share && navigator.canShare) {
+          // CASE 1 — Native File Share API on Mobile (Sends ACTUAL FILE directly into WhatsApp)
+          if (navigator.share && navigator.canShare) {
             try {
               const res = await fetch(downloadUrlWithToken);
               if (res.ok) {
                 const blob = await res.blob();
-                const fileObj = new File([blob], f.displayName || 'document', { type: blob.type || 'application/octet-stream' });
+                const ext = (f.displayName || '').split('.').pop().toLowerCase();
+                const mimeTypes = {
+                  pdf: 'application/pdf',
+                  doc: 'application/msword',
+                  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                  png: 'image/png',
+                  jpg: 'image/jpeg',
+                  jpeg: 'image/jpeg',
+                  gif: 'image/gif',
+                  webp: 'image/webp',
+                  txt: 'text/plain',
+                  zip: 'application/zip'
+                };
+                const fileType = blob.type && blob.type !== 'application/octet-stream' ? blob.type : (mimeTypes[ext] || 'application/octet-stream');
+                const fileObj = new File([blob], f.displayName || 'file', { type: fileType });
 
                 if (navigator.canShare({ files: [fileObj] })) {
                   await navigator.share({
                     files: [fileObj],
-                    title: f.displayName,
-                    text: shareMessage
+                    title: f.displayName
                   });
-                  showStatus('success', 'File ready to share');
+                  showStatus('success', 'File shared to WhatsApp');
                   autoHideStatus();
                   return;
                 }
               }
             } catch (err) {
               if (err.name === 'AbortError') {
-                // User cancelled native share sheet — normal behavior
+                // User cancelled share sheet — normal behavior
                 return;
               }
-              console.warn('[CleanDoc] Native file share unavailable, using URL fallback:', err);
+              console.warn('[CleanDoc] Native file share unavailable, using direct WhatsApp launch:', err);
             }
           }
 
-          // CASE B & C — WhatsApp App / WhatsApp Web fallback with secure link
+          // CASE 2 — Direct WhatsApp App Launch (NO popup blocker prompt!)
           const encodedText = encodeURIComponent(shareMessage);
-          const waUrl = isMobile 
-            ? `https://api.whatsapp.com/send?text=${encodedText}` 
-            : `https://web.whatsapp.com/send?text=${encodedText}`;
-
-          window.open(waUrl, '_blank', 'noopener,noreferrer');
+          if (isMobile) {
+            window.location.href = `whatsapp://send?text=${encodedText}`;
+          } else {
+            window.open(`https://web.whatsapp.com/send?text=${encodedText}`, '_blank', 'noopener,noreferrer');
+          }
           showStatus('success', 'Opening WhatsApp...');
           autoHideStatus();
         } catch (err) {
           console.error('[CleanDoc] Share error:', err);
-          showStatus('error', 'Unable to prepare file for sharing');
+          showStatus('error', 'Unable to share file');
         } finally {
           btnElement.dataset.sharing = 'false';
           btnElement.innerHTML = originalHtml;
