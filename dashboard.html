@@ -2390,67 +2390,91 @@
 
         btnElement.dataset.sharing = 'true';
         const originalHtml = btnElement.innerHTML;
-        btnElement.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="spin" style="animation: spin 1s linear infinite;"><circle cx="12" cy="12" r="10" stroke-dasharray="32" stroke-dashoffset="10"/></svg><span class="btn-text">Sharing...</span>`;
+        btnElement.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="spin" style="animation: spin 1s linear infinite;"><circle cx="12" cy="12" r="10" stroke-dasharray="32" stroke-dashoffset="10"/></svg><span class="btn-text">Preparing File...</span>`;
 
         try {
           const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (window.innerWidth <= 768 && ('ontouchstart' in window || navigator.maxTouchPoints > 0));
           const shareUrl = window.location.origin + `/view-document.html?id=${encodeURIComponent(f.id)}`;
           const downloadUrlWithToken = f.downloadUrl ? `${f.downloadUrl}?token=${encodeURIComponent(token)}` : shareUrl;
-          const shareMessage = `📄 ${f.displayName}\nShared from CleanDoc\n${shareUrl}`;
 
-          // CASE 1 — Native File Share API on Mobile (Sends ACTUAL FILE directly into WhatsApp)
-          if (navigator.share && navigator.canShare) {
+          // 1. Download actual file blob from backend/storage
+          const res = await fetch(downloadUrlWithToken);
+          if (!res.ok) throw new Error('File download failed');
+
+          const blob = await res.blob();
+          const ext = (f.displayName || '').split('.').pop().toLowerCase();
+          const mimeTypes = {
+            pdf: 'application/pdf',
+            doc: 'application/msword',
+            docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            png: 'image/png',
+            jpg: 'image/jpeg',
+            jpeg: 'image/jpeg',
+            gif: 'image/gif',
+            webp: 'image/webp',
+            txt: 'text/plain',
+            zip: 'application/zip'
+          };
+          const fileType = blob.type && blob.type !== 'application/octet-stream' ? blob.type : (mimeTypes[ext] || 'application/octet-stream');
+          const fileObj = new File([blob], f.displayName || 'file', { type: fileType });
+
+          // 2. Try native Web Share API with actual File object (Mobile OS Share Sheet -> WhatsApp File Attachment)
+          let sharedViaNative = false;
+          if (navigator.share) {
             try {
-              const res = await fetch(downloadUrlWithToken);
-              if (res.ok) {
-                const blob = await res.blob();
-                const ext = (f.displayName || '').split('.').pop().toLowerCase();
-                const mimeTypes = {
-                  pdf: 'application/pdf',
-                  doc: 'application/msword',
-                  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-                  png: 'image/png',
-                  jpg: 'image/jpeg',
-                  jpeg: 'image/jpeg',
-                  gif: 'image/gif',
-                  webp: 'image/webp',
-                  txt: 'text/plain',
-                  zip: 'application/zip'
-                };
-                const fileType = blob.type && blob.type !== 'application/octet-stream' ? blob.type : (mimeTypes[ext] || 'application/octet-stream');
-                const fileObj = new File([blob], f.displayName || 'file', { type: fileType });
+              let canShareFiles = false;
+              if (typeof navigator.canShare === 'function') {
+                canShareFiles = navigator.canShare({ files: [fileObj] });
+              } else {
+                canShareFiles = true;
+              }
 
-                if (navigator.canShare({ files: [fileObj] })) {
-                  await navigator.share({
-                    files: [fileObj],
-                    title: f.displayName
-                  });
-                  showStatus('success', 'File shared to WhatsApp');
-                  autoHideStatus();
-                  return;
-                }
+              if (canShareFiles) {
+                await navigator.share({
+                  files: [fileObj],
+                  title: f.displayName
+                });
+                sharedViaNative = true;
+                showStatus('success', 'File attached & shared to WhatsApp!');
+                autoHideStatus();
+                return;
               }
             } catch (err) {
               if (err.name === 'AbortError') {
                 // User cancelled share sheet — normal behavior
                 return;
               }
-              console.warn('[CleanDoc] Native file share unavailable, using direct WhatsApp launch:', err);
+              console.warn('[CleanDoc] Native file share failed or unsupported on this device:', err);
             }
           }
 
-          // CASE 2 — Direct WhatsApp App Launch (NO popup blocker prompt!)
-          const encodedText = encodeURIComponent(shareMessage);
-          if (isMobile) {
-            window.location.href = `whatsapp://send?text=${encodedText}`;
-          } else {
-            window.open(`https://web.whatsapp.com/send?text=${encodedText}`, '_blank', 'noopener,noreferrer');
+          // 3. Fallback Flow: Direct File Download + WhatsApp Launch
+          if (!sharedViaNative) {
+            // Trigger actual file download onto user's device
+            const blobUrl = URL.createObjectURL(blob);
+            const tempAnchor = document.createElement('a');
+            tempAnchor.href = blobUrl;
+            tempAnchor.download = f.displayName || 'file';
+            document.body.appendChild(tempAnchor);
+            tempAnchor.click();
+            document.body.removeChild(tempAnchor);
+            setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
+
+            // Open WhatsApp directly so user can attach the downloaded file
+            const shareMessage = `📄 ${f.displayName}\nShared from CleanDoc\n${shareUrl}`;
+            const encodedText = encodeURIComponent(shareMessage);
+
+            if (isMobile) {
+              window.location.href = `whatsapp://send?text=${encodedText}`;
+            } else {
+              window.open(`https://web.whatsapp.com/send?text=${encodedText}`, '_blank', 'noopener,noreferrer');
+            }
+            showStatus('success', 'Downloaded file & opening WhatsApp!');
+            autoHideStatus();
           }
-          showStatus('success', 'Opening WhatsApp...');
-          autoHideStatus();
         } catch (err) {
           console.error('[CleanDoc] Share error:', err);
-          showStatus('error', 'Unable to share file');
+          showStatus('error', 'Unable to fetch file for WhatsApp sharing');
         } finally {
           btnElement.dataset.sharing = 'false';
           btnElement.innerHTML = originalHtml;
