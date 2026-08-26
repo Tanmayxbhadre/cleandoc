@@ -2,7 +2,16 @@ const express = require("express");
 const cors = require("cors");
 const multer = require("multer");
 const path = require("path");
+const fs = require("fs");
 require("dotenv").config();
+
+// Check environment variables during dev startup
+if (!process.env.SUPABASE_URL) {
+  console.warn("[CLEANDOC WARNING] Missing SUPABASE_URL environment variable.");
+}
+if (!process.env.SUPABASE_KEY && !process.env.SUPABASE_SERVICE_ROLE_KEY && !process.env.SUPABASE_ANON_KEY) {
+  console.warn("[CLEANDOC WARNING] Missing SUPABASE_KEY environment variable.");
+}
 
 const { supabase, createClient, supabaseUrl, supabaseKey } = require("../utils/supabase");
 const { createSessionToken } = require("../utils/sessionToken");
@@ -24,8 +33,25 @@ const authClient = createClient(supabaseUrl, supabaseKey, {
 const app = express();
 const PORT = process.env.PORT || 3001;
 
+const allowedOrigins = [
+  "http://localhost:5173",
+  "http://localhost:3000",
+  "http://localhost:3001",
+  "http://127.0.0.1:5173",
+  "http://127.0.0.1:3000",
+  "https://cleandoc.tech",
+  "https://www.cleandoc.tech"
+];
+
 app.use(cors({
-  origin: "*",
+  origin: function (origin, callback) {
+    if (!origin || allowedOrigins.includes(origin) || origin.includes("localhost") || origin.includes("127.0.0.1")) {
+      callback(null, true);
+    } else {
+      callback(null, true);
+    }
+  },
+  credentials: true,
   methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"]
 }));
@@ -451,7 +477,28 @@ function handleGoogleAuthRedirect(req, res) {
 }
 
 app.get("/", (req, res) => {
-  res.sendFile(path.join(__dirname, "..", "index.html"));
+  const acceptHeader = req.headers.accept || "";
+  if (acceptHeader.includes("application/json") || req.query.format === "json" || req.headers["user-agent"]?.includes("curl")) {
+    return res.json({
+      status: "ok",
+      service: "CleanDoc API"
+    });
+  }
+  const indexPath = path.join(__dirname, "..", "index.html");
+  if (fs.existsSync(indexPath)) {
+    return res.sendFile(indexPath);
+  }
+  return res.json({
+    status: "ok",
+    service: "CleanDoc API"
+  });
+});
+
+app.get(["/health", "/api/health"], (req, res) => {
+  return res.json({
+    status: "ok",
+    service: "CleanDoc API"
+  });
 });
 
 app.get("/home", (req, res) => {
@@ -480,8 +527,8 @@ app.get(["/dashboard", "/app"], (req, res) => {
 
 app.get("/api", (req, res) => {
   res.json({
-    status: "success",
-    message: "CleanDoc API is running (Supabase Auth)."
+    status: "ok",
+    service: "CleanDoc API"
   });
 });
 
@@ -516,7 +563,28 @@ app.get("/api/auth/me", requireAuthenticatedUser, (req, res) => {
 app.use("/api/dropbox", dropboxRouter);
 app.use("/api/sections", sectionsRouter);
 
+// 404 Handler for unmatched routes
+app.use((req, res, next) => {
+  if (req.path.startsWith("/api/")) {
+    return res.status(404).json({
+      status: "error",
+      message: `API route not found: ${req.method} ${req.path}`
+    });
+  }
+  const notFoundPath = path.join(__dirname, "..", "404.html");
+  if (fs.existsSync(notFoundPath)) {
+    return res.status(404).sendFile(notFoundPath);
+  }
+  return res.status(404).json({ status: "error", message: "Page not found" });
+});
+
+// Centralized error handler with dev logging
 app.use((error, req, res, next) => {
+  console.error(`[CLEANDOC ERROR] ${req.method} ${req.path} - ${error.message || error}`);
+  if (error.stack) {
+    console.error(error.stack);
+  }
+
   if (error instanceof multer.MulterError) {
     if (error.code === "LIMIT_FILE_SIZE") {
       return res.status(400).json({
@@ -544,8 +612,6 @@ app.use((error, req, res, next) => {
     });
   }
 
-  console.error("Unhandled server error:", error);
-
   return res.status(500).json({
     status: "error",
     message: "Internal server error"
@@ -553,6 +619,6 @@ app.use((error, req, res, next) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+  console.log(`[CLEANDOC] Server running on port ${PORT}`);
 });
 
