@@ -939,6 +939,13 @@
       min-width: 0;
     }
 
+    .file-name-row {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      min-width: 0;
+    }
+
     .file-display-name {
       font-size: 0.88rem;
       font-weight: 600;
@@ -946,6 +953,33 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      min-width: 0;
+      flex: 0 1 auto;
+    }
+
+    .btn-rename-trigger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      min-width: 32px;
+      min-height: 32px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: var(--muted, #8b949e);
+      cursor: pointer;
+      border-radius: 6px;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .btn-rename-trigger:hover,
+    .btn-rename-trigger:focus-visible {
+      background: rgba(99, 102, 241, 0.15);
+      color: #818cf8;
+      outline: none;
     }
 
     .file-original-name {
@@ -1024,17 +1058,6 @@
       background: #4338ca;
     }
 
-    .btn-file-rename {
-      background: transparent;
-      color: var(--muted);
-      border-color: var(--border2);
-    }
-
-    .btn-file-rename:hover {
-      background: var(--bg3);
-      color: var(--text);
-    }
-
     .btn-file-move {
       background: transparent;
       color: #fbbf24;
@@ -1043,6 +1066,19 @@
 
     .btn-file-move:hover {
       background: rgba(245, 158, 11, 0.1);
+    }
+
+    .btn-file-whatsapp {
+      background: rgba(37, 211, 102, 0.08);
+      color: #25D366;
+      border-color: rgba(37, 211, 102, 0.25);
+    }
+
+    .btn-file-whatsapp:hover,
+    .btn-file-whatsapp:focus-visible {
+      background: rgba(37, 211, 102, 0.18);
+      border-color: rgba(37, 211, 102, 0.45);
+      color: #25D366;
     }
 
     .btn-file-delete {
@@ -1056,11 +1092,11 @@
       background: var(--red-bg);
     }
 
-    /* ── Inline rename input ─────────────────────────────── */
+    /* ── Inline rename input & extension badge ──────────── */
     .rename-inline {
       display: none;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.4rem;
       margin-top: 0.5rem;
     }
 
@@ -1068,11 +1104,21 @@
       display: flex;
     }
 
-    .rename-inline input {
+    .rename-input-wrap {
+      display: flex;
+      align-items: center;
       flex: 1;
+      min-width: 0;
       background: var(--bg3);
-      border: 1px solid var(--indigo-lt);
+      border: 1px solid var(--indigo-lt, #6366f1);
       border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .rename-base-input {
+      flex: 1;
+      background: transparent;
+      border: none;
       color: var(--text);
       font-family: inherit;
       font-size: 0.85rem;
@@ -1080,9 +1126,19 @@
       min-width: 0;
     }
 
-    .rename-inline input:focus-visible {
-      outline: 2px solid #7c7cf8;
-      outline-offset: 1px;
+    .rename-base-input:focus {
+      outline: none;
+    }
+
+    .rename-ext-tag {
+      background: var(--bg2, #161b22);
+      color: var(--muted, #8b949e);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.4rem 0.6rem;
+      border-left: 1px solid var(--border, #30363d);
+      user-select: none;
+      flex-shrink: 0;
     }
 
     /* ── Move dropdown ───────────────────────────────────── */
@@ -2083,6 +2139,16 @@
         const dUrl = `${f.downloadUrl}?token=${encodeURIComponent(token)}`;
         const isDifferentName = f.displayName && f.displayName !== f.originalName;
 
+        // Split filename and extension for protected extension inline editing
+        const nameStr = String(f.displayName || '');
+        const lastDot = nameStr.lastIndexOf('.');
+        let baseName = nameStr;
+        let ext = '';
+        if (lastDot > 0) {
+          baseName = nameStr.substring(0, lastDot);
+          ext = nameStr.substring(lastDot);
+        }
+
         // Build sections options for move dropdown
         const sectionOptions = sections.map(s =>
           `<option value="${esc(s._id)}" ${f.sectionId === s._id ? 'selected' : ''}>${esc(s.name)}</option>`
@@ -2094,7 +2160,15 @@
         <div class="file-card-top">
           <div class="file-type-icon ${cls}">${lbl}</div>
           <div class="file-info">
-            <div class="file-display-name" title="${esc(f.displayName)}">${esc(f.displayName)}</div>
+            <div class="file-name-row">
+              <span class="file-display-name" title="${esc(f.displayName)}">${esc(f.displayName)}</span>
+              <button class="btn-rename-trigger" data-id="${esc(f.id)}" aria-label="Rename ${esc(f.displayName)}" title="Rename">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 2 2h14a2 2 0 0 2 2h-7"/>
+                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                </svg>
+              </button>
+            </div>
             ${isDifferentName ? `<div class="file-original-name">Original: ${esc(f.originalName)}</div>` : ''}
             <div class="file-meta">
               <span class="file-type-tag">${esc(f.fileType)}</span>
@@ -2106,9 +2180,16 @@
         </div>
 
         <div class="rename-inline" id="rename-${esc(f.id)}">
-          <input type="text" value="${esc(f.displayName)}" maxlength="255" aria-label="New display name">
-          <button class="btn btn-primary btn-rename-save" data-id="${esc(f.id)}" style="font-size:0.75rem;padding:0.35rem 0.65rem">Save</button>
-          <button class="btn btn-ghost btn-rename-cancel" data-id="${esc(f.id)}" style="font-size:0.75rem;padding:0.35rem 0.65rem">✕</button>
+          <div class="rename-input-wrap">
+            <input type="text" class="rename-base-input" value="${esc(baseName)}" data-ext="${esc(ext)}" maxlength="255" aria-label="Rename ${esc(f.displayName)}">
+            ${ext ? `<span class="rename-ext-tag">${esc(ext)}</span>` : ''}
+          </div>
+          <button class="btn btn-primary btn-rename-save" data-id="${esc(f.id)}" aria-label="Save name" title="Save">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          </button>
+          <button class="btn btn-ghost btn-rename-cancel" data-id="${esc(f.id)}" aria-label="Cancel rename" title="Cancel">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
         </div>
 
         <div class="move-dropdown" id="move-${esc(f.id)}">
@@ -2121,39 +2202,38 @@
         </div>
 
         <div class="file-actions-row">
-          <a class="btn-file-action btn-file-view" href="${vUrl}" target="_blank" rel="noopener noreferrer">
+          <a class="btn-file-action btn-file-view" href="${vUrl}" target="_blank" rel="noopener noreferrer" aria-label="View ${esc(f.displayName)}">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
             </svg>
-            View
+            <span class="btn-text">View</span>
           </a>
-          <a class="btn-file-action btn-file-dl" href="${dUrl}" download="${esc(f.displayName)}">
+          <a class="btn-file-action btn-file-dl" href="${dUrl}" download="${esc(f.displayName)}" aria-label="Download ${esc(f.displayName)}">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
               <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
             </svg>
-            Download
+            <span class="btn-text">Download</span>
           </a>
-          <button class="btn-file-action btn-file-rename" data-id="${esc(f.id)}">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-            </svg>
-            Rename
-          </button>
-          <button class="btn-file-action btn-file-move" data-id="${esc(f.id)}">
+          <button class="btn-file-action btn-file-move" data-id="${esc(f.id)}" aria-label="Move ${esc(f.displayName)}">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/>
               <line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/>
             </svg>
-            ${isUnsorted ? 'Move / Reassign' : 'Move'}
+            <span class="btn-text">${isUnsorted ? 'Move / Reassign' : 'Move'}</span>
           </button>
-          <button class="btn-file-action btn-file-delete" data-id="${esc(f.id)}" data-name="${esc(f.displayName)}">
+          <button class="btn-file-action btn-file-whatsapp" data-id="${esc(f.id)}" aria-label="Share ${esc(f.displayName)} on WhatsApp" title="Share on WhatsApp">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12.012 2c-5.506 0-9.989 4.478-9.99 9.984 0 1.764.459 3.486 1.333 5.004l-1.417 5.176 5.297-1.389c1.464.798 3.116 1.218 4.773 1.219h.004c5.505 0 9.988-4.479 9.989-9.985 0-2.668-1.038-5.176-2.925-7.062a9.923 9.923 0 0 0-7.058-2.947zm5.952 14.281c-.246.691-1.428 1.321-1.97 1.393-.505.068-1.157.1-3.666-.893-3.21-1.272-5.275-4.542-5.435-4.755-.16-.214-1.304-1.735-1.304-3.308 0-1.573.824-2.347 1.118-2.668.246-.269.654-.393.985-.393.107 0 .204.005.293.01.258.012.387.027.558.435.214.512.73 1.782.794 1.912.064.131.107.284.021.456-.086.173-.129.284-.257.435-.129.15-.27.336-.386.452-.129.129-.264.269-.114.526.15.257.666 1.096 1.43 1.777.985.877 1.815 1.15 2.072 1.278.257.129.407.107.557-.064.15-.172.643-.75.815-1.008.172-.257.344-.214.579-.129.236.086 1.498.707 1.755.835.257.129.429.193.493.301.064.108.064.621-.182 1.312z"/>
+            </svg>
+            <span class="btn-text">WhatsApp</span>
+          </button>
+          <button class="btn-file-action btn-file-delete" data-id="${esc(f.id)}" data-name="${esc(f.displayName)}" aria-label="Delete ${esc(f.displayName)}">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polyline points="3 6 5 6 21 6"/>
               <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
             </svg>
-            Delete
+            <span class="btn-text">Delete</span>
           </button>
         </div>
       </div>`;
@@ -2304,10 +2384,70 @@
         });
       }
 
+      /* ── Reusable WhatsApp / Web Share Handler ─────────────── */
+      async function handleFileShare(f, btnElement) {
+        if (!f || !btnElement || btnElement.dataset.sharing === 'true') return;
+
+        btnElement.dataset.sharing = 'true';
+        const originalHtml = btnElement.innerHTML;
+        btnElement.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="spin" style="animation: spin 1s linear infinite;"><circle cx="12" cy="12" r="10" stroke-dasharray="32" stroke-dashoffset="10"/></svg><span class="btn-text">Sharing...</span>`;
+
+        try {
+          const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth <= 768;
+          const shareUrl = window.location.origin + `/view-document.html?id=${encodeURIComponent(f.id)}`;
+          const downloadUrlWithToken = f.downloadUrl ? `${f.downloadUrl}?token=${encodeURIComponent(token)}` : shareUrl;
+          const shareMessage = `📄 ${f.displayName}\nShared from CleanDoc\n${shareUrl}`;
+
+          // CASE A — Native Web Share API with File Sharing support on Mobile
+          if (isMobile && navigator.share && navigator.canShare) {
+            try {
+              const res = await fetch(downloadUrlWithToken);
+              if (res.ok) {
+                const blob = await res.blob();
+                const fileObj = new File([blob], f.displayName || 'document', { type: blob.type || 'application/octet-stream' });
+
+                if (navigator.canShare({ files: [fileObj] })) {
+                  await navigator.share({
+                    files: [fileObj],
+                    title: f.displayName,
+                    text: shareMessage
+                  });
+                  showStatus('success', 'File ready to share');
+                  autoHideStatus();
+                  return;
+                }
+              }
+            } catch (err) {
+              if (err.name === 'AbortError') {
+                // User cancelled native share sheet — normal behavior
+                return;
+              }
+              console.warn('[CleanDoc] Native file share unavailable, using URL fallback:', err);
+            }
+          }
+
+          // CASE B & C — WhatsApp App / WhatsApp Web fallback with secure link
+          const encodedText = encodeURIComponent(shareMessage);
+          const waUrl = isMobile 
+            ? `https://api.whatsapp.com/send?text=${encodedText}` 
+            : `https://web.whatsapp.com/send?text=${encodedText}`;
+
+          window.open(waUrl, '_blank', 'noopener,noreferrer');
+          showStatus('success', 'Opening WhatsApp...');
+          autoHideStatus();
+        } catch (err) {
+          console.error('[CleanDoc] Share error:', err);
+          showStatus('error', 'Unable to prepare file for sharing');
+        } finally {
+          btnElement.dataset.sharing = 'false';
+          btnElement.innerHTML = originalHtml;
+        }
+      }
+
       /* ── Attach file action listeners ──────────────────────── */
       function attachFileListeners() {
-        // Rename toggle
-        container.querySelectorAll('.btn-file-rename').forEach(btn => {
+        // Rename toggle via edit icon beside file name
+        container.querySelectorAll('.btn-rename-trigger').forEach(btn => {
           btn.addEventListener('click', () => {
             const id = btn.dataset.id;
             const panel = document.getElementById(`rename-${id}`);
@@ -2315,7 +2455,29 @@
             if (movePanel) movePanel.classList.remove('open');
             if (panel) {
               panel.classList.toggle('open');
-              if (panel.classList.contains('open')) panel.querySelector('input').focus();
+              if (panel.classList.contains('open')) {
+                const input = panel.querySelector('.rename-base-input');
+                if (input) {
+                  input.focus();
+                  input.select();
+                }
+              }
+            }
+          });
+        });
+
+        // Rename input Enter/Escape key handlers
+        container.querySelectorAll('.rename-base-input').forEach(input => {
+          input.addEventListener('keydown', (e) => {
+            const id = input.closest('.rename-inline').id.replace('rename-', '');
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              const saveBtn = container.querySelector(`.btn-rename-save[data-id="${id}"]`);
+              if (saveBtn) saveBtn.click();
+            } else if (e.key === 'Escape') {
+              e.preventDefault();
+              const cancelBtn = container.querySelector(`.btn-rename-cancel[data-id="${id}"]`);
+              if (cancelBtn) cancelBtn.click();
             }
           });
         });
@@ -2328,13 +2490,18 @@
           });
         });
 
-        // Rename save (Optimistic UI)
+        // Rename save (Optimistic UI with extension protection)
         container.querySelectorAll('.btn-rename-save').forEach(btn => {
           btn.addEventListener('click', async () => {
             const id = btn.dataset.id;
             const panel = document.getElementById(`rename-${id}`);
-            const displayName = panel ? panel.querySelector('input').value.trim() : '';
-            if (!displayName) { showStatus('error', 'Name cannot be empty'); return; }
+            if (!panel) return;
+            const input = panel.querySelector('.rename-base-input');
+            const ext = input ? (input.dataset.ext || '') : '';
+            const baseVal = input ? input.value.trim() : '';
+            if (!baseVal) { showStatus('error', 'Filename cannot be empty'); return; }
+
+            const displayName = baseVal + ext;
 
             const file = files.find(f => f.id === id);
             const oldDisplayName = file ? file.displayName : '';
@@ -2361,6 +2528,17 @@
             } catch (e) {
               if (file) { file.displayName = oldDisplayName; renderAll(); }
               showStatus('error', 'Network error — rename failed');
+            }
+          });
+        });
+
+        // WhatsApp Share button listener
+        container.querySelectorAll('.btn-file-whatsapp').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.id;
+            const file = files.find(f => f.id === id);
+            if (file) {
+              handleFileShare(file, btn);
             }
           });
         });
