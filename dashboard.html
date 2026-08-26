@@ -1679,6 +1679,30 @@
     </div>
   </div>
 
+  <!-- ── WhatsApp Desktop Choice Modal ─────────────────── -->
+  <div class="modal-overlay" id="wa-desktop-modal">
+    <div class="modal" style="max-width: 420px; text-align: center; padding: 1.5rem;">
+      <div style="margin-bottom: 1.15rem;">
+        <div style="width: 48px; height: 48px; border-radius: 50%; background: rgba(37, 211, 102, 0.15); color: #25D366; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.75rem;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12.012 2c-5.506 0-9.989 4.478-9.99 9.984 0 1.764.459 3.486 1.333 5.004l-1.417 5.176 5.297-1.389c1.464.798 3.116 1.218 4.773 1.219h.004c5.505 0 9.988-4.479 9.989-9.985 0-2.668-1.038-5.176-2.925-7.062a9.923 9.923 0 0 0-7.058-2.947zm5.952 14.281c-.246.691-1.428 1.321-1.97 1.393-.505.068-1.157.1-3.666-.893-3.21-1.272-5.275-4.542-5.435-4.755-.16-.214-1.304-1.735-1.304-3.308 0-1.573.824-2.347 1.118-2.668.246-.269.654-.393.985-.393.107 0 .204.005.293.01.258.012.387.027.558.435.214.512.73 1.782.794 1.912.064.131.107.284.021.456-.086.173-.129.284-.257.435-.129.15-.27.336-.386.452-.129.129-.264.269-.114.526.15.257.666 1.096 1.43 1.777.985.877 1.815 1.15 2.072 1.278.257.129.407.107.557-.064.15-.172.643-.75.815-1.008.172-.257.344-.214.579-.129.236.086 1.498.707 1.755.835.257.129.429.193.493.301.064.108.064.621-.182 1.312z"/>
+          </svg>
+        </div>
+        <div class="modal-title" style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.35rem;">Share via WhatsApp</div>
+        <div class="modal-body" id="wa-modal-file-name" style="font-size: 0.83rem; color: var(--muted); margin-bottom: 0;">How would you like to open WhatsApp?</div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 0.65rem; margin-bottom: 0.85rem;">
+        <button class="btn" id="wa-btn-app" style="background: rgba(37, 211, 102, 0.15); color: #25D366; border: 1px solid rgba(37, 211, 102, 0.35); font-weight: 600; padding: 0.65rem 1rem; border-radius: 8px; justify-content: center; display: flex; align-items: center; gap: 0.5rem; cursor: pointer; transition: all 0.15s;">
+          💻 Open WhatsApp Desktop App
+        </button>
+        <button class="btn" id="wa-btn-web" style="background: var(--bg3, #21262d); color: var(--text, #c9d1d9); border: 1px solid var(--border2, #30363d); font-weight: 600; padding: 0.65rem 1rem; border-radius: 8px; justify-content: center; display: flex; align-items: center; gap: 0.5rem; cursor: pointer; transition: all 0.15s;">
+          🌐 Continue with WhatsApp Web
+        </button>
+      </div>
+      <button class="btn btn-ghost" id="wa-btn-cancel" style="width: 100%; justify-content: center; color: var(--muted); font-size: 0.82rem;">Cancel</button>
+    </div>
+  </div>
+
   <!-- ── Change Password Modal ──────────────────────────── -->
   <div class="modal-overlay" id="change-password-modal">
     <div class="modal" style="max-width: 400px;">
@@ -2384,6 +2408,60 @@
         });
       }
 
+      /* ── WhatsApp Desktop Choice Modal Helper ─────────────── */
+      function openWhatsAppDesktopModal(f, shareMessage) {
+        const waModal = document.getElementById('wa-desktop-modal');
+        const fileNameElem = document.getElementById('wa-modal-file-name');
+        const btnApp = document.getElementById('wa-btn-app');
+        const btnWeb = document.getElementById('wa-btn-web');
+        const btnCancel = document.getElementById('wa-btn-cancel');
+
+        if (!waModal) return;
+
+        if (fileNameElem) {
+          fileNameElem.textContent = `Choose how to share "${f.displayName}" on WhatsApp:`;
+        }
+
+        waModal.classList.add('open');
+
+        const closeModal = () => {
+          waModal.classList.remove('open');
+          cleanup();
+        };
+
+        const encodedText = encodeURIComponent(shareMessage);
+
+        const handleAppClick = () => {
+          closeModal();
+          window.location.href = `whatsapp://send?text=${encodedText}`;
+          showStatus('success', 'Opening WhatsApp Desktop App...');
+          autoHideStatus();
+        };
+
+        const handleWebClick = () => {
+          closeModal();
+          window.open(`https://web.whatsapp.com/send?text=${encodedText}`, '_blank', 'noopener,noreferrer');
+          showStatus('success', 'Opening WhatsApp Web...');
+          autoHideStatus();
+        };
+
+        const handleOverlayClick = (e) => {
+          if (e.target === waModal) closeModal();
+        };
+
+        function cleanup() {
+          btnApp.removeEventListener('click', handleAppClick);
+          btnWeb.removeEventListener('click', handleWebClick);
+          btnCancel.removeEventListener('click', closeModal);
+          waModal.removeEventListener('click', handleOverlayClick);
+        }
+
+        btnApp.addEventListener('click', handleAppClick);
+        btnWeb.addEventListener('click', handleWebClick);
+        btnCancel.addEventListener('click', closeModal);
+        waModal.addEventListener('click', handleOverlayClick);
+      }
+
       /* ── Reusable WhatsApp / Web Share Handler ─────────────── */
       async function handleFileShare(f, btnElement) {
         if (!f || !btnElement || btnElement.dataset.sharing === 'true') return;
@@ -2398,7 +2476,7 @@
           const downloadUrlWithToken = f.downloadUrl ? `${f.downloadUrl}?token=${encodeURIComponent(token)}` : shareUrl;
           const shareMessage = `📄 ${f.displayName}\nShared from CleanDoc\n${shareUrl}`;
 
-          // Attempt native Web Share API with File object if browser supports file sharing natively
+          // Attempt native Web Share API with File object if browser supports file sharing natively (Mobile)
           if (navigator.share) {
             try {
               const res = await fetch(downloadUrlWithToken);
@@ -2442,19 +2520,19 @@
                 // User cancelled share sheet — normal behavior
                 return;
               }
-              console.warn('[CleanDoc] Native file share unavailable, launching WhatsApp directly:', err);
+              console.warn('[CleanDoc] Native file share unavailable, prompting WhatsApp choice:', err);
             }
           }
 
-          // Fallback: Direct launch WhatsApp app / web without forcing file download
-          const encodedText = encodeURIComponent(shareMessage);
+          // Mobile device -> launch app directly; Desktop / PC -> Prompt choice modal (App vs Web)
           if (isMobile) {
+            const encodedText = encodeURIComponent(shareMessage);
             window.location.href = `whatsapp://send?text=${encodedText}`;
+            showStatus('success', 'Opening WhatsApp...');
+            autoHideStatus();
           } else {
-            window.open(`https://web.whatsapp.com/send?text=${encodedText}`, '_blank', 'noopener,noreferrer');
+            openWhatsAppDesktopModal(f, shareMessage);
           }
-          showStatus('success', 'Opening WhatsApp...');
-          autoHideStatus();
         } catch (err) {
           console.error('[CleanDoc] Share error:', err);
           showStatus('error', 'Unable to open WhatsApp share');
