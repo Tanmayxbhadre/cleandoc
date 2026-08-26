@@ -3,19 +3,19 @@
   "rewrites": [
     {
       "source": "/",
-      "destination": "/home.html"
+      "destination": "/index.html"
     },
     {
       "source": "/home",
-      "destination": "/home.html"
+      "destination": "/index.html"
     },
     {
       "source": "/dashboard",
-      "destination": "/index.html"
+      "destination": "/dashboard.html"
     },
     {
       "source": "/app",
-      "destination": "/index.html"
+      "destination": "/dashboard.html"
     },
     {
       "source": "/login",

@@ -111,7 +111,7 @@ window.addEventListener("DOMContentLoaded", () => {
       showSuccess("Login successful! Redirecting...");
 
       setTimeout(() => {
-        window.location.href = "index.html";
+        window.location.href = "dashboard.html";
       }, 500);
     } catch (error) {
       showError(error.message || "Unable to connect to server. Please try again.");

@@ -132,7 +132,7 @@ window.addEventListener("DOMContentLoaded", () => {
       showSuccess("Account created! Redirecting to CleanDoc...");
 
       setTimeout(() => {
-        window.location.href = "index.html";
+        window.location.href = "dashboard.html";
       }, 600);
     } catch (error) {
       showError(error.message || "Unable to create account. Please try again.");

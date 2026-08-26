@@ -432,13 +432,13 @@ function handleGoogleAuthRedirect(req, res) {
   try {
     const referer = req.get("referer") || "";
     const host = req.get("x-forwarded-host") || req.get("host") || "";
-    let origin = "https://cleandoc.netlify.app";
+    let origin = "https://cleandoc.tech";
 
     if (referer.includes("localhost") || host.includes("localhost")) {
       origin = "http://localhost:3001";
     }
 
-    const redirectTo = `${origin}/index.html`;
+    const redirectTo = `${origin}/dashboard.html`;
     const supabaseUrl = process.env.SUPABASE_URL || "https://xzhpduhbcbujziblbyhu.supabase.co";
     const authUrl = `${supabaseUrl}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(redirectTo)}`;
 
@@ -451,11 +451,11 @@ function handleGoogleAuthRedirect(req, res) {
 }
 
 app.get("/", (req, res) => {
-  res.sendFile(path.join(__dirname, "..", "home.html"));
+  res.sendFile(path.join(__dirname, "..", "index.html"));
 });
 
 app.get("/home", (req, res) => {
-  res.sendFile(path.join(__dirname, "..", "home.html"));
+  res.sendFile(path.join(__dirname, "..", "index.html"));
 });
 
 app.get("/login", (req, res) => {
@@ -475,7 +475,7 @@ app.get("/reset-password", (req, res) => {
 });
 
 app.get(["/dashboard", "/app"], (req, res) => {
-  res.sendFile(path.join(__dirname, "..", "index.html"));
+  res.sendFile(path.join(__dirname, "..", "dashboard.html"));
 });
 
 app.get("/api", (req, res) => {

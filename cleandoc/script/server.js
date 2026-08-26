@@ -432,7 +432,7 @@ function handleGoogleAuthRedirect(req, res) {
   try {
     const referer = req.get("referer") || "";
     const host = req.get("x-forwarded-host") || req.get("host") || "";
-    let origin = "https://cleandoc.netlify.app";
+    let origin = "https://cleandoc.tech";
 
     if (referer.includes("localhost") || host.includes("localhost")) {
       origin = "http://localhost:3001";

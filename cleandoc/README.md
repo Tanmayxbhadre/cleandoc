@@ -6,10 +6,10 @@
 
 [![Node.js](https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=flat-square&logo=supabase&logoColor=white)](https://supabase.com/)
-[![Netlify](https://img.shields.io/badge/Netlify-00C7B7?style=flat-square&logo=netlify&logoColor=white)](https://cleandoc.netlify.app/)
+[![Netlify](https://img.shields.io/badge/Netlify-00C7B7?style=flat-square&logo=netlify&logoColor=white)](https://cleandoc.tech/)
 [![Hostinger](https://img.shields.io/badge/Hostinger_SMTP-673DE6?style=flat-square&logo=hostinger&logoColor=white)](https://createwithtanmay.in/)
 
-**[Live Demo](https://cleandoc.netlify.app/)** · **[Portfolio](https://www.createwithtanmay.in/)**
+**[Live Demo](https://cleandoc.tech/)** · **[Portfolio](https://www.createwithtanmay.in/)**
 
 </div>
 
