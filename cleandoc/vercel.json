@@ -22,15 +22,26 @@
   ],
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/",
       "has": [
         {
           "type": "host",
           "value": "www.cleandoc.tech"
         }
       ],
-      "destination": "https://cleandoc.tech/:path*",
-      "permanent": true
+      "destination": "https://cleandoc.tech/",
+      "statusCode": 301
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.cleandoc.tech"
+        }
+      ],
+      "destination": "https://cleandoc.tech/$1",
+      "statusCode": 301
     }
   ],
   "rewrites": [
@@ -73,6 +84,14 @@
     {
       "source": "/view-document",
       "destination": "/view-document.html"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/privacy.html"
+    },
+    {
+      "source": "/terms",
+      "destination": "/terms.html"
     },
     {
       "source": "/api",

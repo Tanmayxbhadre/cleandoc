@@ -1,0 +1,14 @@
+<svg width="260" height="260" viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg">
+<title>CleanDoc logo</title>
+<desc>A rounded square badge containing three overlapping document cards fanned at slight angles, converging into one aligned front card with a checkmark.</desc>
+
+<rect x="30" y="30" width="200" height="200" rx="48" fill="#0C443C"/>
+
+<g transform="translate(130,130)">
+  <rect x="-52" y="-64" width="86" height="112" rx="12" fill="#1D9E75" opacity="0.55" transform="rotate(-16)"/>
+  <rect x="-46" y="-64" width="86" height="112" rx="12" fill="#3FBE95" opacity="0.8" transform="rotate(8)"/>
+  <rect x="-43" y="-66" width="86" height="116" rx="12" fill="#E9F8F1"/>
+  <path d="M-21 -5 L-3 14 L25 -23" fill="none" stroke="#0C443C" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+
+</svg>
