@@ -1,0 +1,57 @@
+{
+  "cleanUrls": true,
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/home.html"
+    },
+    {
+      "source": "/home",
+      "destination": "/home.html"
+    },
+    {
+      "source": "/dashboard",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/app",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/login",
+      "destination": "/login.html"
+    },
+    {
+      "source": "/signup",
+      "destination": "/signup.html"
+    },
+    {
+      "source": "/forgot-password",
+      "destination": "/forgot-password.html"
+    },
+    {
+      "source": "/reset-password",
+      "destination": "/reset-password.html"
+    },
+    {
+      "source": "/about",
+      "destination": "/about.html"
+    },
+    {
+      "source": "/view-document",
+      "destination": "/view-document.html"
+    },
+    {
+      "source": "/api",
+      "destination": "https://cleandoc-backend-usjtqd-f786fd-65-0-185-238.sslip.io/api"
+    },
+    {
+      "source": "/api/:path*",
+      "destination": "https://cleandoc-backend-usjtqd-f786fd-65-0-185-238.sslip.io/api/:path*"
+    },
+    {
+      "source": "/uploads/:path*",
+      "destination": "https://cleandoc-backend-usjtqd-f786fd-65-0-185-238.sslip.io/uploads/:path*"
+    }
+  ]
+}
