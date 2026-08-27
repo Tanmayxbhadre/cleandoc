@@ -7,6 +7,9 @@ Allow: /resources/*
 Allow: /assets/
 Allow: /og-preview.png
 Allow: /site.webmanifest
+Allow: /favicon*
+Allow: /apple-touch-icon*
+Allow: /android-chrome*
 Allow: /ads.txt
 Allow: /googlea52ac89a714ceaa8.html
 
