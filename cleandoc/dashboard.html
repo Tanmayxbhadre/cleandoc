@@ -17,10 +17,6 @@
   <title>CleanDoc — Dashboard</title>
   <meta name="robots" content="noindex, nofollow">
   <link rel="canonical" href="https://cleandoc.tech/dashboard">
-  <!-- Google Search Console & AdSense Verification -->
-  <meta name="google-site-verification" content="3WqPCjlpZMRFhUYcy8yfFsSl9TR6S83qkj__8qEUVC4">
-  <meta name="google-adsense-account" content="ca-pub-9789060533471287">
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9789060533471287" crossorigin="anonymous"></script>
   <meta name="description"
     content="CleanDoc helps students upload, auto-sort, and manage college documents, practicals, notes, assignments and study materials in one place.">
 
@@ -576,14 +572,58 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 1rem;
+      margin-bottom: 1.25rem;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .sections-toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .sections-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .sections-toolbar-right {
+      display: flex;
+      align-items: center;
       gap: 0.75rem;
       flex-wrap: wrap;
     }
 
-    .sections-toolbar-title {
-      font-size: 1.05rem;
-      font-weight: 700;
+    .dash-search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .dash-search-box svg {
+      position: absolute;
+      left: 10px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .dash-search-box input {
+      background: var(--bg2);
+      border: 1px solid var(--border2);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 0.85rem;
+      padding: 0.45rem 0.75rem 0.45rem 2rem;
+      width: 220px;
+      transition: border-color 0.15s, width 0.2s, box-shadow 0.15s;
+    }
+
+    .dash-search-box input:focus {
+      outline: none;
+      border-color: #7c7cf8;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+      width: 260px;
     }
 
     .btn-new-section {
@@ -599,11 +639,15 @@
       font-weight: 600;
       font-family: inherit;
       cursor: pointer;
-      transition: background 0.15s;
+      transition: background 0.15s, transform 0.1s;
     }
 
     .btn-new-section:hover {
       background: #4338ca;
+    }
+
+    .btn-new-section:active {
+      transform: scale(0.98);
     }
 
     /* ── New Section Form ────────────────────────────────── */
@@ -1328,16 +1372,32 @@
 
       .sections-toolbar {
         display: flex;
-        flex-direction: row;
-        justify-content: space-between;
-        align-items: center;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.75rem;
         margin-bottom: 1rem;
+      }
+
+      .sections-toolbar-right {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+      }
+
+      .dash-search-box {
+        flex: 1;
+      }
+
+      .dash-search-box input {
+        width: 100% !important;
       }
 
       .btn-new-section {
         min-height: 38px;
         padding: 0.45rem 0.85rem;
         font-size: 0.82rem;
+        white-space: nowrap;
       }
     }
 
@@ -1628,14 +1688,24 @@
 
     <!-- Sections Toolbar -->
     <div class="sections-toolbar">
-      <h2 class="sections-title">Your Sections</h2>
-      <button class="btn btn-primary btn-new-section" id="btn-new-section">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-          <line x1="12" y1="5" x2="12" y2="19" />
-          <line x1="5" y1="12" x2="19" y2="12" />
-        </svg>
-        New Section
-      </button>
+      <div class="sections-toolbar-left">
+        <h2 class="sections-title">Your Sections</h2>
+      </div>
+      <div class="sections-toolbar-right">
+        <div class="dash-search-box">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input type="text" id="dash-filter-input" placeholder="Filter files or sections..." aria-label="Search and filter files in dashboard">
+        </div>
+        <button class="btn btn-primary btn-new-section" id="btn-new-section">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          New Section
+        </button>
+      </div>
     </div>
 
     <!-- New Section Form -->
@@ -3068,6 +3138,43 @@
           } catch (e) {
             showStatus('error', 'Network error — failed to delete files');
           }
+        });
+      }
+
+      /* ── Fast Search Filter ─────────────────────────────────── */
+      const filterInput = document.getElementById('dash-filter-input');
+      if (filterInput) {
+        let filterRaf = null;
+        filterInput.addEventListener('input', (e) => {
+          if (filterRaf) cancelAnimationFrame(filterRaf);
+          filterRaf = requestAnimationFrame(() => {
+            const query = e.target.value.toLowerCase().trim();
+            const sectionCards = document.querySelectorAll('.section-card');
+            
+            sectionCards.forEach(card => {
+              const fileCards = card.querySelectorAll('.file-card');
+              let hasVisibleFile = false;
+              
+              fileCards.forEach(fc => {
+                const nameEl = fc.querySelector('.file-display-name');
+                const name = (nameEl ? nameEl.textContent : '').toLowerCase();
+                if (!query || name.includes(query)) {
+                  fc.style.display = '';
+                  hasVisibleFile = true;
+                } else {
+                  fc.style.display = 'none';
+                }
+              });
+
+              const secNameEl = card.querySelector('.section-name-text');
+              const secName = (secNameEl ? secNameEl.textContent : '').toLowerCase();
+              if (!query || hasVisibleFile || secName.includes(query)) {
+                card.style.display = '';
+              } else {
+                card.style.display = 'none';
+              }
+            });
+          });
         });
       }
 

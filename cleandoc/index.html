@@ -1116,11 +1116,11 @@
       color: var(--tp);
     }
 
-    /* ── Animations ────────────────────────────────────────── */
+    /* ── Animations & Smooth Motion ────────────────────────── */
     @keyframes fu {
       from {
         opacity: 0;
-        transform: translateY(16px);
+        transform: translateY(12px);
       }
       to {
         opacity: 1;
@@ -1130,14 +1130,57 @@
 
     .an {
       opacity: 0;
-      transform: translateY(16px);
-      transition: opacity 0.5s var(--eo), transform 0.5s var(--eo);
-      will-change: opacity, transform;
+      transform: translateY(14px);
+      transition: opacity 0.4s var(--eo), transform 0.4s var(--eo);
     }
 
     .an.visible {
       opacity: 1;
       transform: translateY(0);
+    }
+
+    /* Content Visibility for Off-screen Rendering Performance */
+    .steps-section, .features-section, .compare-section, .faq-section {
+      content-visibility: auto;
+      contain-intrinsic-size: 1px 400px;
+    }
+
+    /* ── Demo Toast Notification ───────────────────────────── */
+    .demo-toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: rgba(17, 20, 29, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #f1f5f9;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.25s var(--eo), opacity 0.25s var(--eo);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      max-width: 90vw;
+    }
+
+    .demo-toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .demo-toast-icon {
+      color: #818cf8;
+      display: flex;
+      align-items: center;
     }
 
     /* ── Responsive ────────────────────────────────────────── */
@@ -1181,6 +1224,14 @@
       }
       .dash-tabs {
         justify-content: center;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .an {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
       }
     }
   </style>
@@ -1271,8 +1322,8 @@
               <div class="fn">Linked_List_Notes.docx</div>
               <div class="fm">248 KB</div>
               <div class="fa">
-                <button type="button" onclick="alert('Demo: Previewing Linked_List_Notes.docx')">View</button>
-                <button type="button" onclick="alert('Demo: Downloading file')">Download</button>
+                <button type="button" onclick="showDemoToast('Demo Preview: Linked_List_Notes.docx')">View</button>
+                <button type="button" onclick="showDemoToast('Demo Download: Create a free account to save & sync')">Download</button>
               </div>
             </div>
             <div class="fr" data-name="ds stack queue assignment pdf data structures">
@@ -1280,8 +1331,8 @@
               <div class="fn">DS_Stack_Queue_Assignment.pdf</div>
               <div class="fm">1.2 MB</div>
               <div class="fa">
-                <button type="button" onclick="alert('Demo: Previewing DS_Stack_Queue_Assignment.pdf')">View</button>
-                <button type="button" onclick="alert('Demo: Downloading file')">Download</button>
+                <button type="button" onclick="showDemoToast('Demo Preview: DS_Stack_Queue_Assignment.pdf')">View</button>
+                <button type="button" onclick="showDemoToast('Demo Download: Create a free account to save & sync')">Download</button>
               </div>
             </div>
           </div>
@@ -1304,8 +1355,8 @@
               <div class="fn">Python_Cheatsheet.pdf</div>
               <div class="fm">856 KB</div>
               <div class="fa">
-                <button type="button" onclick="alert('Demo: Previewing Python_Cheatsheet.pdf')">View</button>
-                <button type="button" onclick="alert('Demo: Downloading file')">Download</button>
+                <button type="button" onclick="showDemoToast('Demo Preview: Python_Cheatsheet.pdf')">View</button>
+                <button type="button" onclick="showDemoToast('Demo Download: Create a free account to save & sync')">Download</button>
               </div>
             </div>
             <div class="fr" data-name="practical 04 recursion py python code">
@@ -1313,8 +1364,8 @@
               <div class="fn">practical_04_recursion.py</div>
               <div class="fm">4.2 KB</div>
               <div class="fa">
-                <button type="button" onclick="alert('Demo: Previewing practical_04_recursion.py')">View</button>
-                <button type="button" onclick="alert('Demo: Downloading file')">Download</button>
+                <button type="button" onclick="showDemoToast('Demo Preview: practical_04_recursion.py')">View</button>
+                <button type="button" onclick="showDemoToast('Demo Download: Create a free account to save & sync')">Download</button>
               </div>
             </div>
           </div>
@@ -1337,8 +1388,8 @@
               <div class="fn">lecture_diagram_screenshot.png</div>
               <div class="fm">320 KB</div>
               <div class="fa">
-                <button type="button" onclick="alert('Demo: Previewing lecture_diagram_screenshot.png')">View</button>
-                <button type="button" onclick="alert('Demo: Downloading file')">Download</button>
+                <button type="button" onclick="showDemoToast('Demo Preview: lecture_diagram_screenshot.png')">View</button>
+                <button type="button" onclick="showDemoToast('Demo Download: Create a free account to save & sync')">Download</button>
               </div>
             </div>
           </div>
@@ -1613,6 +1664,16 @@
     </div>
   </footer>
 
+  <!-- ── Floating Demo Toast ─────────────────────────────── -->
+  <div id="demoToast" class="demo-toast" role="status" aria-live="polite">
+    <span class="demo-toast-icon">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+      </svg>
+    </span>
+    <span id="demoToastText">Action completed</span>
+  </div>
+
   <!-- ── Client Scripts ──────────────────────────────────── -->
   <script>
     // Forward OAuth login tokens (Google login) directly to dashboard.html
@@ -1624,8 +1685,22 @@
       window.location.href = 'reset-password.html' + window.location.search;
     }
 
+    // Interactive Demo Toast Function (Replaces blocking native alert)
+    let toastTimer = null;
+    function showDemoToast(msg) {
+      const toast = document.getElementById('demoToast');
+      const toastText = document.getElementById('demoToastText');
+      if (!toast || !toastText) return;
+      toastText.textContent = msg;
+      toast.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3200);
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
-      // 1. Auth state check
+      // 1. Auth state check -> redirect to dashboard.html correctly
       const token = localStorage.getItem('cleanDocToken');
       if (token) {
         const navLinks = document.getElementById('navLinks');
@@ -1637,20 +1712,20 @@
             <a href="#how" class="nav-item">How it works</a>
             <a href="#features" class="nav-item">Features</a>
             <a href="https://forms.gle/6E1yV1Pd8L8MqMR68" target="_blank" rel="noopener" class="nav-item">Feedback</a>
-            <a href="index.html" class="btn btn-primary" style="padding:7px 16px;font-size:13.5px;">Open Dashboard</a>
+            <a href="dashboard.html" class="btn btn-primary" style="padding:7px 16px;font-size:13.5px;">Open Dashboard</a>
           `;
         }
 
         if (heroActions) {
           heroActions.innerHTML = `
-            <a href="index.html" class="btn btn-primary" style="padding:11px 24px;font-size:15px">Open Dashboard</a>
+            <a href="dashboard.html" class="btn btn-primary" style="padding:11px 24px;font-size:15px">Open Dashboard</a>
             <a href="#how" class="btn btn-ghost" style="padding:11px 20px;font-size:15px">See how it works</a>
           `;
         }
 
         if (ctaActions) {
           ctaActions.innerHTML = `
-            <a href="index.html" class="btn btn-primary" style="padding:12px 28px;font-size:15.5px">Open Dashboard</a>
+            <a href="dashboard.html" class="btn btn-primary" style="padding:12px 28px;font-size:15.5px">Open Dashboard</a>
           `;
         }
       }
@@ -1678,21 +1753,25 @@
         });
       });
 
-      // 3. Search filtering
+      // 3. Fast, Debounced Search Filtering (60fps animation frame)
       const searchInput = document.getElementById('searchInput');
       if (searchInput) {
+        let searchRaf = null;
         searchInput.addEventListener('input', (e) => {
-          const term = e.target.value.toLowerCase().trim();
-          const allRows = document.querySelectorAll('.fr');
-          
-          allRows.forEach(row => {
-            const name = (row.dataset.name || '').toLowerCase();
-            const text = row.innerText.toLowerCase();
-            if (!term || name.includes(term) || text.includes(term)) {
-              row.classList.remove('h');
-            } else {
-              row.classList.add('h');
-            }
+          if (searchRaf) cancelAnimationFrame(searchRaf);
+          searchRaf = requestAnimationFrame(() => {
+            const term = e.target.value.toLowerCase().trim();
+            const allRows = document.querySelectorAll('.fr');
+            
+            allRows.forEach(row => {
+              const name = (row.dataset.name || '').toLowerCase();
+              const text = row.textContent.toLowerCase();
+              if (!term || name.includes(term) || text.includes(term)) {
+                row.classList.remove('h');
+              } else {
+                row.classList.add('h');
+              }
+            });
           });
         });
       }
@@ -1724,7 +1803,7 @@
           dropzone.addEventListener(eventName, (e) => {
             e.preventDefault();
             e.stopPropagation();
-          });
+          }, { passive: false });
         });
 
         ['dragenter', 'dragover'].forEach(eventName => {
@@ -1757,22 +1836,36 @@
         function handleDemoFiles(files) {
           const p = dropzone.querySelector('p');
           const dh = dropzone.querySelector('.dh');
-          if (p) p.textContent = `${files.length} file(s) ready to auto-sort!`;
+          if (p) p.textContent = `✓ ${files.length} file(s) auto-sorted into subject sections!`;
           if (dh) dh.textContent = 'Create a free account or log in to sync them to your cloud';
+          showDemoToast(`Auto-sorted ${files.length} document(s) by subject!`);
         }
       }
 
-      // 6. Intersection Observer for Smooth Scroll Animations (Zero forced reflow)
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
-            observer.unobserve(entry.target);
+      // 6. Smooth Intersection Observer for Scroll Animations
+      const animElements = document.querySelectorAll('.an');
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.05, rootMargin: '0px 0px -20px 0px' });
+
+        animElements.forEach(el => {
+          // If already in viewport on load, show immediately to prevent pop-in glitch
+          const rect = el.getBoundingClientRect();
+          if (rect.top < window.innerHeight && rect.bottom > 0) {
+            el.classList.add('visible');
+          } else {
+            observer.observe(el);
           }
         });
-      }, { threshold: 0.1 });
-
-      document.querySelectorAll('.an').forEach(el => observer.observe(el));
+      } else {
+        animElements.forEach(el => el.classList.add('visible'));
+      }
     });
   </script>
 </body>
