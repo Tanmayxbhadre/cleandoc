@@ -47,10 +47,55 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    .auth-container {
+    .auth-wrapper {
       width: 100%;
       max-width: 1024px;
       margin: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .top-nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      margin-bottom: 1.25rem;
+    }
+
+    .back-home-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: #9ca3af;
+      font-size: 0.875rem;
+      font-weight: 500;
+      text-decoration: none;
+      padding: 0.45rem 0.8rem;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      transition: all 0.15s ease;
+    }
+
+    .back-home-btn:hover {
+      color: #f3f4f6;
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.15);
+      transform: translateX(-3px);
+    }
+
+    .back-home-btn svg {
+      transition: transform 0.15s ease;
+    }
+
+    .back-home-btn:hover svg {
+      transform: translateX(-2px);
+    }
+
+    .auth-container {
+      width: 100%;
+      max-width: 1024px;
+      margin: 0;
       display: grid;
       grid-template-columns: 1fr 400px;
       gap: 4rem;
@@ -66,10 +111,18 @@
     }
 
     .panel-brand {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 0.6rem;
       margin-bottom: 2rem;
+      text-decoration: none;
+      cursor: pointer;
+      width: fit-content;
+      transition: opacity 0.15s ease;
+    }
+
+    .panel-brand:hover {
+      opacity: 0.85;
     }
 
     .panel-brand img {
@@ -136,6 +189,13 @@
       justify-content: center;
       gap: 0.5rem;
       margin-bottom: 1.25rem;
+      text-decoration: none;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .compact-brand:hover {
+      opacity: 0.85;
     }
 
     .card-logo {
@@ -554,40 +614,47 @@
 </head>
 <body>
   <main id="main-content" style="display:contents">
-  <div class="auth-container">
-    <div class="brand-side-panel">
-      <div class="panel-brand">
-        <img src="assets/cleandoc-logo-v3.svg" alt="CleanDoc Logo">
-        <span>CleanDoc</span>
-      </div>
-      <h1 class="panel-title">Your college documents, finally organized.</h1>
-      <p class="panel-subtitle">Keep practicals, assignments, notes and important college files in one clean workspace.</p>
-
-      <div class="feature-list">
-        <div class="feature-item">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-          <span>Keep your practical files organized</span>
-        </div>
-        <div class="feature-item">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-          <span>Find documents faster</span>
-        </div>
-        <div class="feature-item">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-          <span>Access everything in one place</span>
-        </div>
-        <div class="feature-item">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-          <span>Built specifically for college students</span>
-        </div>
-      </div>
+  <div class="auth-wrapper">
+    <div class="top-nav-bar">
+      <a href="/" class="back-home-btn" aria-label="Back to CleanDoc Home">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        <span>Back to home</span>
+      </a>
     </div>
+    <div class="auth-container">
+      <div class="brand-side-panel">
+        <a href="/" class="panel-brand" aria-label="Go to CleanDoc Home">
+          <img src="assets/cleandoc-logo-v3.svg" alt="CleanDoc Logo">
+          <span>CleanDoc</span>
+        </a>
+        <h1 class="panel-title">Your college documents, finally organized.</h1>
+        <p class="panel-subtitle">Keep practicals, assignments, notes and important college files in one clean workspace.</p>
 
-    <div class="auth-card">
-      <div class="compact-brand">
-        <img src="assets/cleandoc-logo-v3.svg" alt="CleanDoc Logo" class="card-logo">
-        <span class="card-brand-name">CleanDoc</span>
+        <div class="feature-list">
+          <div class="feature-item">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Keep your practical files organized</span>
+          </div>
+          <div class="feature-item">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Find documents faster</span>
+          </div>
+          <div class="feature-item">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Access everything in one place</span>
+          </div>
+          <div class="feature-item">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Built specifically for college students</span>
+          </div>
+        </div>
       </div>
+
+      <div class="auth-card">
+        <a href="/" class="compact-brand" aria-label="Go to CleanDoc Home">
+          <img src="assets/cleandoc-logo-v3.svg" alt="CleanDoc Logo" class="card-logo">
+          <span class="card-brand-name">CleanDoc</span>
+        </a>
       <div class="auth-header">
         <h2>Create your CleanDoc account</h2>
         <p class="tagline">Keep your college documents organized in one place.</p>
@@ -678,6 +745,7 @@
       </div>
     </div><!-- /.auth-card -->
   </div><!-- /.auth-container -->
+  </div><!-- /.auth-wrapper -->
   </main><!-- /#main-content -->
 
   <footer class="page-footer">
