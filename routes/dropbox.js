@@ -161,15 +161,52 @@ router.use(requireAuthenticatedUser);
 /* ── GET /api/dropbox/files ─────────────────────────────────────── */
 router.get("/files", async (req, res) => {
   try {
-    const { data: documents, error } = await supabase
+    const rawLimit = req.query.limit ? parseInt(req.query.limit, 10) : null;
+    const rawOffset = req.query.offset ? parseInt(req.query.offset, 10) : 0;
+    const sectionId = req.query.section_id !== undefined ? String(req.query.section_id).trim() : null;
+
+    let query = supabase
       .from("uploaded_documents")
-      .select("*")
-      .eq("user_id", req.user.id)
-      .order("created_at", { ascending: false });
+      .select("*", { count: "exact" })
+      .eq("user_id", req.user.id);
+
+    if (sectionId !== null) {
+      if (sectionId === "unsorted" || sectionId === "null" || sectionId === "") {
+        query = query.is("section_id", null);
+      } else {
+        query = query.eq("section_id", sectionId);
+      }
+    }
+
+    query = query.order("created_at", { ascending: false });
+
+    if (rawLimit && rawLimit > 0) {
+      const start = Math.max(0, rawOffset);
+      const end = start + rawLimit - 1;
+      query = query.range(start, end);
+    }
+
+    const { data: documents, error, count } = await query;
 
     if (error) throw error;
 
-    return res.json({ status: "success", files: (documents || []).map(publicDocument) });
+    const formattedFiles = (documents || []).map(publicDocument);
+
+    if (rawLimit && rawLimit > 0) {
+      const total = typeof count === "number" ? count : formattedFiles.length;
+      return res.json({
+        status: "success",
+        files: formattedFiles,
+        pagination: {
+          total,
+          limit: rawLimit,
+          offset: rawOffset,
+          hasMore: rawOffset + formattedFiles.length < total
+        }
+      });
+    }
+
+    return res.json({ status: "success", files: formattedFiles, total: formattedFiles.length });
   } catch (error) {
     console.error("Dropbox list error:", error);
     return res.status(500).json({ status: "error", message: "Failed to load uploaded files" });

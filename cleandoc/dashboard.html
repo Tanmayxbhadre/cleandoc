@@ -928,11 +928,79 @@
       border-radius: 9px;
       padding: 0.75rem 0.9rem;
       margin-bottom: 0.5rem;
-      transition: border-color 0.15s;
+      transition: border-color 0.15s, opacity 0.22s cubic-bezier(0.4, 0, 0.2, 1), transform 0.22s cubic-bezier(0.4, 0, 0.2, 1), max-height 0.25s ease, margin 0.22s ease, padding 0.22s ease;
+      box-sizing: border-box;
     }
 
     .file-card:hover {
       border-color: var(--border2);
+    }
+
+    .file-card.optimistic-pulse {
+      animation: optimisticPulse 0.8s ease;
+    }
+
+    .file-card.deleting {
+      opacity: 0 !important;
+      transform: scale(0.96) translateY(-4px) !important;
+      max-height: 0 !important;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+      margin-bottom: 0 !important;
+      border-color: transparent !important;
+      overflow: hidden !important;
+      pointer-events: none;
+    }
+
+    @keyframes optimisticPulse {
+      0% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.5); border-color: #7c7cf8; }
+      50% { box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.2); border-color: #7c7cf8; }
+      100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); border-color: var(--border); }
+    }
+
+    /* ── Section Pagination & Progressive Rendering ──────── */
+    .section-pagination-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.65rem 0.5rem 0.25rem;
+      margin-top: 0.35rem;
+      border-top: 1px dashed var(--border);
+    }
+
+    .section-pagination-info {
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .section-pagination-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .btn-page-action {
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      color: var(--text);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 0.28rem 0.65rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .btn-page-action:hover {
+      background: var(--indigo-bg);
+      border-color: var(--indigo-lt);
+      color: #fff;
     }
 
     .file-card-top {
@@ -2071,8 +2139,50 @@
       const palette = ['#4f46e5', '#10b981', '#3b82f6', '#8b5cf6', '#f59e0b', '#ec4899', '#06b6d4', '#ef4444'];
       function sectionColor(idx) { return palette[idx % palette.length]; }
 
+      /* ── Section Pagination & Progressive Rendering State ─── */
+      const DEFAULT_SECTION_LIMIT = 20;
+      const sectionLimits = {};
+
+      function updateSectionBadge(secId, count) {
+        const targetId = secId || 'unsorted';
+        const card = container.querySelector(`.section-card[data-section-id="${targetId}"]`);
+        if (!card) return;
+        const badge = card.querySelector('.section-count-badge');
+        if (badge) badge.textContent = `${count} file${count !== 1 ? 's' : ''}`;
+        const deleteBtn = card.querySelector('.btn-delete-section');
+        if (deleteBtn) deleteBtn.dataset.filesCount = String(count);
+      }
+
       /* ── Render ─────────────────────────────────────────────── */
       const container = document.getElementById('sections-container');
+
+      function renderSectionFileList(secId, secFiles) {
+        if (!secFiles || secFiles.length === 0) {
+          return `<div class="empty-section">${secId === 'unsorted' ? 'No unsorted files. All files have been assigned to sections.' : 'No files in this section yet'}</div>`;
+        }
+
+        const limit = sectionLimits[secId] || DEFAULT_SECTION_LIMIT;
+        const visibleFiles = secFiles.slice(0, limit);
+        let html = visibleFiles.map(f => renderFileCard(f, secId === 'unsorted')).join('');
+
+        if (secFiles.length > limit) {
+          const remaining = secFiles.length - limit;
+          const nextStep = Math.min(20, remaining);
+          html += `
+            <div class="section-pagination-bar" data-section-id="${esc(secId)}">
+              <span class="section-pagination-info">Showing ${visibleFiles.length} of ${secFiles.length} files</span>
+              <div class="section-pagination-actions">
+                <button class="btn-page-action btn-load-more" data-section-id="${esc(secId)}" data-step="${nextStep}">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                  Show ${nextStep} More (${remaining} left)
+                </button>
+                <button class="btn-page-action btn-show-all" data-section-id="${esc(secId)}">Show All</button>
+              </div>
+            </div>`;
+        }
+
+        return html;
+      }
 
       function renderAll() {
         // Build a map: sectionId (or 'unsorted') → files
@@ -2123,15 +2233,14 @@
         container.innerHTML = html;
         attachSectionListeners();
         attachFileListeners();
+        attachPaginationListeners();
         attachMiniDropzoneListeners();
       }
 
       function renderSectionCard(sec, secFiles, idx) {
         const color = sectionColor(idx);
         const aliasHtml = (sec.aliases || []).map(a => `<span class="alias-chip">${esc(a)}</span>`).join('');
-        const fileListHtml = secFiles.length > 0
-          ? secFiles.map(f => renderFileCard(f)).join('')
-          : `<div class="empty-section">No files in this section yet</div>`;
+        const fileListHtml = renderSectionFileList(sec._id, secFiles);
 
         return `
       <div class="section-card" data-section-id="${esc(sec._id)}">
@@ -2194,9 +2303,7 @@
       }
 
       function renderUnsortedCard(unsortedFiles) {
-        const fileListHtml = unsortedFiles.length > 0
-          ? unsortedFiles.map(f => renderFileCard(f, true)).join('')
-          : `<div class="empty-section">No unsorted files. All files have been assigned to sections.</div>`;
+        const fileListHtml = renderSectionFileList('unsorted', unsortedFiles);
 
         return `
       <div class="section-card unsorted" data-section-id="unsorted">
@@ -2273,7 +2380,7 @@
               <span class="file-type-tag">${esc(f.fileType)}</span>
               ${fmtBytes(f.fileSize) ? `<span>${fmtBytes(f.fileSize)}</span>` : ''}
               ${fmtDate(f.uploadedAt) ? `<span>${fmtDate(f.uploadedAt)}</span>` : ''}
-              <span>${esc(f.sectionName)}</span>
+              <span class="file-sec-name-tag">${esc(f.sectionName)}</span>
             </div>
           </div>
         </div>
@@ -2377,14 +2484,31 @@
             const oldName = sec ? sec.name : '';
             const oldAliases = sec ? [...(sec.aliases || [])] : [];
 
+            // Optimistic update
             if (sec) {
               sec.name = name;
               sec.aliases = aliases;
               files.forEach(f => {
                 if (f.sectionId === id) f.sectionName = name;
               });
-              renderAll();
+
+              const card = container.querySelector(`.section-card[data-section-id="${id}"]`);
+              if (card) {
+                const nameElem = card.querySelector('.section-name-text');
+                if (nameElem) nameElem.textContent = name;
+                const chipsContainer = card.querySelector('.section-alias-chips');
+                if (chipsContainer) {
+                  chipsContainer.innerHTML = aliases.map(a => `<span class="alias-chip">${esc(a)}</span>`).join('');
+                }
+                card.querySelectorAll('.file-sec-name-tag').forEach(tag => {
+                  tag.textContent = name;
+                });
+              }
+              form.classList.remove('open');
             }
+
+            showStatus('success', `Section updated successfully.`);
+            autoHideStatus();
 
             try {
               const res = await fetch(`/api/sections/${id}`, {
@@ -2394,10 +2518,7 @@
               });
               if (handle401(res)) return;
               const data = await res.json();
-              if (data.status === 'success') {
-                showStatus('success', `Section updated successfully.`);
-                autoHideStatus();
-              } else {
+              if (data.status !== 'success') {
                 if (sec) {
                   sec.name = oldName;
                   sec.aliases = oldAliases;
@@ -2479,6 +2600,26 @@
               }
               showStatus('error', 'Network error — could not delete section');
             }
+          });
+        });
+      }
+
+      /* ── Pagination event listeners ────────────────────────── */
+      function attachPaginationListeners() {
+        container.querySelectorAll('.btn-load-more').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const secId = btn.dataset.sectionId;
+            const step = parseInt(btn.dataset.step || '20', 10);
+            sectionLimits[secId] = (sectionLimits[secId] || DEFAULT_SECTION_LIMIT) + step;
+            renderAll();
+          });
+        });
+
+        container.querySelectorAll('.btn-show-all').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const secId = btn.dataset.sectionId;
+            sectionLimits[secId] = Infinity;
+            renderAll();
           });
         });
       }
@@ -2663,7 +2804,7 @@
           });
         });
 
-        // Rename save (Optimistic UI with extension protection)
+        // Rename save (Optimistic UI with in-place DOM update & extension protection)
         container.querySelectorAll('.btn-rename-save').forEach(btn => {
           btn.addEventListener('click', async () => {
             const id = btn.dataset.id;
@@ -2675,13 +2816,32 @@
             if (!baseVal) { showStatus('error', 'Filename cannot be empty'); return; }
 
             const displayName = baseVal + ext;
-
             const file = files.find(f => f.id === id);
             const oldDisplayName = file ? file.displayName : '';
+
+            // Optimistic DOM Update
+            const card = container.querySelector(`.file-card[data-file-id="${id}"]`);
+            if (card) {
+              const nameSpan = card.querySelector('.file-display-name');
+              if (nameSpan) {
+                nameSpan.textContent = displayName;
+                nameSpan.setAttribute('title', displayName);
+              }
+              const dlBtn = card.querySelector('.btn-file-dl');
+              if (dlBtn) dlBtn.setAttribute('download', displayName);
+              const deleteBtn = card.querySelector('.btn-file-delete');
+              if (deleteBtn) deleteBtn.dataset.name = displayName;
+              card.classList.add('optimistic-pulse');
+              setTimeout(() => card.classList.remove('optimistic-pulse'), 800);
+            }
+            panel.classList.remove('open');
+
             if (file) {
               file.displayName = displayName;
-              renderAll();
             }
+
+            showStatus('success', 'File renamed.');
+            autoHideStatus();
 
             try {
               const res = await fetch(`/api/dropbox/files/${id}`, {
@@ -2691,15 +2851,20 @@
               });
               if (handle401(res)) return;
               const data = await res.json();
-              if (data.status === 'success') {
-                showStatus('success', 'File renamed.');
-                autoHideStatus();
-              } else {
-                if (file) { file.displayName = oldDisplayName; renderAll(); }
+              if (data.status !== 'success') {
+                if (file) { file.displayName = oldDisplayName; }
+                if (card) {
+                  const nameSpan = card.querySelector('.file-display-name');
+                  if (nameSpan) { nameSpan.textContent = oldDisplayName; nameSpan.setAttribute('title', oldDisplayName); }
+                }
                 showStatus('error', data.message || 'Rename failed');
               }
             } catch (e) {
-              if (file) { file.displayName = oldDisplayName; renderAll(); }
+              if (file) { file.displayName = oldDisplayName; }
+              if (card) {
+                const nameSpan = card.querySelector('.file-display-name');
+                if (nameSpan) { nameSpan.textContent = oldDisplayName; nameSpan.setAttribute('title', oldDisplayName); }
+              }
               showStatus('error', 'Network error — rename failed');
             }
           });
@@ -2737,7 +2902,7 @@
           });
         });
 
-        // Move save (Optimistic UI)
+        // Move save (Optimistic UI with DOM node relocation)
         container.querySelectorAll('.btn-move-save').forEach(btn => {
           btn.addEventListener('click', async () => {
             const id = btn.dataset.id;
@@ -2755,8 +2920,34 @@
             if (file) {
               file.sectionId = sectionId || null;
               file.sectionName = targetName;
-              renderAll();
             }
+
+            // Move DOM card seamlessly
+            const card = container.querySelector(`.file-card[data-file-id="${id}"]`);
+            const targetSecCard = container.querySelector(`.section-card[data-section-id="${sectionId || 'unsorted'}"]`);
+            if (card && targetSecCard) {
+              const targetFilesContainer = targetSecCard.querySelector('.section-files');
+              if (targetFilesContainer) {
+                const emptyPlaceholder = targetFilesContainer.querySelector('.empty-section');
+                if (emptyPlaceholder) emptyPlaceholder.remove();
+                targetFilesContainer.prepend(card);
+                card.classList.add('optimistic-pulse');
+                setTimeout(() => card.classList.remove('optimistic-pulse'), 800);
+
+                const secTag = card.querySelector('.file-sec-name-tag');
+                if (secTag) secTag.textContent = targetName;
+              }
+            }
+
+            // Update badge counters
+            const srcCount = files.filter(f => (f.sectionId || null) === oldSectionId).length;
+            const tgtCount = files.filter(f => (f.sectionId || null) === (sectionId || null)).length;
+            updateSectionBadge(oldSectionId, srcCount);
+            updateSectionBadge(sectionId, tgtCount);
+
+            if (panel) panel.classList.remove('open');
+            showStatus('success', `File moved to ${targetName}.`);
+            autoHideStatus();
 
             try {
               const res = await fetch(`/api/dropbox/files/${id}`, {
@@ -2766,29 +2957,26 @@
               });
               if (handle401(res)) return;
               const data = await res.json();
-              if (data.status === 'success') {
-                showStatus('success', `File moved to ${targetName}.`);
-                autoHideStatus();
-              } else {
+              if (data.status !== 'success') {
                 if (file) {
                   file.sectionId = oldSectionId;
                   file.sectionName = oldSectionName;
-                  renderAll();
                 }
+                renderAll();
                 showStatus('error', data.message || 'Move failed');
               }
             } catch (e) {
               if (file) {
                 file.sectionId = oldSectionId;
                 file.sectionName = oldSectionName;
-                renderAll();
               }
+              renderAll();
               showStatus('error', 'Network error — move failed');
             }
           });
         });
 
-        // Delete file (Optimistic UI)
+        // Delete file (Optimistic UI with fade animation & badge updates)
         container.querySelectorAll('.btn-file-delete').forEach(btn => {
           btn.addEventListener('click', async () => {
             const id = btn.dataset.id;
@@ -2802,10 +2990,35 @@
 
             const fileIndex = files.findIndex(f => f.id === id);
             const deletedFile = files[fileIndex];
+            const secId = deletedFile ? (deletedFile.sectionId || 'unsorted') : 'unsorted';
+
+            // Optimistic DOM removal
+            const card = container.querySelector(`.file-card[data-file-id="${id}"]`);
+            if (card) {
+              card.classList.add('deleting');
+              setTimeout(() => {
+                card.remove();
+                const secCard = container.querySelector(`.section-card[data-section-id="${secId}"]`);
+                if (secCard) {
+                  const filesContainer = secCard.querySelector('.section-files');
+                  if (filesContainer && filesContainer.querySelectorAll('.file-card').length === 0) {
+                    filesContainer.innerHTML = secId === 'unsorted'
+                      ? `<div class="empty-section">No unsorted files. All files have been assigned to sections.</div>`
+                      : `<div class="empty-section">No files in this section yet</div>`;
+                  }
+                }
+              }, 220);
+            }
+
             if (fileIndex !== -1) {
               files.splice(fileIndex, 1);
-              renderAll();
             }
+
+            const remainingCount = files.filter(f => (f.sectionId || 'unsorted') === secId).length;
+            updateSectionBadge(secId === 'unsorted' ? null : secId, remainingCount);
+
+            showStatus('success', `"${name}" deleted.`);
+            autoHideStatus();
 
             try {
               const res = await fetch(`/api/dropbox/files/${id}`, {
@@ -2814,10 +3027,7 @@
               });
               if (handle401(res)) return;
               const data = await res.json();
-              if (data.status === 'success') {
-                showStatus('success', `"${name}" deleted.`);
-                autoHideStatus();
-              } else {
+              if (data.status !== 'success') {
                 if (deletedFile) { files.splice(fileIndex, 0, deletedFile); renderAll(); }
                 showStatus('error', data.message || 'Delete failed');
               }
@@ -2829,7 +3039,7 @@
         });
       }
 
-      /* ── Upload helpers ─────────────────────────────────────── */
+      /* ── Upload helpers (Optimistic injection without full reload) ── */
       async function uploadToSection(filesList, sectionId, sectionName) {
         if (!filesList || filesList.length === 0) return;
         showStatus('loading', `Uploading ${filesList.length} file(s) to ${sectionName}…`, true);
@@ -2850,9 +3060,12 @@
           if (handle401(res)) return;
           const data = await res.json();
           if (res.ok && data.status === 'success') {
+            const newFiles = Array.isArray(data.files) ? data.files : [];
+            // Optimistic prepend to state & fast re-render
+            files = [...newFiles, ...files];
             showStatus('success', `✓ ${data.message}`);
             autoHideStatus();
-            await refreshAll();
+            renderAll();
           } else {
             showStatus('error', data.message || 'Upload failed');
           }
@@ -2877,14 +3090,17 @@
           if (handle401(res)) return;
           const data = await res.json();
           if (res.ok && data.status === 'success') {
-            const sorted = data.files.filter(f => f.sectionId).length;
-            const unsorted = data.files.length - sorted;
+            const newFiles = Array.isArray(data.files) ? data.files : [];
+            files = [...newFiles, ...files];
+
+            const sorted = newFiles.filter(f => f.sectionId).length;
+            const unsorted = newFiles.length - sorted;
             const msg = sorted > 0
-              ? `✓ Uploaded ${data.files.length} file(s). ${sorted} auto-sorted, ${unsorted} in Unsorted.`
+              ? `✓ Uploaded ${newFiles.length} file(s). ${sorted} auto-sorted, ${unsorted} in Unsorted.`
               : `✓ ${data.message} — check sections for sorted files.`;
             showStatus('success', msg);
             autoHideStatus();
-            await refreshAll();
+            renderAll();
           } else {
             showStatus('error', data.message || 'Upload failed');
           }
