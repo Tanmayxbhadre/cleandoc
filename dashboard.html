@@ -512,48 +512,171 @@
       color: #cbd5e1;
     }
 
-    /* ── Status Banner ───────────────────────────────────── */
-    #status-area {
-      margin-bottom: 1.25rem;
+    /* ── Floating Toast Notification System ─────────────────── */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+      max-width: calc(100vw - 32px);
+      width: 380px;
     }
 
-    .status-alert {
+    .toast-card {
+      pointer-events: auto;
+      background: rgba(22, 27, 34, 0.95);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border2);
+      border-radius: 10px;
+      padding: 0.75rem 0.95rem;
+      box-shadow: 0 12px 30px -4px rgba(0, 0, 0, 0.6), 0 4px 10px -2px rgba(0, 0, 0, 0.4);
       display: flex;
       align-items: center;
-      gap: 0.6rem;
-      padding: 0.7rem 1rem;
-      border-radius: 8px;
+      gap: 0.75rem;
+      position: relative;
+      overflow: hidden;
+      transform: translateY(16px) scale(0.96);
+      opacity: 0;
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.24s ease;
+    }
+
+    .toast-card.show {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    .toast-card.hide {
+      transform: translateY(12px) scale(0.94);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .toast-icon-box {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
       font-size: 0.85rem;
-      font-weight: 500;
     }
 
-    .status-alert.info {
-      background: var(--bg2);
-      border: 1px solid var(--border);
-      color: var(--muted);
-    }
-
-    .status-alert.loading {
-      background: rgba(79, 70, 229, 0.1);
-      border: 1px solid rgba(79, 70, 229, 0.3);
-      color: #a5b4fc;
-    }
-
-    .status-alert.success {
-      background: var(--green-bg);
-      border: 1px solid rgba(16, 185, 129, 0.3);
+    .toast-card.success .toast-icon-box {
+      background: rgba(16, 185, 129, 0.15);
       color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
     }
 
-    .status-alert.error {
-      background: var(--red-bg);
-      border: 1px solid rgba(239, 68, 68, 0.25);
+    .toast-card.error .toast-icon-box {
+      background: rgba(239, 68, 68, 0.15);
       color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .toast-card.info .toast-icon-box,
+    .toast-card.progress .toast-icon-box,
+    .toast-card.action .toast-icon-box {
+      background: rgba(99, 102, 241, 0.15);
+      color: #818cf8;
+      border: 1px solid rgba(99, 102, 241, 0.3);
+    }
+
+    .toast-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .toast-message {
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .toast-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .toast-btn-undo {
+      background: rgba(99, 102, 241, 0.2);
+      border: 1px solid rgba(99, 102, 241, 0.5);
+      color: #a5b4fc;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0.32rem 0.75rem;
+      border-radius: 6px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      letter-spacing: 0.02em;
+    }
+
+    .toast-btn-undo:hover {
+      background: #4f46e5;
+      color: #fff;
+      border-color: #6366f1;
+      transform: translateY(-1px);
+    }
+
+    .toast-btn-close {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      transition: color 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .toast-btn-close:hover {
+      color: var(--text);
+    }
+
+    .toast-progress-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #6366f1, #8b5cf6);
+      width: 0%;
+      transition: width 0.15s ease;
+    }
+
+    .toast-countdown-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 2px;
+      background: rgba(99, 102, 241, 0.7);
+      width: 100%;
+      animation: toastCountdown linear forwards;
+    }
+
+    @keyframes toastCountdown {
+      from { width: 100%; }
+      to { width: 0%; }
     }
 
     .loading-spinner {
-      width: 16px;
-      height: 16px;
+      width: 15px;
+      height: 15px;
       border: 2px solid rgba(165, 180, 252, 0.3);
       border-top-color: #a5b4fc;
       border-radius: 50%;
@@ -2018,20 +2141,200 @@
         return false;
       }
 
-      /* ── Status ────────────────────────────────────────────── */
-      const statusArea = document.getElementById('status-area');
+      /* ── Modern Floating Toast System with Undo & Progress ── */
+      let toastContainer = document.getElementById('toast-container');
+      if (!toastContainer) {
+        toastContainer = document.createElement('div');
+        toastContainer.id = 'toast-container';
+        toastContainer.className = 'toast-container';
+        toastContainer.setAttribute('aria-live', 'polite');
+        document.body.appendChild(toastContainer);
+      }
+
+      let toastCounter = 0;
+
+      function showToast({
+        type = 'info', // 'success' | 'error' | 'info' | 'progress' | 'action'
+        message = '',
+        subText = '',
+        duration = 4000,
+        onUndo = null,
+        undoLabel = 'Undo',
+        progress = null,
+        id = null
+      }) {
+        const toastId = id || `toast-${++toastCounter}`;
+        
+        let existingToast = document.getElementById(toastId);
+        if (existingToast) {
+          const msgElem = existingToast.querySelector('.toast-message');
+          const subElem = existingToast.querySelector('.toast-sub');
+          const progressBar = existingToast.querySelector('.toast-progress-bar');
+          if (msgElem) msgElem.textContent = message;
+          if (subElem) {
+            subElem.textContent = subText;
+            subElem.style.display = subText ? 'block' : 'none';
+          }
+          if (progressBar && progress !== null) {
+            progressBar.style.width = `${Math.min(100, Math.max(0, progress))}%`;
+          }
+          if (type) {
+            existingToast.className = `toast-card ${type} show`;
+          }
+          return {
+            id: toastId,
+            update: (opts) => showToast({ ...opts, id: toastId }),
+            dismiss: () => dismissToast(existingToast)
+          };
+        }
+
+        const toast = document.createElement('div');
+        toast.id = toastId;
+        toast.className = `toast-card ${type}`;
+
+        let iconSvg = '';
+        if (type === 'success') {
+          iconSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>`;
+        } else if (type === 'error') {
+          iconSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`;
+        } else if (type === 'progress') {
+          iconSvg = `<div class="loading-spinner"></div>`;
+        } else {
+          iconSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`;
+        }
+
+        const undoBtnHtml = onUndo
+          ? `<button class="toast-btn-undo" id="undo-${toastId}">
+               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 10h10a5 5 0 0 1 5 5v2"/><polyline points="7 6 3 10 7 14"/></svg>
+               ${esc(undoLabel)}
+             </button>`
+          : '';
+
+        const progressBarHtml = progress !== null
+          ? `<div class="toast-progress-bar" style="width: ${Math.min(100, Math.max(0, progress))}%"></div>`
+          : '';
+
+        const countdownHtml = (duration && duration > 0 && onUndo)
+          ? `<div class="toast-countdown-bar" style="animation-duration: ${duration}ms;"></div>`
+          : '';
+
+        toast.innerHTML = `
+          <div class="toast-icon-box">${iconSvg}</div>
+          <div class="toast-body">
+            <div class="toast-message">${esc(message)}</div>
+            ${subText ? `<div class="toast-sub">${esc(subText)}</div>` : ''}
+          </div>
+          ${undoBtnHtml}
+          <button class="toast-btn-close" aria-label="Close notification">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+          ${progressBarHtml}
+          ${countdownHtml}
+        `;
+
+        toastContainer.appendChild(toast);
+
+        requestAnimationFrame(() => {
+          toast.classList.add('show');
+        });
+
+        let dismissTimeout = null;
+
+        function dismissToast(elem) {
+          if (!elem || elem.classList.contains('hide')) return;
+          if (dismissTimeout) clearTimeout(dismissTimeout);
+          elem.classList.remove('show');
+          elem.classList.add('hide');
+          setTimeout(() => {
+            if (elem.parentNode) elem.parentNode.removeChild(elem);
+          }, 260);
+        }
+
+        const closeBtn = toast.querySelector('.toast-btn-close');
+        if (closeBtn) {
+          closeBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            dismissToast(toast);
+          });
+        }
+
+        if (onUndo) {
+          const undoBtn = toast.querySelector(`#undo-${toastId}`);
+          if (undoBtn) {
+            undoBtn.addEventListener('click', async (e) => {
+              e.stopPropagation();
+              undoBtn.disabled = true;
+              undoBtn.innerHTML = `<div class="loading-spinner" style="width:11px;height:11px"></div> Undoing...`;
+              try {
+                await onUndo();
+              } catch (err) {
+                console.error('[Toast Undo error]', err);
+              }
+              dismissToast(toast);
+            });
+          }
+        }
+
+        if (duration && duration > 0) {
+          dismissTimeout = setTimeout(() => {
+            dismissToast(toast);
+          }, duration);
+        }
+
+        return {
+          id: toastId,
+          update: (opts) => showToast({ ...opts, id: toastId }),
+          dismiss: () => dismissToast(toast)
+        };
+      }
 
       function showStatus(type, msg, loading) {
-        if (!msg) { statusArea.innerHTML = ''; return; }
-        statusArea.innerHTML = `
-      <div class="status-alert ${esc(type)}">
-        ${loading ? '<div class="loading-spinner"></div>' : ''}
-        <span>${esc(msg)}</span>
-      </div>`;
+        if (!msg) return;
+        const toastType = loading ? 'progress' : (type === 'error' ? 'error' : (type === 'success' ? 'success' : 'info'));
+        return showToast({
+          type: toastType,
+          message: msg,
+          duration: loading ? 0 : (type === 'error' ? 5000 : 3500)
+        });
       }
 
       function autoHideStatus() {
-        setTimeout(() => showStatus('', ''), 4000);
+        // Automatic via toast duration
+      }
+
+      function uploadWithLiveProgress(url, formData, onProgress) {
+        return new Promise((resolve, reject) => {
+          const xhr = new XMLHttpRequest();
+          xhr.open('POST', url, true);
+          xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+
+          xhr.upload.onprogress = (e) => {
+            if (e.lengthComputable && onProgress) {
+              const percent = Math.round((e.loaded / e.total) * 100);
+              onProgress(percent);
+            }
+          };
+
+          xhr.onload = () => {
+            try {
+              const data = JSON.parse(xhr.responseText || '{}');
+              if (xhr.status === 401) {
+                handle401({ status: 401 });
+                return reject(new Error('Session expired'));
+              }
+              if (xhr.status >= 200 && xhr.status < 300 && data.status === 'success') {
+                resolve(data);
+              } else {
+                reject(new Error(data.message || `Upload failed with status ${xhr.status}`));
+              }
+            } catch (err) {
+              reject(new Error('Invalid response from server'));
+            }
+          };
+
+          xhr.onerror = () => reject(new Error('Network error during upload'));
+          xhr.send(formData);
+        });
       }
 
       /* ── State ─────────────────────────────────────────────── */
@@ -2902,7 +3205,7 @@
           });
         });
 
-        // Move save (Optimistic UI with DOM node relocation)
+        // Move save (Optimistic UI with Undo Toast)
         container.querySelectorAll('.btn-move-save').forEach(btn => {
           btn.addEventListener('click', async () => {
             const id = btn.dataset.id;
@@ -2916,6 +3219,11 @@
             const file = files.find(f => f.id === id);
             const oldSectionId = file ? file.sectionId : null;
             const oldSectionName = file ? file.sectionName : 'Unsorted';
+
+            if (oldSectionId === (sectionId || null)) {
+              if (panel) panel.classList.remove('open');
+              return;
+            }
 
             if (file) {
               file.sectionId = sectionId || null;
@@ -2946,8 +3254,35 @@
             updateSectionBadge(sectionId, tgtCount);
 
             if (panel) panel.classList.remove('open');
-            showStatus('success', `File moved to ${targetName}.`);
-            autoHideStatus();
+
+            // Show Toast with [ Undo ] button
+            showToast({
+              type: 'action',
+              message: `"${file?.displayName || 'File'}" moved to ${targetName}`,
+              duration: 5000,
+              undoLabel: 'Undo',
+              onUndo: async () => {
+                if (file) {
+                  file.sectionId = oldSectionId;
+                  file.sectionName = oldSectionName;
+                }
+                renderAll();
+                try {
+                  await fetch(`/api/dropbox/files/${id}`, {
+                    method: 'PUT',
+                    headers: authJsonHeaders(),
+                    body: JSON.stringify({ sectionId: oldSectionId || null })
+                  });
+                  showToast({
+                    type: 'success',
+                    message: `✓ Restored "${file?.displayName || 'File'}" back to ${oldSectionName}`,
+                    duration: 3000
+                  });
+                } catch (e) {
+                  showToast({ type: 'error', message: 'Could not undo move' });
+                }
+              }
+            });
 
             try {
               const res = await fetch(`/api/dropbox/files/${id}`, {
@@ -2963,7 +3298,7 @@
                   file.sectionName = oldSectionName;
                 }
                 renderAll();
-                showStatus('error', data.message || 'Move failed');
+                showToast({ type: 'error', message: data.message || 'Move failed' });
               }
             } catch (e) {
               if (file) {
@@ -2971,28 +3306,23 @@
                 file.sectionName = oldSectionName;
               }
               renderAll();
-              showStatus('error', 'Network error — move failed');
+              showToast({ type: 'error', message: 'Network error — move failed' });
             }
           });
         });
 
-        // Delete file (Optimistic UI with fade animation & badge updates)
+        // Delete file (Optimistic UI with 5s Undo Window)
         container.querySelectorAll('.btn-file-delete').forEach(btn => {
-          btn.addEventListener('click', async () => {
+          btn.addEventListener('click', () => {
             const id = btn.dataset.id;
             const name = btn.dataset.name;
-            const confirmed = await openModal(
-              'Delete File?',
-              `"${name}" will be permanently deleted. This cannot be undone.`,
-              'Delete'
-            );
-            if (!confirmed) return;
 
             const fileIndex = files.findIndex(f => f.id === id);
+            if (fileIndex === -1) return;
             const deletedFile = files[fileIndex];
-            const secId = deletedFile ? (deletedFile.sectionId || 'unsorted') : 'unsorted';
+            const secId = deletedFile.sectionId || 'unsorted';
 
-            // Optimistic DOM removal
+            // Optimistic DOM removal with smooth collapse
             const card = container.querySelector(`.file-card[data-file-id="${id}"]`);
             if (card) {
               card.classList.add('deleting');
@@ -3010,39 +3340,68 @@
               }, 220);
             }
 
-            if (fileIndex !== -1) {
-              files.splice(fileIndex, 1);
-            }
-
+            files.splice(fileIndex, 1);
             const remainingCount = files.filter(f => (f.sectionId || 'unsorted') === secId).length;
             updateSectionBadge(secId === 'unsorted' ? null : secId, remainingCount);
 
-            showStatus('success', `"${name}" deleted.`);
-            autoHideStatus();
+            let isUndone = false;
 
-            try {
-              const res = await fetch(`/api/dropbox/files/${id}`, {
-                method: 'DELETE',
-                headers: authHeaders()
-              });
-              if (handle401(res)) return;
-              const data = await res.json();
-              if (data.status !== 'success') {
-                if (deletedFile) { files.splice(fileIndex, 0, deletedFile); renderAll(); }
-                showStatus('error', data.message || 'Delete failed');
+            // Delayed server deletion allowing undo
+            const serverDeleteTimer = setTimeout(async () => {
+              if (isUndone) return;
+              try {
+                const res = await fetch(`/api/dropbox/files/${id}`, {
+                  method: 'DELETE',
+                  headers: authHeaders()
+                });
+                if (handle401(res)) return;
+                const data = await res.json();
+                if (data.status !== 'success') {
+                  files.splice(fileIndex, 0, deletedFile);
+                  renderAll();
+                  showToast({ type: 'error', message: data.message || 'Delete failed' });
+                }
+              } catch (e) {
+                files.splice(fileIndex, 0, deletedFile);
+                renderAll();
+                showToast({ type: 'error', message: 'Network error — delete failed' });
               }
-            } catch (e) {
-              if (deletedFile) { files.splice(fileIndex, 0, deletedFile); renderAll(); }
-              showStatus('error', 'Network error — delete failed');
-            }
+            }, 5000);
+
+            // Show Toast with [ Undo ] action
+            showToast({
+              type: 'action',
+              message: `Deleted "${name}"`,
+              duration: 5000,
+              undoLabel: 'Undo',
+              onUndo: () => {
+                isUndone = true;
+                clearTimeout(serverDeleteTimer);
+                files.splice(fileIndex, 0, deletedFile);
+                renderAll();
+                showToast({
+                  type: 'success',
+                  message: `✓ Restored "${name}"`,
+                  duration: 3000
+                });
+              }
+            });
           });
         });
       }
 
-      /* ── Upload helpers (Optimistic injection without full reload) ── */
+      /* ── Upload helpers with Real-Time Progress & Floating Toast ── */
       async function uploadToSection(filesList, sectionId, sectionName) {
         if (!filesList || filesList.length === 0) return;
-        showStatus('loading', `Uploading ${filesList.length} file(s) to ${sectionName}…`, true);
+        const count = filesList.length;
+
+        const toast = showToast({
+          type: 'progress',
+          message: `Uploading ${count} file${count === 1 ? '' : 's'} to ${sectionName}…`,
+          subText: 'Starting upload...',
+          progress: 10,
+          duration: 0
+        });
 
         const formData = new FormData();
         Array.from(filesList).forEach(f => formData.append('files', f));
@@ -3052,60 +3411,85 @@
           : `/api/dropbox/section-upload/unsorted`;
 
         try {
-          const res = await fetch(endpoint, {
-            method: 'POST',
-            headers: authHeaders(),
-            body: formData
+          const data = await uploadWithLiveProgress(endpoint, formData, (percent) => {
+            toast.update({
+              type: 'progress',
+              message: `Uploading ${count} file${count === 1 ? '' : 's'} to ${sectionName} (${percent}%)`,
+              subText: percent < 100 ? `${percent}% completed` : 'Encrypting and saving to cloud storage...',
+              progress: Math.min(96, percent)
+            });
           });
-          if (handle401(res)) return;
-          const data = await res.json();
-          if (res.ok && data.status === 'success') {
-            const newFiles = Array.isArray(data.files) ? data.files : [];
-            // Optimistic prepend to state & fast re-render
-            files = [...newFiles, ...files];
-            showStatus('success', `✓ ${data.message}`);
-            autoHideStatus();
-            renderAll();
-          } else {
-            showStatus('error', data.message || 'Upload failed');
-          }
+
+          const newFiles = Array.isArray(data.files) ? data.files : [];
+          files = [...newFiles, ...files];
+
+          toast.update({
+            type: 'success',
+            message: `✓ ${count} file${count === 1 ? '' : 's'} uploaded to ${sectionName}`,
+            subText: '',
+            progress: 100,
+            duration: 4000
+          });
+          renderAll();
         } catch (e) {
-          showStatus('error', `Upload failed: ${e.message}`);
+          toast.update({
+            type: 'error',
+            message: `Upload failed: ${e.message}`,
+            subText: '',
+            duration: 5000
+          });
         }
       }
 
       async function uploadGlobal(filesList) {
         if (!filesList || filesList.length === 0) return;
-        showStatus('loading', `Uploading ${filesList.length} file(s) and auto-sorting…`, true);
+        const count = filesList.length;
+
+        const toast = showToast({
+          type: 'progress',
+          message: `Uploading ${count} file${count === 1 ? '' : 's'} and auto-sorting…`,
+          subText: 'Starting upload...',
+          progress: 10,
+          duration: 0
+        });
 
         const formData = new FormData();
         Array.from(filesList).forEach(f => formData.append('files', f));
 
         try {
-          const res = await fetch('/api/dropbox/upload', {
-            method: 'POST',
-            headers: authHeaders(),
-            body: formData
+          const data = await uploadWithLiveProgress('/api/dropbox/upload', formData, (percent) => {
+            toast.update({
+              type: 'progress',
+              message: `Uploading ${count} file${count === 1 ? '' : 's'} (${percent}%)`,
+              subText: percent < 100 ? `${percent}% completed` : 'Analyzing filenames and auto-sorting into sections...',
+              progress: Math.min(96, percent)
+            });
           });
-          if (handle401(res)) return;
-          const data = await res.json();
-          if (res.ok && data.status === 'success') {
-            const newFiles = Array.isArray(data.files) ? data.files : [];
-            files = [...newFiles, ...files];
 
-            const sorted = newFiles.filter(f => f.sectionId).length;
-            const unsorted = newFiles.length - sorted;
-            const msg = sorted > 0
-              ? `✓ Uploaded ${newFiles.length} file(s). ${sorted} auto-sorted, ${unsorted} in Unsorted.`
-              : `✓ ${data.message} — check sections for sorted files.`;
-            showStatus('success', msg);
-            autoHideStatus();
-            renderAll();
-          } else {
-            showStatus('error', data.message || 'Upload failed');
-          }
+          const newFiles = Array.isArray(data.files) ? data.files : [];
+          files = [...newFiles, ...files];
+
+          const sorted = newFiles.filter(f => f.sectionId).length;
+          const unsorted = newFiles.length - sorted;
+          const msg = sorted > 0
+            ? `Uploaded ${newFiles.length} file(s) (${sorted} auto-sorted, ${unsorted} in Unsorted)`
+            : (data.message || `Uploaded ${newFiles.length} file(s)`);
+
+          toast.update({
+            type: 'success',
+            message: `✓ ${msg}`,
+            subText: '',
+            progress: 100,
+            duration: 4000
+          });
+          renderAll();
         } catch (e) {
-          showStatus('error', `Upload failed: ${e.message}`);
+          toast.update({
+            type: 'error',
+            message: `Upload failed: ${e.message}`,
+            subText: '',
+            duration: 5000
+          });
         }
       }
 
