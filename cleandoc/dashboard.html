@@ -3795,7 +3795,13 @@
               cpStatusAlert.textContent = 'Password changed successfully!';
               setTimeout(() => {
                 closeChangePasswordModal();
-              }, 1200);
+                showToast({
+                  type: 'success',
+                  message: 'Password changed successfully!',
+                  subText: 'Your CleanDoc account password has been updated.',
+                  duration: 4500
+                });
+              }, 400);
             } else {
               cpStatusAlert.className = 'cp-status-alert error';
               cpStatusAlert.textContent = data.message || 'Failed to update password.';
