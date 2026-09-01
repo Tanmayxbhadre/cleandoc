@@ -310,7 +310,20 @@ async function handleForgotPassword(req, res) {
     // Ensure legacy user exists in Supabase Auth so Supabase can dispatch the reset email
     await ensureLegacyUserInAuth(email);
 
-    const origin = req.get("origin") || (req.protocol + "://" + (req.get("host") || "localhost:3001"));
+    const forwardedHost = req.get("x-forwarded-host");
+    const forwardedProto = req.get("x-forwarded-proto") || req.protocol;
+    const reqHost = req.get("host") || "";
+
+    let origin = req.get("origin");
+    if (!origin) {
+      if (forwardedHost) {
+        origin = `${forwardedProto}://${forwardedHost}`;
+      } else if (reqHost.includes("localhost") || reqHost.includes("127.0.0.1")) {
+        origin = `http://${reqHost}`;
+      } else {
+        origin = "https://cleandoc.tech";
+      }
+    }
     const redirectTo = `${origin}/reset-password.html`;
 
     console.log(`[CLEANDOC] Requesting Supabase to send password reset email to: ${email} (redirectTo: ${redirectTo})`);
@@ -329,7 +342,7 @@ async function handleForgotPassword(req, res) {
       }
       return res.status(400).json({
         status: "error",
-        message: "Unable to send the reset link. Please try again."
+        message: error.message || "Unable to send the reset link. Please try again."
       });
     }
 
@@ -382,6 +395,16 @@ async function handleResetPassword(req, res) {
       });
       if (otpData?.user?.id) {
         userId = otpData.user.id;
+      } else {
+        // 3. Try exchanging as PKCE code if applicable
+        try {
+          const { data: codeData } = await authClient.auth.exchangeCodeForSession(token);
+          if (codeData?.user?.id) {
+            userId = codeData.user.id;
+          }
+        } catch (codeErr) {
+          // ignore
+        }
       }
     }
 
@@ -400,8 +423,16 @@ async function handleResetPassword(req, res) {
       console.error("Failed to update user password in Supabase Auth:", updateError);
       return res.status(500).json({
         status: "error",
-        message: "Unable to update your password. Please try again."
+        message: updateError.message || "Unable to update your password. Please try again."
       });
+    }
+
+    // Sync legacy public.users record if present
+    try {
+      const hashedPassword = await bcrypt.hash(password, 10);
+      await supabase.from("users").update({ password: hashedPassword }).eq("id", userId);
+    } catch (legacyErr) {
+      // Ignore if public.users is not used
     }
 
     return res.status(200).json({
@@ -429,6 +460,13 @@ async function handleChangePassword(req, res) {
       });
     }
 
+    if (!req.user || !req.user.id) {
+      return res.status(401).json({
+        status: "error",
+        message: "Unauthorized. Please log in again."
+      });
+    }
+
     const { error: updateError } = await supabase.auth.admin.updateUserById(req.user.id, {
       password: password
     });
@@ -439,6 +477,14 @@ async function handleChangePassword(req, res) {
         status: "error",
         message: updateError.message || "Failed to update password. Please try again."
       });
+    }
+
+    // Sync legacy public.users record if present
+    try {
+      const hashedPassword = await bcrypt.hash(password, 10);
+      await supabase.from("users").update({ password: hashedPassword }).eq("id", req.user.id);
+    } catch (legacyErr) {
+      // Ignore if public.users is not used
     }
 
     return res.status(200).json({

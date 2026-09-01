@@ -1697,13 +1697,17 @@
 
   <!-- ── Client Scripts ──────────────────────────────────── -->
   <script>
-    // Forward OAuth login tokens (Google login) directly to dashboard.html
-    if (window.location.hash && (window.location.hash.includes('access_token=') || window.location.hash.includes('refresh_token='))) {
-      window.location.href = 'dashboard.html' + window.location.hash;
-    } else if (window.location.hash && window.location.hash.includes('type=recovery')) {
-      window.location.href = 'reset-password.html' + window.location.hash;
-    } else if (window.location.search && window.location.search.includes('type=recovery')) {
-      window.location.href = 'reset-password.html' + window.location.search;
+    // 1. Forward password recovery links directly to reset-password.html FIRST
+    const isRecoveryHash = window.location.hash && (window.location.hash.includes('type=recovery') || window.location.hash.includes('error='));
+    const isRecoverySearch = window.location.search && (window.location.search.includes('type=recovery') || window.location.search.includes('token_hash=') || window.location.search.includes('reset=') || window.location.search.includes('error='));
+
+    if (isRecoveryHash) {
+      window.location.replace('reset-password.html' + window.location.hash);
+    } else if (isRecoverySearch) {
+      window.location.replace('reset-password.html' + window.location.search);
+    } else if (window.location.hash && (window.location.hash.includes('access_token=') || window.location.hash.includes('refresh_token='))) {
+      // 2. Forward OAuth login tokens (Google login) directly to dashboard.html
+      window.location.replace('dashboard.html' + window.location.hash);
     }
 
     // Interactive Demo Toast Function (Replaces blocking native alert)

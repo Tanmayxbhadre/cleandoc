@@ -1,8 +1,11 @@
 // Forward password recovery links from Supabase email directly to reset-password.html
-if (window.location.hash && window.location.hash.includes('type=recovery')) {
-  window.location.href = 'reset-password.html' + window.location.hash;
-} else if (window.location.search && window.location.search.includes('type=recovery')) {
-  window.location.href = 'reset-password.html' + window.location.search;
+const isRecoveryHash = window.location.hash && (window.location.hash.includes('type=recovery') || window.location.hash.includes('error='));
+const isRecoverySearch = window.location.search && (window.location.search.includes('type=recovery') || window.location.search.includes('token_hash=') || window.location.search.includes('reset=') || window.location.search.includes('error='));
+
+if (isRecoveryHash) {
+  window.location.replace('reset-password.html' + window.location.hash);
+} else if (isRecoverySearch) {
+  window.location.replace('reset-password.html' + window.location.search);
 }
 
 window.addEventListener("DOMContentLoaded", () => {
@@ -111,7 +114,7 @@ window.addEventListener("DOMContentLoaded", () => {
       showSuccess("Login successful! Redirecting...");
 
       setTimeout(() => {
-        window.location.href = "index.html";
+        window.location.href = "dashboard.html";
       }, 500);
     } catch (error) {
       showError(error.message || "Unable to connect to server. Please try again.");

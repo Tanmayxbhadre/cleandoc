@@ -6,25 +6,36 @@ window.addEventListener("DOMContentLoaded", () => {
   const resetBtn = document.getElementById("resetBtn");
   const togglePasswordBtn = document.getElementById("togglePassword");
 
-  function getResetToken() {
+  function getResetParams() {
     // 1. Check URL query parameters (?token=... or ?access_token=... or ?token_hash=... or ?code=...)
     const urlParams = new URLSearchParams(window.location.search);
     let token = urlParams.get("token") || urlParams.get("access_token") || urlParams.get("token_hash") || urlParams.get("code");
+    let errorDesc = urlParams.get("error_description") || urlParams.get("error");
 
-    // 2. Check URL hash parameters (#access_token=...&type=recovery from Supabase Auth email redirect)
-    if (!token && window.location.hash) {
+    // 2. Check URL hash parameters (#access_token=...&type=recovery or #error=... from Supabase Auth email redirect)
+    if (window.location.hash) {
       const hashParams = new URLSearchParams(window.location.hash.substring(1));
-      token = hashParams.get("access_token") || hashParams.get("token") || hashParams.get("token_hash") || hashParams.get("code");
+      if (!token) {
+        token = hashParams.get("access_token") || hashParams.get("token") || hashParams.get("token_hash") || hashParams.get("code");
+      }
+      if (!errorDesc) {
+        errorDesc = hashParams.get("error_description") || hashParams.get("error");
+      }
     }
 
-    return token ? token.trim() : "";
+    return {
+      token: token ? token.trim() : "",
+      errorDesc: errorDesc ? decodeURIComponent(errorDesc.replace(/\+/g, " ")) : ""
+    };
   }
 
-  const token = getResetToken();
+  const { token, errorDesc } = getResetParams();
 
-  function showInvalidTokenState() {
+  function showInvalidTokenState(customMessage = "") {
     const card = document.querySelector(".auth-card");
     if (!card) return;
+
+    const descText = customMessage || "This password reset link is invalid or has expired.";
 
     card.innerHTML = `
       <div class="compact-brand">
@@ -37,7 +48,7 @@ window.addEventListener("DOMContentLoaded", () => {
         </div>
         <h2 style="font-size:1.25rem;margin-bottom:0.5rem;color:#f9fafb;">Invalid or Expired Link</h2>
         <p class="tagline" style="color:#d1d5db;margin-bottom:0.35rem;">
-          This password reset link is invalid or has expired.
+          ${descText}
         </p>
         <p style="font-size:0.8125rem;color:#9ca3af;line-height:1.5;">
           Please request a new password reset link.
@@ -90,7 +101,7 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 
   if (!token) {
-    showInvalidTokenState();
+    showInvalidTokenState(errorDesc);
     return;
   }
 
