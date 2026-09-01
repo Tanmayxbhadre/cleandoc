@@ -13,7 +13,7 @@
   </script>
 
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>CleanDoc — Dashboard</title>
   <meta name="robots" content="noindex, nofollow">
   <link rel="canonical" href="https://cleandoc.tech/dashboard">
@@ -1438,41 +1438,55 @@
       font-size: 0.9rem;
     }
 
-    /* ── Modal ───────────────────────────────────────────── */
+    /* ── Modal & Bottom Sheet System ─────────────────────── */
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.6);
-      backdrop-filter: blur(4px);
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       display: flex;
       align-items: center;
       justify-content: center;
       z-index: 1000;
       padding: 1rem;
       opacity: 0;
+      visibility: hidden;
       pointer-events: none;
-      transition: opacity 0.2s;
+      transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.28s;
     }
 
     .modal-overlay.open {
       opacity: 1;
+      visibility: visible;
       pointer-events: all;
     }
 
     .modal {
       background: var(--bg2);
       border: 1px solid var(--border2);
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 1.5rem;
-      max-width: 400px;
+      max-width: 420px;
       width: 100%;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 1px 1px rgba(255, 255, 255, 0.08);
+      transform: scale(0.92) translateY(16px);
+      opacity: 0;
+      transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.24s ease;
+      position: relative;
+    }
+
+    .modal-overlay.open .modal {
+      transform: scale(1) translateY(0);
+      opacity: 1;
     }
 
     .modal-title {
-      font-size: 1rem;
+      font-size: 1.05rem;
       font-weight: 700;
+      color: #f9fafb;
       margin-bottom: 0.5rem;
+      letter-spacing: -0.01em;
     }
 
     .modal-body {
@@ -1484,7 +1498,7 @@
 
     .modal-actions {
       display: flex;
-      gap: 0.5rem;
+      gap: 0.6rem;
       justify-content: flex-end;
     }
 
@@ -1508,6 +1522,54 @@
       gap: 0.4rem;
     }
 
+    /* ── Mobile Touch Active Micro-interactions ───────────── */
+    button, .btn, .btn-primary, .btn-ghost, .btn-file-action, .type-pill, .alias-chip, .user-profile-btn, .dropdown-item, a {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:active:not(:disabled),
+    .btn:active:not(:disabled),
+    .btn-file-action:active:not(:disabled),
+    .user-profile-btn:active,
+    .btn-new-section:active,
+    .alias-chip:active {
+      transform: scale(0.96);
+      transition: transform 0.12s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .file-card {
+      animation: fileCardIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, border-color 0.2s ease, opacity 0.25s ease, filter 0.25s ease;
+    }
+
+    .file-card.deleting {
+      transform: translateX(24px) scale(0.95);
+      opacity: 0;
+      filter: blur(4px);
+      pointer-events: none;
+    }
+
+    @keyframes fileCardIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(79, 70, 229, 0);
+      }
+      50% {
+        box-shadow: 0 0 20px 2px rgba(79, 70, 229, 0.25);
+      }
+    }
+
     /* ── Mobile & Responsive Overrides ───────────────────── */
     html,
     body {
@@ -1515,19 +1577,19 @@
       overflow-x: hidden;
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
+      -webkit-overflow-scrolling: touch;
     }
 
     input[type="text"],
     input[type="email"],
     input[type="password"],
     select {
-      font-size: 16px !important;
-      /* Prevents mobile iOS auto-zoom */
+      font-size: 16px !important; /* Prevents mobile iOS auto-zoom */
     }
 
     @media (max-width: 768px) {
       .page-wrap {
-        padding: 1rem 0.85rem 4rem;
+        padding: 1rem 0.85rem calc(4.5rem + env(safe-area-inset-bottom, 0px));
       }
 
       .site-header {
@@ -1536,7 +1598,8 @@
         justify-content: space-between;
         align-items: center;
         gap: 0.75rem;
-        margin-bottom: 1.5rem;
+        margin-bottom: 1.25rem;
+        padding-top: env(safe-area-inset-top, 0px);
       }
 
       .brand {
@@ -1585,20 +1648,77 @@
       }
 
       .btn-new-section {
-        min-height: 38px;
+        min-height: 40px;
         padding: 0.45rem 0.85rem;
         font-size: 0.82rem;
         white-space: nowrap;
+      }
+
+      .toast-container {
+        bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+        right: 16px;
+        left: 16px;
+        width: auto;
+        max-width: 100%;
+      }
+    }
+
+    /* ── Mobile Native Bottom-Sheet Transform (<= 640px) ───── */
+    @media (max-width: 640px) {
+      .modal-overlay {
+        align-items: flex-end;
+        padding: 0;
+      }
+
+      .modal {
+        border-radius: 20px 20px 0 0;
+        max-width: 100% !important;
+        width: 100%;
+        border-bottom: none;
+        border-left: none;
+        border-right: none;
+        padding: 1.75rem 1.25rem calc(1.75rem + env(safe-area-inset-bottom, 0px));
+        transform: translateY(100%);
+        opacity: 1;
+        transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        margin: 0;
+      }
+
+      .modal::before {
+        content: '';
+        position: absolute;
+        top: 8px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 36px;
+        height: 4px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.2);
+      }
+
+      .modal-overlay.open .modal {
+        transform: translateY(0);
+      }
+
+      .modal-actions {
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .modal-actions button {
+        width: 100%;
+        min-height: 44px;
+        font-size: 0.92rem;
       }
     }
 
     @media (max-width: 480px) {
       .page-wrap {
-        padding: 0.75rem 0.6rem 5rem;
+        padding: 0.75rem 0.6rem calc(5rem + env(safe-area-inset-bottom, 0px));
       }
 
       .site-header {
-        margin-bottom: 1.25rem;
+        margin-bottom: 1.1rem;
       }
 
       .brand-icon img {
@@ -1607,24 +1727,28 @@
       }
 
       .user-profile-btn .user-name {
-        max-width: 100px;
+        max-width: 95px;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
       }
 
       .dropzone-card {
-        padding: 1.25rem 0.75rem;
-        border-radius: 10px;
+        padding: 1.35rem 0.85rem;
+        border-radius: 12px;
+      }
+
+      .dropzone-card:active {
+        transform: scale(0.98);
       }
 
       .dropzone-icon svg {
-        width: 22px;
-        height: 22px;
+        width: 24px;
+        height: 24px;
       }
 
       .dropzone-title {
-        font-size: 0.95rem;
+        font-size: 0.96rem;
       }
 
       .dropzone-sub {
@@ -1636,85 +1760,85 @@
         display: flex;
         flex-wrap: wrap;
         justify-content: center;
-        gap: 0.3rem;
+        gap: 0.35rem;
       }
 
       .type-pill {
-        font-size: 0.68rem;
-        padding: 2px 7px;
+        font-size: 0.7rem;
+        padding: 3px 8px;
       }
 
       .section-card {
-        border-radius: 10px;
+        border-radius: 12px;
         margin-bottom: 1rem;
       }
 
       .section-card-header {
-        gap: 0.4rem;
-        padding: 0.65rem 0.75rem;
+        gap: 0.45rem;
+        padding: 0.75rem 0.85rem;
       }
 
       .section-name-text {
-        font-size: 0.88rem;
+        font-size: 0.9rem;
       }
 
       .section-alias-chips {
         width: 100%;
-        margin-top: 0.2rem;
+        margin-top: 0.25rem;
         order: 10;
       }
 
       .alias-chip {
-        font-size: 0.7rem;
-        padding: 1px 6px;
+        font-size: 0.72rem;
+        padding: 2px 7px;
       }
 
       .mini-dropzone {
         margin: 0.45rem 0.5rem;
-        padding: 0.65rem 0.75rem;
-        min-height: 42px;
-        font-size: 0.78rem;
+        padding: 0.75rem 0.85rem;
+        min-height: 44px;
+        font-size: 0.8rem;
       }
 
       .file-card {
-        padding: 0.65rem 0.65rem;
-        border-radius: 8px;
+        padding: 0.75rem 0.75rem;
+        border-radius: 10px;
       }
 
       .file-card-top {
-        gap: 0.5rem;
+        gap: 0.55rem;
       }
 
       .file-icon {
-        width: 32px;
-        height: 32px;
-        font-size: 0.65rem;
+        width: 34px;
+        height: 34px;
+        font-size: 0.68rem;
       }
 
       .file-display-name {
-        font-size: 0.85rem;
+        font-size: 0.88rem;
         word-break: break-word;
       }
 
       .file-meta-row {
-        font-size: 0.72rem;
-        gap: 0.35rem;
+        font-size: 0.74rem;
+        gap: 0.4rem;
       }
 
       .file-actions-row {
         display: grid;
         grid-template-columns: repeat(2, 1fr);
-        gap: 0.4rem;
-        margin-top: 0.6rem;
+        gap: 0.45rem;
+        margin-top: 0.65rem;
       }
 
       .file-actions-row .btn-file-action {
         width: 100%;
-        min-height: 38px;
+        min-height: 40px;
         justify-content: center;
-        padding: 0.4rem 0.5rem;
-        font-size: 0.78rem;
-        border-radius: 6px;
+        padding: 0.45rem 0.55rem;
+        font-size: 0.8rem;
+        border-radius: 8px;
       }
 
       .file-actions-row .btn-file-delete {
@@ -1729,30 +1853,6 @@
       }
 
       .move-dropdown select {
-        width: 100%;
-      }
-
-      .modal {
-        margin: 0.75rem;
-        padding: 1.15rem;
-        border-radius: 12px;
-        max-width: calc(100vw - 1.5rem);
-      }
-
-      .modal-title {
-        font-size: 0.95rem;
-      }
-
-      .modal-body {
-        font-size: 0.82rem;
-      }
-
-      .modal-actions {
-        flex-direction: column;
-        gap: 0.4rem;
-      }
-
-      .modal-actions button {
         width: 100%;
         min-height: 42px;
       }
