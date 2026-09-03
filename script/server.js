@@ -65,11 +65,14 @@ function isValidEmail(email) {
 }
 
 function extractName(user, defaultFallback = "") {
-  if (!user) return defaultFallback;
+  if (!user) return defaultFallback || "User";
   if (user.user_metadata && user.user_metadata.name) return user.user_metadata.name;
   if (user.user_metadata && user.user_metadata.full_name) return user.user_metadata.full_name;
+  if (user.user_metadata && user.user_metadata.display_name) return user.user_metadata.display_name;
+  if (user.name) return user.name;
+  if (defaultFallback) return defaultFallback;
   if (user.email) return user.email.split("@")[0];
-  return defaultFallback || "User";
+  return "User";
 }
 
 function sanitizeUser(user, fallbackName = "") {
@@ -144,6 +147,14 @@ async function handleSignup(req, res) {
     }
 
     user = createData.user;
+
+    // Ensure user exists in public.users for foreign key relationships (sections, uploaded_documents)
+    await supabase.from("users").upsert({
+      id: String(user.id),
+      name: name || extractName(user, name),
+      email: email,
+      password: "SUPABASE_AUTH_MANAGED"
+    }, { onConflict: "id" });
 
     // Sign in immediately to create valid session token for client
     const { data: loginData } = await authClient.auth.signInWithPassword({ email, password });
@@ -278,6 +289,14 @@ async function handleLogin(req, res) {
     }
 
     const sanitizedUser = sanitizeUser(data.user);
+
+    // Sync into public.users to ensure foreign key integrity
+    await supabase.from("users").upsert({
+      id: String(data.user.id),
+      name: sanitizedUser.name,
+      email: (data.user.email || "").toLowerCase(),
+      password: "SUPABASE_AUTH_MANAGED"
+    }, { onConflict: "id" });
 
     return res.status(200).json({
       status: "success",

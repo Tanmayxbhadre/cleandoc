@@ -2133,16 +2133,6 @@
         if (oauthToken) {
           localStorage.setItem('cleanDocToken', oauthToken);
           history.replaceState(null, '', window.location.pathname + window.location.search);
-          fetch('/api/auth/me', { headers: { 'Authorization': `Bearer ${oauthToken}` } })
-            .then(res => res.json())
-            .then(data => {
-              if (data.status === 'success' && data.user) {
-                localStorage.setItem('cleanDocUser', JSON.stringify(data.user));
-                const userElem = document.getElementById('user-display');
-                if (userElem) userElem.textContent = data.user.name;
-              }
-            })
-            .catch(console.error);
         }
       }
 
@@ -2153,9 +2143,9 @@
 
       function updateUserInfo(userData) {
         if (!userData) return;
-        const name = userData.name || (userData.email ? userData.email.split('@')[0] : 'Student');
+        const name = userData.name || (userData.email ? userData.email.split('@')[0] : 'User');
         const email = userData.email || '';
-        const initial = name.charAt(0).toUpperCase() || 'S';
+        const initial = name.charAt(0).toUpperCase() || 'U';
 
         const userElem = document.getElementById('user-display');
         const avatarElem = document.getElementById('user-avatar');
@@ -2165,12 +2155,33 @@
         if (userElem) userElem.textContent = name;
         if (avatarElem) avatarElem.textContent = initial;
         if (dropdownName) dropdownName.textContent = name;
-        if (dropdownEmail && email) dropdownEmail.textContent = email;
+        if (dropdownEmail) dropdownEmail.textContent = email || 'Account Settings';
       }
 
       if (user) {
         updateUserInfo(user);
       }
+
+      // Always fetch latest profile from server to guarantee sync
+      fetch('/api/auth/me', { headers: { 'Authorization': `Bearer ${token}` } })
+        .then(res => {
+          if (res.status === 401) {
+            localStorage.removeItem('cleanDocToken');
+            localStorage.removeItem('cleanDocUser');
+            window.location.href = '/';
+            return null;
+          }
+          return res.json();
+        })
+        .then(data => {
+          if (data && data.status === 'success' && data.user) {
+            localStorage.setItem('cleanDocUser', JSON.stringify(data.user));
+            updateUserInfo(data.user);
+          }
+        })
+        .catch(err => {
+          console.warn('Could not sync user profile:', err);
+        });
 
       /* ── User Profile Dropdown ────────────────────────────── */
       const userProfileBtn = document.getElementById('user-profile-btn');

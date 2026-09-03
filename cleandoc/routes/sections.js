@@ -91,7 +91,7 @@ router.post("/", async (req, res) => {
     return res.status(201).json({ status: "success", section: formatted });
   } catch (error) {
     console.error("Section create error:", error);
-    return res.status(500).json({ status: "error", message: "Failed to create section" });
+    return res.status(500).json({ status: "error", message: error?.message || "Failed to create section" });
   }
 });
 

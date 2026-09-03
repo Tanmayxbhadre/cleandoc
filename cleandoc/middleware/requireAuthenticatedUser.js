@@ -1,4 +1,4 @@
-const { createClient, supabaseUrl, supabaseKey } = require("../utils/supabase");
+const { createClient, supabaseUrl, supabaseKey, supabase } = require("../utils/supabase");
 
 // Use an isolated auth client so getUser(token) never mutates the singleton database client
 const authClient = createClient(supabaseUrl, supabaseKey, {
@@ -12,6 +12,8 @@ const authClient = createClient(supabaseUrl, supabaseKey, {
 function extractUserName(user) {
   if (user.user_metadata && user.user_metadata.name) return user.user_metadata.name;
   if (user.user_metadata && user.user_metadata.full_name) return user.user_metadata.full_name;
+  if (user.user_metadata && user.user_metadata.display_name) return user.user_metadata.display_name;
+  if (user.name) return user.name;
   if (user.email) return user.email.split("@")[0];
   return "User";
 }
@@ -22,6 +24,35 @@ function sanitizeUser(user) {
     name: extractUserName(user),
     email: user.email || ""
   };
+}
+
+const syncedUserIds = new Set();
+
+async function ensureUserInPublicUsers(user) {
+  if (!user || !user.id) return;
+  const userId = String(user.id);
+  if (syncedUserIds.has(userId)) return;
+
+  try {
+    const name = extractUserName(user);
+    const email = (user.email || "").trim().toLowerCase();
+    const { error } = await supabase
+      .from("users")
+      .upsert({
+        id: userId,
+        name: name,
+        email: email,
+        password: "SUPABASE_AUTH_MANAGED"
+      }, { onConflict: "id" });
+
+    if (!error) {
+      syncedUserIds.add(userId);
+    } else {
+      console.error("[ENSURE USER ERROR]", error);
+    }
+  } catch (err) {
+    console.error("[ENSURE USER EXCEPTION]", err);
+  }
 }
 
 function getBearerToken(req) {
@@ -60,6 +91,10 @@ async function requireAuthenticatedUser(req, res, next) {
 
     req.authUser = sanitizeUser(data.user);
     req.user = req.authUser;
+
+    // Ensure user row exists in public.users so foreign keys (sections, uploaded_documents) are satisfied
+    await ensureUserInPublicUsers(data.user);
+
     return next();
   } catch (error) {
     console.error("Authentication middleware error:", error);
@@ -71,4 +106,5 @@ async function requireAuthenticatedUser(req, res, next) {
 }
 
 module.exports = requireAuthenticatedUser;
+
 
