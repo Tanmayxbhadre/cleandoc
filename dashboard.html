@@ -2282,11 +2282,19 @@
       }) {
         const toastId = id || `toast-${++toastCounter}`;
         
+        function getIconSvg(t) {
+          if (t === 'success') return `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>`;
+          if (t === 'error') return `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`;
+          if (t === 'progress') return `<div class="loading-spinner"></div>`;
+          return `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`;
+        }
+
         let existingToast = document.getElementById(toastId);
         if (existingToast) {
           const msgElem = existingToast.querySelector('.toast-message');
           const subElem = existingToast.querySelector('.toast-sub');
           const progressBar = existingToast.querySelector('.toast-progress-bar');
+          const iconBox = existingToast.querySelector('.toast-icon-box');
           if (msgElem) msgElem.textContent = message;
           if (subElem) {
             subElem.textContent = subText;
@@ -2297,11 +2305,20 @@
           }
           if (type) {
             existingToast.className = `toast-card ${type} show`;
+            if (iconBox) iconBox.innerHTML = getIconSvg(type);
           }
+          
+          if (duration && duration > 0) {
+            if (existingToast._dismissTimeout) clearTimeout(existingToast._dismissTimeout);
+            existingToast._dismissTimeout = setTimeout(() => {
+              if (existingToast._dismissFn) existingToast._dismissFn();
+            }, duration);
+          }
+
           return {
             id: toastId,
             update: (opts) => showToast({ ...opts, id: toastId }),
-            dismiss: () => dismissToast(existingToast)
+            dismiss: () => { if (existingToast._dismissFn) existingToast._dismissFn(); }
           };
         }
 
@@ -2309,16 +2326,7 @@
         toast.id = toastId;
         toast.className = `toast-card ${type}`;
 
-        let iconSvg = '';
-        if (type === 'success') {
-          iconSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>`;
-        } else if (type === 'error') {
-          iconSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`;
-        } else if (type === 'progress') {
-          iconSvg = `<div class="loading-spinner"></div>`;
-        } else {
-          iconSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`;
-        }
+        let iconSvg = getIconSvg(type);
 
         const undoBtnHtml = onUndo
           ? `<button class="toast-btn-undo" id="undo-${toastId}">
@@ -2355,16 +2363,18 @@
           toast.classList.add('show');
         });
 
-        let dismissTimeout = null;
+        toast._dismissFn = function() {
+          if (!toast || toast.classList.contains('hide')) return;
+          if (toast._dismissTimeout) clearTimeout(toast._dismissTimeout);
+          toast.classList.remove('show');
+          toast.classList.add('hide');
+          setTimeout(() => {
+            if (toast.parentNode) toast.parentNode.removeChild(toast);
+          }, 260);
+        };
 
         function dismissToast(elem) {
-          if (!elem || elem.classList.contains('hide')) return;
-          if (dismissTimeout) clearTimeout(dismissTimeout);
-          elem.classList.remove('show');
-          elem.classList.add('hide');
-          setTimeout(() => {
-            if (elem.parentNode) elem.parentNode.removeChild(elem);
-          }, 260);
+          if (elem && elem._dismissFn) elem._dismissFn();
         }
 
         const closeBtn = toast.querySelector('.toast-btn-close');
@@ -2393,7 +2403,7 @@
         }
 
         if (duration && duration > 0) {
-          dismissTimeout = setTimeout(() => {
+          toast._dismissTimeout = setTimeout(() => {
             dismissToast(toast);
           }, duration);
         }
