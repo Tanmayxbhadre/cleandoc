@@ -600,7 +600,7 @@ app.get("/api", (req, res) => {
 const dropboxRouter = require("../routes/dropbox");
 const sectionsRouter = require("../routes/sections");
 
-app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
+// Uploaded documents are never exposed through a public static mount.
 app.use(express.static(path.join(__dirname, "..")));
 
 app.post("/signup", handleSignup);
