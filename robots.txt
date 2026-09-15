@@ -1,25 +1,14 @@
 User-agent: *
 Allow: /
-Allow: /index.html
-Allow: /about.html
-Allow: /resources/
-Allow: /resources/*
-Allow: /assets/
-Allow: /og-preview.png
-Allow: /site.webmanifest
-Allow: /favicon*
-Allow: /apple-touch-icon*
-Allow: /android-chrome*
-Allow: /ads.txt
-Allow: /googlea52ac89a714ceaa8.html
-
-Disallow: /dashboard.html
 Disallow: /dashboard
 Disallow: /app
-Disallow: /login.html
-Disallow: /signup.html
-Disallow: /view-document.html
+Disallow: /login
+Disallow: /signup
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /view-document
 Disallow: /api/
 Disallow: /uploads/
+Disallow: /documents/
 
 Sitemap: https://cleandoc.tech/sitemap.xml
