@@ -20,8 +20,17 @@ for (const article of manifest.articles || []) {
   }
 }
 
+const sitemap = fs.readFileSync(path.join(__dirname, '..', 'sitemap.xml'), 'utf8');
+const publicRoutes = ['/','/about.html','/contact.html','/resources/','/tools/','/docs/','/docs/getting-started/','/docs/privacy-and-security/','/privacy.html','/terms.html'];
+for (const route of publicRoutes) {
+  const routePath = route === '/' ? path.join(__dirname, '..', 'index.html') : path.join(__dirname, '..', route, route.endsWith('/') ? 'index.html' : '');
+  if (!fs.existsSync(routePath)) errors.push(`Sitemap route is missing locally: ${route}`);
+  if (!sitemap.includes(`https://cleandoc.tech${route}`)) errors.push(`Sitemap is missing approved route: ${route}`);
+}
+if (sitemap.includes('/login') || sitemap.includes('/dashboard') || sitemap.includes('/api/')) errors.push('Sitemap contains a private or API route');
+
 if (errors.length) {
   console.error('Content validation failed:\n- ' + errors.join('\n- '));
   process.exit(1);
 }
-console.log(`Content validation passed: ${manifest.articles.length} article records checked.`);
+console.log(`Content validation passed: ${manifest.articles.length} article records and ${publicRoutes.length} public routes checked.`);
