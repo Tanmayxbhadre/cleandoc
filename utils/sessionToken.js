@@ -10,8 +10,12 @@ function getSessionSecret() {
     return process.env.SESSION_SECRET;
   }
 
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("SESSION_SECRET must be configured in production.");
+  }
+
   if (!warnedAboutSecret) {
-    console.warn("SESSION_SECRET is not set. Falling back to a development secret.");
+    console.warn("SESSION_SECRET is not set. Using a development-only secret.");
     warnedAboutSecret = true;
   }
 

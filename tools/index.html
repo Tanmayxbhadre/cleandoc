@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Student File Tools — CleanDoc</title>
+<meta name="description" content="Free practical tools for students: a submission checklist, file naming guide, and semester folder planner.">
+<link rel="canonical" href="https://cleandoc.tech/tools/">
+<link rel="stylesheet" href="/public.css">
+</head>
+<body>
+<header class="site-header"><a class="brand" href="/"><img class="brand-logo" src="/assets/cleandoc-logo-v3.svg" alt="" width="36" height="36"><span>CleanDoc</span></a><nav aria-label="Main navigation"><a href="/resources/">Resources</a><a href="/docs/">Docs</a><a href="/about.html">About</a><a href="/signup">Create account</a></nav></header>
+<main class="wrap tools-page">
+<section class="page-hero"><p class="eyebrow">Free student tools</p><h1>Small systems make busy semesters easier.</h1><p class="lede">Use these practical, local-only helpers before you submit, rename, or reorganize your files. Nothing is sent to CleanDoc.</p></section>
+<section class="tool-grid" aria-label="Student tools">
+<article class="tool-card"><p class="eyebrow">01 · Before submission</p><h2>Practical submission checklist</h2><p>Tick through the parts that are easy to forget when a deadline is close.</p><form id="checklist" class="checklist-form"><label><input type="checkbox"> Correct subject and practical number</label><label><input type="checkbox"> Clear title and aim</label><label><input type="checkbox"> Theory or explanation included</label><label><input type="checkbox"> Source code included, if required</label><label><input type="checkbox"> Output or result checked</label><label><input type="checkbox"> Conclusion written</label><label><input type="checkbox"> Screenshots are readable</label><label><input type="checkbox"> File name and folder reviewed</label><button class="button button-small" type="button" id="reset-checklist">Reset checklist</button></form><p class="tool-status" id="checklist-status" role="status">0 of 8 checked</p></article>
+<article class="tool-card"><p class="eyebrow">02 · File naming</p><h2>A naming pattern you can reuse</h2><p>Use the same order every time: subject, practical number, short topic, and version.</p><div class="example good"><strong>Good</strong><code>DBMS_P03_joins_v1.sql</code><code>Python_P07_file-handling_final.pdf</code></div><div class="example bad"><strong>Avoid</strong><code>newnewfinal2.pdf</code><code>IMG_2026-09-16_1830.png</code></div><h3>Quick rules</h3><ul><li>Keep practical numbers padded when a subject has many files.</li><li>Use hyphens or underscores consistently; avoid spaces.</li><li>Use <code>draft</code>, <code>review</code>, and <code>final</code> only when they mean something.</li></ul></article>
+<article class="tool-card"><p class="eyebrow">03 · Semester planning</p><h2>Build a calm folder structure</h2><p>Start broad, then get specific. This makes backups and revision easier without relying on a college-specific rule.</p><div class="folder-tree"><code>Semester-03/</code><code>├── DBMS/</code><code>│   ├── Practicals/</code><code>│   └── Notes/</code><code>├── Python/</code><code>│   ├── Practicals/</code><code>│   └── Assignments/</code><code>└── Web-Technology/</code></div><p class="muted">Treat this as a starting point, not an official submission requirement. Check your instructor&apos;s instructions first.</p></article>
+</section>
+<section class="section narrow"><div class="callout"><div><p class="eyebrow">Want the same structure online?</p><h2>Keep files grouped by the subjects you already use.</h2></div><a class="button" href="/signup">Create a free account</a></div></section>
+</main>
+<footer class="site-footer"><div class="wrap"><a href="/">Home</a><a href="/resources/">Resources</a><a href="/docs/">Product docs</a><a href="/contact.html">Contact</a><span>© 2026 CleanDoc</span></div></footer>
+<script>const boxes=[...document.querySelectorAll('#checklist input')];const status=document.querySelector('#checklist-status');function update(){status.textContent=`${boxes.filter(box=>box.checked).length} of ${boxes.length} checked`;}boxes.forEach(box=>box.addEventListener('change',update));document.querySelector('#reset-checklist').addEventListener('click',()=>{boxes.forEach(box=>box.checked=false);update();});</script>
+</body></html>

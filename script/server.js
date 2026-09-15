@@ -48,7 +48,7 @@ app.use(cors({
     if (!origin || allowedOrigins.includes(origin) || origin.includes("localhost") || origin.includes("127.0.0.1")) {
       callback(null, true);
     } else {
-      callback(null, true);
+      callback(new Error("Origin is not allowed"));
     }
   },
   credentials: true,
