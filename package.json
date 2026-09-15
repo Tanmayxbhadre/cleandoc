@@ -7,7 +7,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "build": "echo 'Static build ready'",
+    "build": "node script/validate-content.js",
     "dev": "node script/server.js",
     "start": "node script/server.js"
   },

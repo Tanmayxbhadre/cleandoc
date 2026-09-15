@@ -1,0 +1,8 @@
+{
+  "lifecycle": ["draft", "review", "approved", "published"],
+  "articles": [
+    {"slug":"college-notes","title":"College Notes & Subject Materials","category":"study-organization","author":"CleanDoc editorial team","status":"published","publishedAt":"2026-09-16","updatedAt":"2026-09-16"},
+    {"slug":"college-assignments","title":"College Assignments & Study Resources","category":"study-organization","author":"CleanDoc editorial team","status":"published","publishedAt":"2026-09-16","updatedAt":"2026-09-16"},
+    {"slug":"bsc-computer-science-practical-files","title":"BSc Computer Science Practical Files & Resources","category":"practical-files","author":"CleanDoc editorial team","status":"published","publishedAt":"2026-09-16","updatedAt":"2026-09-16"}
+  ]
+}

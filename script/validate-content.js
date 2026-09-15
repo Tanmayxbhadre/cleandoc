@@ -1,0 +1,27 @@
+const fs = require('fs');
+const path = require('path');
+
+const manifestPath = path.join(__dirname, '..', 'content-manifest.json');
+const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+const allowedStatuses = new Set(manifest.lifecycle);
+const seenSlugs = new Set();
+const errors = [];
+
+for (const article of manifest.articles || []) {
+  if (!article.slug || seenSlugs.has(article.slug)) errors.push(`Duplicate or missing slug: ${article.slug || '(empty)'}`);
+  seenSlugs.add(article.slug);
+  for (const field of ['title', 'category', 'author', 'status']) if (!String(article[field] || '').trim()) errors.push(`${article.slug || '(unknown)'} is missing ${field}`);
+  if (!allowedStatuses.has(article.status)) errors.push(`${article.slug} has invalid status ${article.status}`);
+  if (article.status === 'published' && !article.publishedAt) errors.push(`${article.slug} is published without publishedAt`);
+  if (article.status !== 'published' && article.publishedAt) errors.push(`${article.slug} has a publication date before approval`);
+  if (article.status === 'published') {
+    const route = path.join(__dirname, '..', 'resources', article.slug, 'index.html');
+    if (!fs.existsSync(route)) errors.push(`${article.slug} is published but has no public route`);
+  }
+}
+
+if (errors.length) {
+  console.error('Content validation failed:\n- ' + errors.join('\n- '));
+  process.exit(1);
+}
+console.log(`Content validation passed: ${manifest.articles.length} article records checked.`);
