@@ -1895,6 +1895,85 @@
         transition-duration: 0.01ms !important;
       }
     }
+    /* CleanDoc light dashboard system */
+    :root {
+      --bg: #f7f8f4;
+      --bg2: #ffffff;
+      --bg3: #eef3ed;
+      --border: #dfe6df;
+      --border2: #cbd9ce;
+      --text: #18322f;
+      --muted: #60716d;
+      --indigo: #2d6658;
+      --indigo-lt: #4b8b77;
+      --indigo-bg: #e7f1e6;
+      --green: #2d6658;
+      --green-bg: #e7f5ee;
+      --red: #b44c43;
+      --red-bg: #fff0ed;
+      --amber: #9a6818;
+      --blue: #2f6f8f;
+      --purple: #7654a6;
+    }
+    body { background: var(--bg); color: var(--text); }
+    .page-wrap { max-width: 1080px; padding: 1.5rem 1rem 5rem; }
+    .site-header { border-bottom-color: var(--border); }
+    .brand-title, .sections-title, .dropzone-title, .section-name-text, .file-name { color: var(--text); }
+    .brand-sub, .user-info, .dropzone-sub, .section-count-badge, .file-meta, .unsorted-helper-text { color: var(--muted); }
+    .user-profile-btn { background: var(--bg2); border-color: var(--border2); color: var(--text); }
+    .user-profile-btn:hover, .user-profile-btn.active { background: var(--bg3); border-color: var(--indigo); }
+    .user-avatar { background: var(--indigo); }
+    .user-dropdown-menu { background: var(--bg2); border-color: var(--border); box-shadow: 0 18px 40px rgba(35,65,55,.14); }
+    .dropdown-user-name { color: var(--text); }
+    .dropdown-divider { background: var(--border); }
+    .dropdown-item { color: var(--muted); }
+    .dropdown-item:hover { background: var(--bg3); color: var(--text); }
+    .dropdown-item.danger { color: var(--red); }
+    .global-dropzone-wrap, .section-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 18px; box-shadow: 0 12px 32px rgba(35,65,55,.07); }
+    .global-dropzone-wrap { padding: 1.25rem; margin-bottom: 1.5rem; }
+    .section-heading { color: var(--indigo); letter-spacing: .12em; }
+    .dropzone-card, .mini-dropzone { background: var(--bg3); border-color: #aac6b0; color: var(--muted); }
+    .dropzone-card:hover, .dropzone-card.drag-active, .mini-dropzone:hover, .mini-dropzone.drag-active { background: #e4f0e5; border-color: var(--indigo); }
+    .dropzone-icon-wrap { color: var(--indigo); background: var(--indigo-bg); border-color: #c7dfc9; }
+    .type-pill, .alias-chip, .section-count-badge { background: var(--indigo-bg); color: var(--indigo); border-color: #c7dfc9; }
+    .sections-toolbar { margin-top: 1.5rem; }
+    .dash-search-box { background: var(--bg2); border-color: var(--border2); }
+    .dash-search-box:focus-within { border-color: var(--indigo); box-shadow: 0 0 0 3px rgba(45,102,88,.12); }
+    .dash-search-box input { color: var(--text); }
+    .btn-new-section, .btn-primary { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+    .btn-new-section:hover, .btn-primary:hover { background: #214e43; }
+    .section-card { overflow: visible; }
+    .section-card-header { background: var(--bg2); border-bottom-color: var(--border); }
+    .section-color-dot { background: var(--indigo) !important; }
+    .section-header-actions .btn-rename-section { color: var(--muted); border-color: var(--border2); background: var(--bg2); }
+    .section-header-actions .btn-delete-section, .btn-delete-file { color: var(--red); border-color: #e8b9b1; background: var(--red-bg); }
+    .file-card { background: var(--bg2); border-color: var(--border); box-shadow: none; }
+    .file-card:hover { border-color: #aac6b0; box-shadow: 0 8px 20px rgba(35,65,55,.08); }
+    .file-icon { background: var(--bg3); color: var(--indigo); }
+    .btn-file-action, .btn-ghost, .btn-move-file { background: var(--bg2); color: var(--muted); border-color: var(--border2); }
+    .btn-file-action:hover, .btn-ghost:hover, .btn-move-file:hover { background: var(--bg3); color: var(--text); border-color: var(--indigo); }
+    .btn-view-file { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+    .btn-share-file { color: #27734f; border-color: #bcdcc7; background: var(--green-bg); }
+    .empty-section { background: var(--bg3); border-color: var(--border); color: var(--muted); }
+    .section-card.unsorted { border-color: #e7d4a7; }
+    .section-card.unsorted .section-card-header { background: #fffaf0; }
+    .modal-overlay { background: rgba(24,50,47,.28); }
+    .modal { background: var(--bg2); color: var(--text); border-color: var(--border); box-shadow: 0 24px 70px rgba(24,50,47,.2); }
+    .modal-title { color: var(--text); }
+    .modal-actions button { min-height: 42px; }
+    @media (max-width: 640px) {
+      .page-wrap { padding: 1rem .75rem 4rem; }
+      .site-header { align-items: flex-start; }
+      .user-name { display: none; }
+      .sections-toolbar { align-items: stretch; gap: .75rem; }
+      .sections-toolbar-right { width: 100%; flex-direction: column; }
+      .dash-search-box, .btn-new-section { width: 100%; }
+      .section-card-header { gap: .75rem; align-items: flex-start; }
+      .section-header-actions { flex-wrap: wrap; justify-content: flex-end; }
+      .file-card-top { gap: .65rem; }
+      .file-actions { flex-wrap: wrap; }
+      .file-name { overflow-wrap: anywhere; }
+    }
   </style>
   <link rel="stylesheet" href="/app.css">
 </head>
