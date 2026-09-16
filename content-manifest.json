@@ -1,8 +1,67 @@
 {
   "lifecycle": ["draft", "review", "approved", "published"],
+  "editorialPolicy": {
+    "publicationRequires": ["humanReviewed", "factChecked", "linksChecked", "accessibilityChecked", "updatedAt"],
+    "minimumWordCount": 650,
+    "owner": "CleanDoc editorial team"
+  },
   "articles": [
-    {"slug":"college-notes","title":"College Notes & Subject Materials","category":"study-organization","author":"CleanDoc editorial team","status":"published","publishedAt":"2026-09-16","updatedAt":"2026-09-16"},
-    {"slug":"college-assignments","title":"College Assignments & Study Resources","category":"study-organization","author":"CleanDoc editorial team","status":"published","publishedAt":"2026-09-16","updatedAt":"2026-09-16"},
-    {"slug":"bsc-computer-science-practical-files","title":"BSc Computer Science Practical Files & Resources","category":"practical-files","author":"CleanDoc editorial team","status":"published","publishedAt":"2026-09-16","updatedAt":"2026-09-16"}
+    {
+      "slug": "college-notes",
+      "title": "College Notes & Subject Materials",
+      "category": "study-organization",
+      "author": "CleanDoc editorial team",
+      "status": "published",
+      "publishedAt": "2026-09-16",
+      "updatedAt": "2026-09-16",
+      "intent": "informational",
+      "audience": "college students managing lecture notes and subject materials",
+      "summary": "A practical system for naming, grouping, and revising college notes without creating duplicate files.",
+      "wordCount": 930,
+      "humanReviewed": true,
+      "factChecked": true,
+      "linksChecked": true,
+      "accessibilityChecked": true,
+      "relatedRoutes": ["/resources/college-assignments/", "/tools/", "/docs/getting-started/"],
+      "updateNotes": "Initial publication reviewed for organization workflow and internal links."
+    },
+    {
+      "slug": "college-assignments",
+      "title": "College Assignments & Study Resources",
+      "category": "study-organization",
+      "author": "CleanDoc editorial team",
+      "status": "published",
+      "publishedAt": "2026-09-16",
+      "updatedAt": "2026-09-16",
+      "intent": "informational",
+      "audience": "college students preparing and submitting coursework",
+      "summary": "A repeatable assignment workflow covering drafts, final files, naming, review, and submission copies.",
+      "wordCount": 880,
+      "humanReviewed": true,
+      "factChecked": true,
+      "linksChecked": true,
+      "accessibilityChecked": true,
+      "relatedRoutes": ["/resources/college-notes/", "/tools/", "/docs/getting-started/"],
+      "updateNotes": "Initial publication reviewed for practical submission steps and internal links."
+    },
+    {
+      "slug": "bsc-computer-science-practical-files",
+      "title": "BSc Computer Science Practical Files & Resources",
+      "category": "practical-files",
+      "author": "CleanDoc editorial team",
+      "status": "published",
+      "publishedAt": "2026-09-16",
+      "updatedAt": "2026-09-16",
+      "intent": "informational",
+      "audience": "BSc computer science students managing lab work and practical records",
+      "summary": "A subject-first method for organizing source code, screenshots, lab records, outputs, and submission PDFs.",
+      "wordCount": 1120,
+      "humanReviewed": true,
+      "factChecked": true,
+      "linksChecked": true,
+      "accessibilityChecked": true,
+      "relatedRoutes": ["/resources/college-assignments/", "/tools/", "/docs/privacy-and-security/"],
+      "updateNotes": "Initial publication reviewed for practical-file terminology and internal links."
+    }
   ]
 }
