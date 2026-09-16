@@ -15,6 +15,11 @@ for (const article of manifest.articles || []) {
   if (article.status === 'published' && !article.publishedAt) errors.push(`${article.slug} is published without publishedAt`);
   if (article.status !== 'published' && article.publishedAt) errors.push(`${article.slug} has a publication date before approval`);
   if (article.status === 'published') {
+    for (const field of ['intent', 'audience', 'summary', 'wordCount', 'humanReviewed', 'factChecked', 'linksChecked', 'accessibilityChecked', 'updatedAt']) if (!article[field]) errors.push(`${article.slug} is published without ${field}`);
+    if (article.wordCount < manifest.editorialPolicy.minimumWordCount) errors.push(`${article.slug} is below the ${manifest.editorialPolicy.minimumWordCount}-word publication floor`);
+    if (!article.relatedRoutes?.length) errors.push(`${article.slug} is published without related routes`);
+  }
+  if (article.status === 'published') {
     const route = path.join(__dirname, '..', 'resources', article.slug, 'index.html');
     if (!fs.existsSync(route)) errors.push(`${article.slug} is published but has no public route`);
   }

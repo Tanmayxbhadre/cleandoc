@@ -7,7 +7,8 @@
     "node": ">=20"
   },
   "scripts": {
-    "build": "node script/validate-content.js",
+    "build": "node script/validate-content.js && node script/seo-monitor.js",
+    "seo:check": "node script/seo-monitor.js",
     "dev": "node script/server.js",
     "start": "node script/server.js"
   },

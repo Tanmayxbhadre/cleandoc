@@ -1,0 +1,19 @@
+{
+  "baseUrl": "https://cleandoc.tech",
+  "routes": [
+    {"path":"/","type":"homepage","intent":"commercial-investigation","indexing":"index"},
+    {"path":"/about.html","type":"trust","intent":"informational","indexing":"index"},
+    {"path":"/contact.html","type":"trust","intent":"navigational","indexing":"index"},
+    {"path":"/resources/","type":"hub","intent":"informational","indexing":"index"},
+    {"path":"/tools/","type":"tools","intent":"informational","indexing":"index"},
+    {"path":"/docs/","type":"documentation","intent":"informational","indexing":"index"},
+    {"path":"/docs/getting-started/","type":"documentation","intent":"informational","indexing":"index"},
+    {"path":"/docs/privacy-and-security/","type":"documentation","intent":"informational","indexing":"index"},
+    {"path":"/privacy.html","type":"trust","intent":"informational","indexing":"index"},
+    {"path":"/terms.html","type":"trust","intent":"informational","indexing":"index"},
+    {"path":"/resources/college-notes/","type":"article","intent":"informational","indexing":"index"},
+    {"path":"/resources/college-assignments/","type":"article","intent":"informational","indexing":"index"},
+    {"path":"/resources/bsc-computer-science-practical-files/","type":"article","intent":"informational","indexing":"index"}
+  ],
+  "externalMetrics": {"searchConsole":"not-connected", "analytics":"not-connected", "adsense":"not-connected"}
+}
