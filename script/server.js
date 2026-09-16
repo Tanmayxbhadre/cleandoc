@@ -55,7 +55,7 @@ app.use(cors({
   methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"]
 }));
-app.use((req, res, next) => { res.setHeader("X-Content-Type-Options", "nosniff"); res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin"); res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()"); next(); });
+app.use((req, res, next) => { res.setHeader("X-Content-Type-Options", "nosniff"); res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin"); res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()"); if (req.path.startsWith("/api/") || ["/dashboard", "/dashboard.html", "/app", "/view-document.html"].includes(req.path)) res.setHeader("Cache-Control", "no-store"); if (req.path.startsWith("/api/") || ["/dashboard", "/dashboard.html", "/app", "/view-document.html"].includes(req.path)) res.setHeader("X-Robots-Tag", "noindex, nofollow, noarchive"); next(); });
 app.use(express.json());
 
 console.log(`[CLEANDOC] Initializing server on port ${PORT}...`);
@@ -568,7 +568,7 @@ app.get(["/health", "/api/health"], (req, res) => {
 });
 
 app.get("/home", (req, res) => {
-  res.sendFile(path.join(__dirname, "..", "index.html"));
+  res.redirect(301, "/");
 });
 
 app.get("/login", (req, res) => {
