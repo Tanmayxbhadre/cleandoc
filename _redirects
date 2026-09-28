@@ -1,20 +1,5 @@
 # Cloudflare Pages Redirects & Rewrites
 
-# HTML Clean URLs & Page Rewrites
-/ /index.html 200
+# Custom Aliases
 /home /index.html 200
-/dashboard /dashboard.html 200
 /app /dashboard.html 200
-/login /login.html 200
-/signup /signup.html 200
-/forgot-password /forgot-password.html 200
-/reset-password /reset-password.html 200
-/about /about.html 200
-/view-document /view-document.html 200
-/privacy /privacy.html 200
-/terms /terms.html 200
-
-# API & Upload Rewrites to Backend Server
-/api https://cleandoc-backend-usjtqd-f786fd-65-0-185-238.sslip.io/api 200
-/api/* https://cleandoc-backend-usjtqd-f786fd-65-0-185-238.sslip.io/api/:splat 200
-/uploads/* https://cleandoc-backend-usjtqd-f786fd-65-0-185-238.sslip.io/uploads/:splat 200
