@@ -4,8 +4,8 @@
   "description": "CleanDoc helps students organize college practical files, notes, assignments and study documents in one simple place.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0d1117",
-  "theme_color": "#0d1117",
+  "background_color": "#f7f8f4",
+  "theme_color": "#f7f8f4",
   "icons": [
     {
       "src": "/favicon-48x48.png",

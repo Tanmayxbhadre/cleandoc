@@ -32,14 +32,14 @@ async function sendPasswordResetEmail(email, resetUrl) {
     <head>
       <meta charset="utf-8">
       <style>
-        body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-color: #0a0c10; color: #e5e7eb; margin: 0; padding: 24px; }
-        .container { max-width: 520px; margin: 0 auto; background: #111318; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 32px; }
-        .logo { text-align: center; margin-bottom: 24px; font-size: 20px; font-weight: 700; color: #f3f4f6; }
-        h1 { font-size: 20px; font-weight: 600; color: #f9fafb; margin-top: 0; margin-bottom: 12px; }
-        p { font-size: 14px; line-height: 1.6; color: #9ca3af; margin-bottom: 24px; }
+        body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-color: #f7f8f4; color: #18322f; margin: 0; padding: 24px; }
+        .container { max-width: 520px; margin: 0 auto; background: #ffffff; border: 1px solid #dfe6df; border-radius: 16px; padding: 32px; box-shadow: 0 4px 14px rgba(35, 65, 55, 0.05); }
+        .logo { text-align: center; margin-bottom: 24px; font-size: 20px; font-weight: 800; color: #18322f; }
+        h1 { font-size: 20px; font-weight: 700; color: #18322f; margin-top: 0; margin-bottom: 12px; }
+        p { font-size: 14px; line-height: 1.6; color: #60716d; margin-bottom: 24px; }
         .btn-wrapper { text-align: center; margin: 32px 0; }
-        .btn { display: inline-block; background-color: #4f46e5; color: #ffffff !important; padding: 12px 24px; font-weight: 500; font-size: 15px; border-radius: 8px; text-decoration: none; }
-        .footer { font-size: 12px; color: #6b7280; text-align: center; margin-top: 32px; border-top: 1px solid rgba(255, 255, 255, 0.06); padding-top: 16px; }
+        .btn { display: inline-block; background-color: #2d6658; color: #ffffff !important; padding: 12px 24px; font-weight: 600; font-size: 15px; border-radius: 8px; text-decoration: none; }
+        .footer { font-size: 12px; color: #82908b; text-align: center; margin-top: 32px; border-top: 1px solid #dfe6df; padding-top: 16px; }
       </style>
     </head>
     <body>

@@ -43,23 +43,23 @@ window.addEventListener("DOMContentLoaded", () => {
         <span class="card-brand-name">CleanDoc</span>
       </div>
       <div class="auth-header" style="margin-bottom:1.5rem;">
-        <div style="width:48px;height:48px;border-radius:50%;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.25);color:#f87171;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;">
+        <div style="width:48px;height:48px;border-radius:50%;background:rgba(180,50,50,0.12);border:1px solid rgba(180,50,50,0.25);color:#b43232;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
         </div>
-        <h2 style="font-size:1.25rem;margin-bottom:0.5rem;color:#f9fafb;">Invalid or Expired Link</h2>
-        <p class="tagline" style="color:#d1d5db;margin-bottom:0.35rem;">
+        <h2 style="font-size:1.25rem;margin-bottom:0.5rem;color:#18322f;">Invalid or Expired Link</h2>
+        <p class="tagline" style="color:#60716d;margin-bottom:0.35rem;">
           ${descText}
         </p>
-        <p style="font-size:0.8125rem;color:#9ca3af;line-height:1.5;">
+        <p style="font-size:0.8125rem;color:#738480;line-height:1.5;">
           Please request a new password reset link.
         </p>
       </div>
 
       <div style="margin-top:1.5rem;display:flex;flex-direction:column;gap:0.75rem;">
-        <a href="forgot-password.html" style="display:block;text-align:center;padding:0.65rem 1.25rem;background:#4f46e5;color:#fff;border-radius:8px;text-decoration:none;font-weight:500;font-size:0.9375rem;">
+        <a href="forgot-password.html" style="display:block;text-align:center;padding:0.65rem 1.25rem;background:#2d6658;color:#fff;border-radius:8px;text-decoration:none;font-weight:500;font-size:0.9375rem;">
           Request New Link
         </a>
-        <a href="login.html" style="display:block;text-align:center;padding:0.65rem;background:transparent;color:#9ca3af;text-decoration:none;font-weight:500;font-size:0.875rem;">
+        <a href="login.html" style="display:block;text-align:center;padding:0.65rem;background:transparent;color:#60716d;text-decoration:none;font-weight:500;font-size:0.875rem;">
           Back to Login
         </a>
       </div>
@@ -76,20 +76,20 @@ window.addEventListener("DOMContentLoaded", () => {
         <span class="card-brand-name">CleanDoc</span>
       </div>
       <div class="auth-header" style="margin-bottom:1.5rem;">
-        <div style="width:48px;height:48px;border-radius:50%;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.25);color:#34d399;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;">
+        <div style="width:48px;height:48px;border-radius:50%;background:rgba(45,102,88,0.12);border:1px solid rgba(45,102,88,0.25);color:#2d6658;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
         </div>
-        <h2 style="font-size:1.25rem;margin-bottom:0.5rem;color:#f9fafb;">Password updated successfully.</h2>
-        <p class="tagline" style="color:#d1d5db;margin-bottom:0.35rem;">
+        <h2 style="font-size:1.25rem;margin-bottom:0.5rem;color:#18322f;">Password updated successfully.</h2>
+        <p class="tagline" style="color:#60716d;margin-bottom:0.35rem;">
           Your password has been changed. You can now log in with your new password.
         </p>
-        <p style="font-size:0.8125rem;color:#9ca3af;line-height:1.5;">
+        <p style="font-size:0.8125rem;color:#738480;line-height:1.5;">
           Redirecting you to the login page...
         </p>
       </div>
 
       <div style="margin-top:1.5rem;">
-        <a href="login.html" style="display:block;text-align:center;padding:0.65rem 1.25rem;background:#4f46e5;color:#fff;border-radius:8px;text-decoration:none;font-weight:500;font-size:0.9375rem;">
+        <a href="login.html" style="display:block;text-align:center;padding:0.65rem 1.25rem;background:#2d6658;color:#fff;border-radius:8px;text-decoration:none;font-weight:500;font-size:0.9375rem;">
           Go to Login
         </a>
       </div>

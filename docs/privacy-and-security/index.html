@@ -1,1 +1,117 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CleanDoc Privacy and Security Notes</title><meta name="description" content="Understand how CleanDoc handles authenticated document access and what steps students should take to protect their files."><link rel="canonical" href="https://cleandoc.tech/docs/privacy-and-security/"><link rel="stylesheet" href="/public.css"></head><body><header class="site-header"><a class="brand" href="/"><img class="brand-logo" src="/assets/cleandoc-logo-v3.svg" alt="" width="36" height="36"><span>CleanDoc</span></a><nav aria-label="Main navigation"><a href="/docs/">Docs</a><a href="/privacy.html">Privacy policy</a><a href="/contact.html">Contact</a></nav></header><main class="wrap article-page"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/docs/">Docs</a><span>/</span><span aria-current="page">Privacy and security</span></nav><article><p class="eyebrow">CleanDoc documentation</p><h1>Privacy and security notes</h1><p class="article-meta">Published September 16, 2026 · CleanDoc editorial team</p><p class="lede">This page explains the practical boundaries of the application. It is a product guide, not a replacement for the <a href="/privacy.html">Privacy Policy</a>.</p><h2>Authenticated file access</h2><p>Dashboard and document API routes require a valid authenticated session. Document queries are scoped to the authenticated user, and storage paths are created under that user&apos;s identifier.</p><h2>What you should do</h2><ul><li>Use a unique password and never share your session or account credentials.</li><li>Keep an independent backup of important submissions.</li><li>Do not upload information you are not permitted to store.</li><li>Sign out on shared computers and report unexpected access promptly.</li></ul><h2>What CleanDoc does not promise</h2><p>CleanDoc does not claim that files are permanently retained, encrypted in every layer, or accepted as an official college submission. Availability, preview support, and storage depend on the current service configuration.</p><h2>Questions or concerns</h2><p>For account or privacy questions, use the <a href="/contact.html">contact page</a>. For the legal details that govern use, read the <a href="/terms.html">Terms of Use</a>.</p><div class="related-links"><strong>Related documentation</strong><a href="/docs/getting-started/">Getting started</a><a href="/resources/">Student resources</a></div></article></main><footer class="site-footer"><div class="wrap"><a href="/docs/">All docs</a><a href="/privacy.html">Privacy</a><span>© 2026 CleanDoc</span></div></footer></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CleanDoc Privacy and Security Notes</title>
+  <meta name="description" content="Understand how CleanDoc handles authenticated document access and what steps students should take to protect their files.">
+  <link rel="canonical" href="https://cleandoc.tech/docs/privacy-and-security/">
+  <meta name="theme-color" content="#f7f8f4">
+
+  <!-- Favicon & Touch Icons -->
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+
+  <link rel="stylesheet" href="/public.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">
+      <img class="brand-logo" src="/assets/cleandoc-logo-v3.svg" alt="CleanDoc Logo" width="36" height="36">
+      <span>CleanDoc</span>
+    </a>
+    <nav aria-label="Main navigation">
+      <a href="/resources/">Resources</a>
+      <a href="/tools/">Tools</a>
+      <a href="/docs/" class="active">Docs</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a class="nav-login" href="/login">Log in</a>
+      <a class="button button-small" href="/signup">Create account</a>
+    </nav>
+  </header>
+
+  <main class="wrap article-page">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>/</span>
+      <a href="/docs/">Docs</a>
+      <span>/</span>
+      <span aria-current="page">Privacy and security</span>
+    </nav>
+
+    <article>
+      <span class="badge">CleanDoc documentation</span>
+      <h1>Privacy and security notes</h1>
+      <p class="article-meta">Published September 16, 2026 · CleanDoc editorial team</p>
+      <p class="lede">This page explains the technical boundaries and security model of CleanDoc. It is a product guide explaining our data isolation principles, not a substitute for our <a href="/privacy.html" style="color: var(--green); font-weight: 600;">Privacy Policy</a>.</p>
+
+      <h2>Authenticated file access</h2>
+      <p>CleanDoc isolates user data strictly at the account boundary. Dashboard and document API routes require a verified authenticated session token. Database queries for folders, sections, and documents are explicitly scoped to the authenticated user's ID.</p>
+      <p>Uploaded documents are never exposed through a public web root. When you request a document preview, the server issues a time-limited signed URL or streams the file only after confirming document ownership in the database.</p>
+
+      <h2>What you should do</h2>
+      <ul>
+        <li><strong>Use a strong, unique password:</strong> Never reuse email passwords, and keep your login credentials private.</li>
+        <li><strong>Maintain independent backups:</strong> Always keep a local copy of important coursework or lab manuals on your device or university cloud drive.</li>
+        <li><strong>Avoid uploading sensitive credentials:</strong> Do not upload documents containing unencrypted API keys, database credentials, passwords, or personal financial information.</li>
+        <li><strong>Sign out on public computers:</strong> When accessing CleanDoc in campus computer labs or shared library terminals, remember to sign out of your session completely.</li>
+      </ul>
+
+      <h2>Platform boundaries & commitments</h2>
+      <p>CleanDoc does not sell your uploaded files or training data. Our storage and cloud infrastructure providers operate under strict data protection standards. Previews, in-browser rendering, and file types are optimized for modern academic documents.</p>
+
+      <h2>Questions or support</h2>
+      <p>If you notice suspicious activity or have questions about data handling, please reach out to our team at <a href="mailto:hello@cleandoc.tech" style="color: var(--green); font-weight: 600;">hello@cleandoc.tech</a>. For legal terms governing service usage, refer to our <a href="/terms.html" style="color: var(--green); font-weight: 600;">Terms of Use</a>.</p>
+
+      <div class="related-links">
+        <strong>Related documentation</strong>
+        <a href="/docs/getting-started/">Getting started with CleanDoc</a>
+        <a href="/resources/">Student resource library</a>
+        <a href="/privacy.html">Full privacy policy</a>
+        <a href="/terms.html">Terms of use</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <a class="brand" href="/">
+          <img class="brand-logo" src="/assets/cleandoc-logo-v3.svg" alt="CleanDoc Logo" width="36" height="36">
+          <span>CleanDoc</span>
+        </a>
+        <p>A calmer workspace for organizing college practicals, assignments, notes, and study files.</p>
+      </div>
+      <div>
+        <b>Explore</b>
+        <a href="/resources/">Resources</a>
+        <a href="/tools/">Student tools</a>
+        <a href="/docs/">Product docs</a>
+      </div>
+      <div>
+        <b>Company</b>
+        <a href="/about.html">About CleanDoc</a>
+        <a href="/contact.html">Contact support</a>
+        <a href="/privacy.html">Privacy policy</a>
+      </div>
+      <div>
+        <b>Account</b>
+        <a href="/login">Log in</a>
+        <a href="/signup">Create account</a>
+        <a href="/terms.html">Terms of use</a>
+      </div>
+    </div>
+    <div class="wrap footer-bottom">
+      <span>© 2026 CleanDoc. All rights reserved.</span>
+      <span><a href="/terms.html">Terms</a> · <a href="/privacy.html">Privacy</a> · <a href="/contact.html">Contact</a></span>
+    </div>
+  </footer>
+</body>
+</html>

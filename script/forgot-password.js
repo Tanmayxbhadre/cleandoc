@@ -43,23 +43,23 @@ window.addEventListener("DOMContentLoaded", () => {
         <span class="card-brand-name">CleanDoc</span>
       </div>
       <div class="auth-header" style="margin-bottom:1.25rem;">
-        <div style="width:48px;height:48px;border-radius:50%;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.25);color:#34d399;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;">
+        <div style="width:48px;height:48px;border-radius:50%;background:rgba(45,102,88,0.12);border:1px solid rgba(45,102,88,0.25);color:#2d6658;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
         </div>
-        <h2 style="font-size:1.35rem;margin-bottom:0.5rem;">Check your email</h2>
-        <p class="tagline" style="color:#d1d5db;margin-bottom:0.5rem;">
+        <h2 style="font-size:1.35rem;margin-bottom:0.5rem;color:#18322f;">Check your email</h2>
+        <p class="tagline" style="color:#60716d;margin-bottom:0.5rem;">
           If an account exists with <strong>${escapeHtml(sentEmail)}</strong>, we've sent you a password reset link.
         </p>
-        <p style="font-size:0.8125rem;color:#9ca3af;line-height:1.5;">
+        <p style="font-size:0.8125rem;color:#738480;line-height:1.5;">
           Please check your inbox and spam folder. The link is valid for 1 hour.
         </p>
       </div>
 
       <div style="margin-top:1.5rem;display:flex;flex-direction:column;gap:0.75rem;">
-        <button type="button" id="resendBtn" class="google-auth-btn" style="margin:0;min-height:40px;font-size:0.875rem;justify-content:center;background:#11141b;color:#d1d5db;border:1px solid rgba(255,255,255,0.1);border-radius:8px;cursor:pointer;padding:0.6rem 1rem;">
+        <button type="button" id="resendBtn" class="google-auth-btn" style="margin:0;min-height:40px;font-size:0.875rem;justify-content:center;background:#ffffff;color:#18322f;border:1px solid #dfe6df;border-radius:8px;cursor:pointer;padding:0.6rem 1rem;">
           Didn't receive the email? Send again
         </button>
-        <a href="login.html" style="display:block;text-align:center;padding:0.65rem;background:#4f46e5;color:#fff;border-radius:8px;text-decoration:none;font-weight:500;font-size:0.9375rem;">
+        <a href="login.html" style="display:block;text-align:center;padding:0.65rem;background:#2d6658;color:#fff;border-radius:8px;text-decoration:none;font-weight:500;font-size:0.9375rem;">
           Back to Login
         </a>
       </div>
@@ -88,7 +88,7 @@ window.addEventListener("DOMContentLoaded", () => {
           if (!res.ok) throw new Error(data.message || "Unable to resend reset link.");
 
           if (resendMsg) {
-            resendMsg.style.color = "#34d399";
+            resendMsg.style.color = "#2d6658";
             resendMsg.textContent = "Reset link resent! Please check your inbox.";
           }
 
@@ -105,7 +105,7 @@ window.addEventListener("DOMContentLoaded", () => {
           }, 1000);
         } catch (err) {
           if (resendMsg) {
-            resendMsg.style.color = "#f87171";
+            resendMsg.style.color = "#b43232";
             resendMsg.textContent = err.message || "Unable to resend. Please try again later.";
           }
           resendBtn.disabled = false;
