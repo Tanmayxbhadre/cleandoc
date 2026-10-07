@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CleanDoc Pricing — Simple, Student-Friendly Plans</title>
+  <meta name="description" content="CleanDoc pricing for college students. Start free with 15 documents, or upgrade to Pro from ₹37/month for 50 documents, AI tools, and zero ads.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://cleandoc.tech/pricing">
+  <meta name="theme-color" content="#f7f8f4">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="CleanDoc">
+  <meta property="og:title" content="CleanDoc Pricing — Simple, Student-Friendly Plans">
+  <meta property="og:description" content="Start free with 15 documents or unlock CleanDoc Pro starting at ₹37/month for 50 documents, AI tools, and zero auto-debit.">
+  <meta property="og:url" content="https://cleandoc.tech/pricing">
+  <meta property="og:image" content="https://cleandoc.tech/og-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="CleanDoc Pricing — Simple, Student-Friendly Plans">
+  <meta name="twitter:description" content="Start free with 15 documents or unlock CleanDoc Pro starting at ₹37/month for 50 documents, AI tools, and zero auto-debit.">
+  <meta name="twitter:image" content="https://cleandoc.tech/og-preview.png">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/public.css">
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <style>
+    .pricing-hero {
+      text-align: center;
+      padding: 3.5rem 1rem 1.75rem;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+      max-width: 1100px;
+      margin: 1.5rem auto 3.5rem;
+      align-items: stretch;
+    }
+    .pricing-card {
+      background: var(--surface, #ffffff);
+      border: 1px solid var(--border, #dfe6df);
+      border-radius: 16px;
+      padding: 2rem 1.75rem;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .pricing-card:hover {
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+    }
+    .pricing-card.featured {
+      border: 2px solid var(--primary, #2d6658);
+      box-shadow: 0 8px 24px rgba(45, 102, 88, 0.08);
+    }
+    .pricing-card.lifetime {
+      border: 2px solid #9a6818;
+      background: linear-gradient(180deg, #ffffff 0%, #fffcf5 100%);
+    }
+    .popular-pill {
+      position: absolute;
+      top: -13px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--primary, #2d6658);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.85rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .popular-pill.gold {
+      background: #9a6818;
+    }
+    .card-header {
+      margin-bottom: 1.25rem;
+    }
+    .plan-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text, #18322f);
+      margin-bottom: 0.35rem;
+    }
+    .plan-desc {
+      font-size: 0.86rem;
+      color: var(--muted, #60716d);
+      line-height: 1.45;
+      min-height: 2.6rem;
+    }
+    .plan-price-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 0.3rem;
+      margin: 1rem 0 0.5rem;
+    }
+    .price-currency {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text, #18322f);
+    }
+    .price-num {
+      font-size: 2.6rem;
+      font-weight: 800;
+      color: var(--text, #18322f);
+      line-height: 1;
+    }
+    .price-period {
+      font-size: 0.88rem;
+      color: var(--muted, #60716d);
+      font-weight: 500;
+    }
+    .savings-tag {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--primary, #2d6658);
+      background: #e7f5ee;
+      padding: 0.2rem 0.5rem;
+      border-radius: 6px;
+      margin-bottom: 0.5rem;
+    }
+    .savings-tag.gold {
+      color: #85530f;
+      background: #fef7ea;
+    }
+    .feature-list {
+      list-style: none;
+      padding: 0;
+      margin: 1.25rem 0 1.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      flex-grow: 1;
+    }
+    .feature-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      font-size: 0.88rem;
+      color: var(--text, #18322f);
+      line-height: 1.35;
+    }
+    .feature-icon {
+      flex-shrink: 0;
+      width: 17px;
+      height: 17px;
+      color: var(--primary, #2d6658);
+      margin-top: 2px;
+    }
+    .feature-icon.dim {
+      color: var(--border, #cbd9ce);
+    }
+    .cta-btn {
+      width: 100%;
+      text-align: center;
+      padding: 0.8rem 1rem;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      border: none;
+      transition: background 0.15s ease, opacity 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      text-decoration: none;
+    }
+    .btn-upgrade {
+      background: var(--primary, #2d6658);
+      color: #ffffff !important;
+    }
+    .btn-upgrade:hover {
+      background: #235246;
+    }
+    .btn-gold {
+      background: #9a6818;
+      color: #ffffff !important;
+    }
+    .btn-gold:hover {
+      background: #7d5413;
+    }
+    .btn-current {
+      background: var(--bg3, #eef3ed);
+      color: var(--muted, #60716d) !important;
+      cursor: default;
+    }
+    .compare-section {
+      max-width: 960px;
+      margin: 2rem auto 4rem;
+      overflow-x: auto;
+    }
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.88rem;
+    }
+    .compare-table th, .compare-table td {
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--border, #dfe6df);
+    }
+    .compare-table th {
+      font-weight: 700;
+      color: var(--text, #18322f);
+      background: var(--bg3, #eef3ed);
+    }
+    .security-badge-strip {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      flex-wrap: wrap;
+      margin: 2rem 0;
+      padding: 1.5rem;
+      background: var(--bg3, #eef3ed);
+      border-radius: 12px;
+      font-size: 0.88rem;
+      color: var(--text, #18322f);
+    }
+    .sec-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 500;
+    }
+    .grace-banner {
+      background: #e7f5ee;
+      border: 1px solid #cbd9ce;
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+      margin: 1.5rem auto;
+      max-width: 920px;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      font-size: 0.9rem;
+    }
+    .grace-banner-icon {
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "name": "CleanDoc Pro",
+    "description": "Student document manager with 50 documents limit and AI tools.",
+    "offers": [
+      {
+        "@type": "Offer",
+        "price": "37",
+        "priceCurrency": "INR",
+        "name": "Monthly",
+        "url": "https://cleandoc.tech/pricing"
+      },
+      {
+        "@type": "Offer",
+        "price": "370",
+        "priceCurrency": "INR",
+        "name": "Yearly",
+        "url": "https://cleandoc.tech/pricing"
+      },
+      {
+        "@type": "Offer",
+        "price": "555",
+        "priceCurrency": "INR",
+        "name": "Lifetime",
+        "url": "https://cleandoc.tech/pricing"
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">
+      <img class="brand-logo" src="/assets/cleandoc-logo-v3.svg" alt="CleanDoc Logo" width="36" height="36">
+      <span>CleanDoc</span>
+    </a>
+    <nav aria-label="Main navigation">
+      <a href="/pricing" class="active" style="font-weight: 600; color: var(--primary, #2d6658);">Pricing</a>
+      <a href="/resources/">Resources</a>
+      <a href="/tools/">Tools</a>
+      <a href="/docs/">Docs</a>
+      <a class="nav-login" id="nav-auth-link" href="/login">Log in</a>
+      <a class="button button-small" id="nav-cta-btn" href="/signup">Get Started</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="pricing-hero">
+      <p class="eyebrow">Zero Recurring Deduction Anxiety</p>
+      <h1>Simple, student pricing. Pay only when you need it.</h1>
+      <p class="lede">No automatic credit card debits. Pay once via UPI/GPay. If your plan ends, get 5 full days of grace period with zero data loss.</p>
+    </section>
+
+    <div class="wrap">
+      <!-- Grace Period Guarantee Notice -->
+      <div class="grace-banner">
+        <div class="grace-banner-icon">🛡️</div>
+        <div>
+          <strong>5-Day Repayment Grace Period &amp; Zero File Deletion</strong><br>
+          <span style="color: var(--muted, #60716d);">When your plan ends, your files remain 100% safe. You have a 5-day grace period to renew with zero interruption.</span>
+        </div>
+      </div>
+
+      <div class="pricing-grid">
+        <!-- Free Plan -->
+        <div class="pricing-card" id="card-free">
+          <div class="card-header">
+            <h2 class="plan-title">CleanDoc Free</h2>
+            <p class="plan-desc">For students getting started with course documents.</p>
+          </div>
+          <div class="plan-price-wrap">
+            <span class="price-currency">₹</span>
+            <span class="price-num">0</span>
+            <span class="price-period">/ forever</span>
+          </div>
+          <div style="height: 24px;"></div>
+          <ul class="feature-list">
+            <li class="feature-item">
+              <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <span><strong>Up to 15 documents</strong></span>
+            </li>
+            <li class="feature-item">
+              <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Automatic subject auto-sorting</span>
+            </li>
+            <li class="feature-item">
+              <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Basic search &amp; previews</span>
+            </li>
+            <li class="feature-item" style="color: var(--muted, #60716d);">
+              <svg class="feature-icon dim" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              <span>No AI summarization</span>
+            </li>
+          </ul>
+          <a href="/signup" id="free-plan-btn" class="cta-btn btn-current">Current Plan</a>
+        </div>
+
+        <!-- Monthly Plan -->
+        <div class="pricing-card featured" id="card-pro-monthly">
+          <div class="popular-pill">Most Flexible</div>
+          <div class="card-header">
+            <h2 class="plan-title">Pro Monthly</h2>
+            <p class="plan-desc">1 month access. Pay as you go — no auto-renewals.</p>
+          </div>
+          <div class="plan-price-wrap">
+            <span class="price-currency">₹</span>
+            <span class="price-num">37</span>
+            <span class="price-period">/ month</span>
+          </div>
+          <div class="savings-tag">Includes 5-Day Grace Period</div>
+          <ul class="feature-list">
+            <li class="feature-item">
+              <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <span><strong>Up to 50 documents</strong></span>
+            </li>
+            <li class="feature-item">
+              <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <span><strong>AI document summarizer</strong> &amp; key points</span>
+            </li>
+            <li class="feature-item">
+              <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <span><strong>100% Ad-Free experience</strong></span>
+            </li>
+            <li class="feature-item">
+              <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Priority document support</span>
+            </li>
+          </ul>
+          <button class="cta-btn btn-upgrade" onclick="handleUpgrade('pro_monthly')">
+            <span>Get Monthly (₹37)</span>
+            <span aria-hidden="true">&rarr;</span>
+          </button>
+        </div>
+
+        <!-- Yearly Plan -->
+        <div class="pricing-card" id="card-pro-yearly">
+          <div class="card-header">
+            <h2 class="plan-title">Pro Yearly</h2>
+            <p class="plan-desc">12 months access. 2 months completely free.</p>
+          </div>
+          <div class="plan-price-wrap">
+            <span class="price-currency">₹</span>
+            <span class="price-num">370</span>
+            <span class="price-period">/ year</span>
+          </div>
+          <div class="savings-tag">Save ₹74 (2 Months Free)</div>
+          <ul class="feature-list">
+            <li class="feature-item">
+              <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <span><strong>Up to 50 documents</strong></span>
+            </li>
+            <li class="feature-item">
+              <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Full AI tools &amp; zero ads</span>
+            </li>
+            <li class="feature-item">
+              <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>1 Full Academic Year validity</span>
+            </li>
+          </ul>
+          <button class="cta-btn btn-upgrade" onclick="handleUpgrade('pro_yearly')">
+            <span>Get Yearly (₹370)</span>
+            <span aria-hidden="true">&rarr;</span>
+          </button>
+        </div>
+
+        <!-- Lifetime Plan -->
+        <div class="pricing-card lifetime" id="card-pro-lifetime">
+          <div class="popular-pill gold">Best Value</div>
+          <div class="card-header">
+            <h2 class="plan-title">Pro Lifetime</h2>
+            <p class="plan-desc">Pay once, use throughout college &amp; beyond.</p>
+          </div>
+          <div class="plan-price-wrap">
+            <span class="price-currency">₹</span>
+            <span class="price-num">555</span>
+            <span class="price-period">/ one-time</span>
+          </div>
+          <div class="savings-tag gold">Never pay again</div>
+          <ul class="feature-list">
+            <li class="feature-item">
+              <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <span><strong>Up to 50 documents forever</strong></span>
+            </li>
+            <li class="feature-item">
+              <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Lifetime AI features &amp; ad-free</span>
+            </li>
+            <li class="feature-item">
+              <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>No renewals, ever</span>
+            </li>
+          </ul>
+          <button class="cta-btn btn-gold" onclick="handleUpgrade('pro_lifetime')">
+            <span>Get Lifetime (₹555)</span>
+            <span aria-hidden="true">&rarr;</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="security-badge-strip">
+        <div class="sec-badge">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>No Auto-Debit / Pay as you go</span>
+        </div>
+        <div class="sec-badge">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+          <span>5-Day Repayment Grace Period</span>
+        </div>
+        <div class="sec-badge">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>Instant UPI / GPay / PhonePe / Card</span>
+        </div>
+      </div>
+
+      <section class="compare-section">
+        <div class="section-intro" style="text-align: center; margin-bottom: 2rem;">
+          <p class="eyebrow">Detailed Breakdown</p>
+          <h2>Compare Free vs. Pro Plans</h2>
+        </div>
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th style="width: 30%;">CleanDoc Free (₹0)</th>
+              <th style="width: 40%;">CleanDoc Pro (₹37 / ₹370 / ₹555)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Document Upload Limit</strong></td>
+              <td>15 documents</td>
+              <td><strong>50 documents</strong></td>
+            </tr>
+            <tr>
+              <td><strong>AI Document Summary</strong></td>
+              <td>—</td>
+              <td><strong>Included</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Ad-Free Experience</strong></td>
+              <td>May contain ads</td>
+              <td><strong>100% Ad-Free</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Repayment Grace Period</strong></td>
+              <td>N/A</td>
+              <td><strong>5 Days Grace Period</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Payment Model</strong></td>
+              <td>Free Forever</td>
+              <td><strong>One-time payment (No auto-deductions)</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="section faq" style="max-width: 800px; margin: 0 auto 5rem;">
+        <div class="section-intro" style="text-align: center; margin-bottom: 2rem;">
+          <p class="eyebrow">Frequently Asked Questions</p>
+          <h2>Got questions about pricing?</h2>
+        </div>
+        <details>
+          <summary>Will money be automatically debited next month?</summary>
+          <p>No! CleanDoc has zero auto-debit. You pay one time for the duration you want (₹37 for 1 month, ₹370 for 1 year, or ₹555 for lifetime). When your validity ends, you can renew manually via UPI whenever you choose.</p>
+        </details>
+        <details>
+          <summary>How does the 5-day grace period work?</summary>
+          <p>If your monthly plan expires, you receive 5 extra days of grace period where your Pro features and files remain active. This gives you plenty of time to renew with zero interruption.</p>
+        </details>
+        <details>
+          <summary>Will my documents be deleted if my plan expires?</summary>
+          <p>Never. We never delete your uploaded documents. If your plan expires and you exceed the 15-document Free tier, your existing files stay completely safe and readable. New uploads will pause until you renew.</p>
+        </details>
+        <details>
+          <summary>What payment methods can I use?</summary>
+          <p>You can pay instantly using UPI (Google Pay, PhonePe, Paytm, BHIM), Debit Cards, Credit Cards, or Net Banking.</p>
+        </details>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <a class="brand" href="/">
+          <img class="brand-logo" src="/assets/cleandoc-logo-v3.svg" alt="CleanDoc" width="36" height="36">
+          <span>CleanDoc</span>
+        </a>
+        <p>A calmer workspace for organizing college practicals, assignments, notes, and study files.</p>
+      </div>
+      <div>
+        <b>Product</b>
+        <a href="/pricing">Pricing Plans</a>
+        <a href="/resources/">Resources</a>
+        <a href="/tools/">Student tools</a>
+        <a href="/docs/">Product docs</a>
+      </div>
+      <div>
+        <b>Company</b>
+        <a href="/about.html">About CleanDoc</a>
+        <a href="/contact.html">Contact support</a>
+        <a href="/privacy.html">Privacy policy</a>
+      </div>
+      <div>
+        <b>Account</b>
+        <a href="/login">Log in</a>
+        <a href="/signup">Create account</a>
+        <a href="/terms.html">Terms of use</a>
+      </div>
+    </div>
+    <div class="wrap footer-bottom">
+      <span>© 2026 CleanDoc. All rights reserved.</span>
+      <span><a href="/terms.html">Terms</a> · <a href="/privacy.html">Privacy</a> · <a href="/contact.html">Contact</a></span>
+    </div>
+  </footer>
+
+  <script>
+    const token = localStorage.getItem('cleanDocToken');
+    const userStr = localStorage.getItem('cleanDocUser');
+    let currentUser = userStr ? JSON.parse(userStr) : null;
+
+    if (token && currentUser) {
+      const authLink = document.getElementById('nav-auth-link');
+      const ctaBtn = document.getElementById('nav-cta-btn');
+      if (authLink) {
+        authLink.textContent = currentUser.name || 'Dashboard';
+        authLink.href = '/dashboard';
+      }
+      if (ctaBtn) {
+        ctaBtn.textContent = 'Go to Dashboard';
+        ctaBtn.href = '/dashboard';
+      }
+    }
+
+    async function handleUpgrade(selectedPlanId = 'pro_monthly') {
+      if (!token) {
+        window.location.href = `/login?redirect=/pricing`;
+        return;
+      }
+
+      const activeBtn = event?.currentTarget || document.querySelector('.btn-upgrade');
+      const originalText = activeBtn ? activeBtn.innerHTML : 'Upgrade';
+      if (activeBtn) {
+        activeBtn.innerHTML = '<span>Preparing Payment...</span>';
+        activeBtn.disabled = true;
+      }
+
+      try {
+        const res = await fetch('/api/subscription/checkout', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ planId: selectedPlanId })
+        });
+
+        const data = await res.json();
+        if (!res.ok || data.status !== 'success') {
+          throw new Error(data.message || 'Failed to initialize checkout');
+        }
+
+        const checkout = data.checkout;
+
+        // In test/dev mode without keys
+        if (checkout.isTestMode || !checkout.keyId || checkout.provider === 'test') {
+          if (activeBtn) activeBtn.innerHTML = '<span>Activating Pro...</span>';
+          const verifyRes = await fetch('/api/subscription/verify', {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              orderId: checkout.orderId,
+              paymentId: `test_pay_${Date.now()}`,
+              signature: 'test_verified',
+              planId: selectedPlanId
+            })
+          });
+
+          const verifyData = await verifyRes.json();
+          if (verifyRes.ok && verifyData.status === 'success') {
+            window.location.href = '/payment/success?order_id=' + checkout.orderId;
+          } else {
+            throw new Error(verifyData.message || 'Verification failed');
+          }
+          return;
+        }
+
+        // Live Razorpay Checkout
+        const options = {
+          key: checkout.keyId,
+          amount: checkout.amount,
+          currency: checkout.currency,
+          name: 'CleanDoc',
+          description: checkout.plan?.name || 'CleanDoc Pro Access',
+          image: '/assets/cleandoc-logo-v3.svg',
+          order_id: checkout.orderId,
+          prefill: {
+            name: checkout.customer?.name || '',
+            email: checkout.customer?.email || ''
+          },
+          theme: {
+            color: '#2d6658'
+          },
+          handler: async function (response) {
+            if (activeBtn) activeBtn.innerHTML = '<span>Verifying Payment...</span>';
+            try {
+              const verifyRes = await fetch('/api/subscription/verify', {
+                method: 'POST',
+                headers: {
+                  'Authorization': `Bearer ${token}`,
+                  'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                  orderId: response.razorpay_order_id,
+                  paymentId: response.razorpay_payment_id,
+                  signature: response.razorpay_signature,
+                  planId: selectedPlanId
+                })
+              });
+
+              const verifyData = await verifyRes.json();
+              if (verifyRes.ok && verifyData.status === 'success') {
+                window.location.href = '/payment/success?order_id=' + response.razorpay_order_id;
+              } else {
+                window.location.href = '/payment/failed?error=' + encodeURIComponent(verifyData.message || 'Payment verification failed');
+              }
+            } catch (err) {
+              window.location.href = '/payment/failed?error=' + encodeURIComponent(err.message || 'Network error');
+            }
+          },
+          modal: {
+            ondismiss: function() {
+              if (activeBtn) {
+                activeBtn.innerHTML = originalText;
+                activeBtn.disabled = false;
+              }
+            }
+          }
+        };
+
+        const rzp = new Razorpay(options);
+        rzp.on('payment.failed', function(response) {
+          window.location.href = '/payment/failed?error=' + encodeURIComponent(response.error.description || 'Payment cancelled or failed');
+        });
+        rzp.open();
+      } catch (err) {
+        console.error('Upgrade error:', err);
+        alert(err.message || 'Unable to open checkout. Please try again.');
+        if (activeBtn) {
+          activeBtn.innerHTML = originalText;
+          activeBtn.disabled = false;
+        }
+      }
+    }
+  </script>
+</body>
+</html>

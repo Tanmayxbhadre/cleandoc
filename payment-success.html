@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Payment Successful — CleanDoc Pro</title>
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/public.css">
+  <style>
+    .status-card-wrap {
+      min-height: 80vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+    .status-card {
+      background: var(--surface, #ffffff);
+      border: 1px solid var(--border, #dfe6df);
+      border-radius: 16px;
+      padding: 3rem 2.5rem;
+      max-width: 520px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+    }
+    .icon-circle {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.5rem;
+    }
+    .icon-success {
+      background: #e7f5ee;
+      color: #2d6658;
+    }
+    .icon-pending {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .status-title {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--text, #18322f);
+      margin-bottom: 0.75rem;
+    }
+    .status-message {
+      font-size: 0.95rem;
+      color: var(--muted, #60716d);
+      line-height: 1.5;
+      margin-bottom: 2rem;
+    }
+    .pro-benefits-box {
+      background: var(--bg3, #eef3ed);
+      border-radius: 12px;
+      padding: 1.25rem;
+      text-align: left;
+      margin-bottom: 2rem;
+      font-size: 0.88rem;
+    }
+    .pro-benefits-box ul {
+      list-style: none;
+      padding: 0;
+      margin: 0.5rem 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .pro-benefits-box li {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">
+      <img class="brand-logo" src="/assets/cleandoc-logo-v3.svg" alt="CleanDoc Logo" width="36" height="36">
+      <span>CleanDoc</span>
+    </a>
+  </header>
+
+  <main class="status-card-wrap">
+    <div class="status-card" id="status-container">
+      <div class="icon-circle icon-pending" id="status-icon">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </div>
+      <h1 class="status-title" id="status-heading">Verifying your subscription...</h1>
+      <p class="status-message" id="status-desc">Please wait a moment while we confirm your payment.</p>
+      
+      <div id="status-actions">
+        <a href="/dashboard" class="button" style="display: none;" id="btn-go-dash">Go to Dashboard &rarr;</a>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const token = localStorage.getItem('cleanDocToken');
+    let attempts = 0;
+    const maxAttempts = 5;
+
+    async function checkSubscription() {
+      if (!token) {
+        window.location.href = '/login';
+        return;
+      }
+
+      attempts++;
+      try {
+        const res = await fetch('/api/subscription/me', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (data && data.status === 'success' && data.subscription?.isPro) {
+          showSuccess(data.subscription);
+          return;
+        }
+
+        if (attempts < maxAttempts) {
+          setTimeout(checkSubscription, 2000);
+        } else {
+          showProcessing();
+        }
+      } catch (err) {
+        console.error('Check status error:', err);
+        if (attempts < maxAttempts) {
+          setTimeout(checkSubscription, 2000);
+        } else {
+          showProcessing();
+        }
+      }
+    }
+
+    function showSuccess(sub) {
+      document.getElementById('status-icon').className = 'icon-circle icon-success';
+      document.getElementById('status-icon').innerHTML = '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>';
+      document.getElementById('status-heading').textContent = 'Welcome to CleanDoc Pro! 🎉';
+      document.getElementById('status-desc').textContent = 'Your payment was successful and your Pro plan is active. You can now upload up to 50 documents with full AI tools.';
+
+      const container = document.getElementById('status-container');
+      const benefits = document.createElement('div');
+      benefits.className = 'pro-benefits-box';
+      benefits.innerHTML = '<strong>Your Pro Benefits:</strong><ul><li>📄 Up to 50 documents & sections</li><li>🤖 AI document summarization</li><li>🚫 100% Ad-Free reading experience</li><li>⚡ Priority document support</li></ul>';
+      
+      const actions = document.getElementById('status-actions');
+      container.insertBefore(benefits, actions);
+      
+      const btn = document.getElementById('btn-go-dash');
+      btn.style.display = 'inline-block';
+    }
+
+    function showProcessing() {
+      document.getElementById('status-heading').textContent = 'Payment is being processed';
+      document.getElementById('status-desc').textContent = 'Your payment was received. It may take a moment to reflect on your account. You can continue to your dashboard.';
+      document.getElementById('btn-go-dash').style.display = 'inline-block';
+    }
+
+    checkSubscription();
+  </script>
+</body>
+</html>

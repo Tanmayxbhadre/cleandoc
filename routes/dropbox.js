@@ -4,6 +4,7 @@ const express = require("express");
 const multer = require("multer");
 const requireAuthenticatedUser = require("../middleware/requireAuthenticatedUser");
 const { supabase, BUCKET_NAME } = require("../utils/supabase");
+const { validateUploadQuota, getUserSubscription } = require("../utils/subscription");
 
 const router = express.Router();
 
@@ -213,6 +214,20 @@ router.get("/files", async (req, res) => {
   }
 });
 
+/* ── GET /api/dropbox/storage-usage ────────────────────────────── */
+router.get("/storage-usage", async (req, res) => {
+  try {
+    const subscription = await getUserSubscription(req.user.id);
+    return res.json({
+      status: "success",
+      usage: subscription
+    });
+  } catch (error) {
+    console.error("Storage usage error:", error);
+    return res.status(500).json({ status: "error", message: "Failed to calculate storage usage" });
+  }
+});
+
 /* ── POST /api/dropbox/upload (global, auto-sorts) ──────────────── */
 router.post("/upload", upload.array("files"), async (req, res) => {
   const files = Array.isArray(req.files) ? req.files : [];
@@ -222,6 +237,19 @@ router.post("/upload", upload.array("files"), async (req, res) => {
   }
 
   try {
+    // 1. Calculate incoming file sizes and check quota
+    const incomingBytes = files.reduce((acc, file) => acc + (file.size || 0), 0);
+    const quotaCheck = await validateUploadQuota(req.user.id, incomingBytes, files.length);
+
+    if (!quotaCheck.allowed) {
+      return res.status(403).json({
+        status: "error",
+        code: quotaCheck.code,
+        message: quotaCheck.reason,
+        usage: quotaCheck.usage
+      });
+    }
+
     const { data: userSections } = await supabase
       .from("sections")
       .select("*")
@@ -273,6 +301,19 @@ router.post("/section-upload/:sectionId", upload.array("files"), async (req, res
   }
 
   try {
+    // 1. Calculate incoming file sizes and check quota
+    const incomingBytes = files.reduce((acc, file) => acc + (file.size || 0), 0);
+    const quotaCheck = await validateUploadQuota(req.user.id, incomingBytes, files.length);
+
+    if (!quotaCheck.allowed) {
+      return res.status(403).json({
+        status: "error",
+        code: quotaCheck.code,
+        message: quotaCheck.reason,
+        usage: quotaCheck.usage
+      });
+    }
+
     let sectionId = null;
     let sectionName = "Unsorted";
 

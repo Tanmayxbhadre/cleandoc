@@ -18,41 +18,65 @@ function extractUserName(user) {
   return "User";
 }
 
-function sanitizeUser(user) {
+function sanitizeUser(user, dbUser = {}) {
+  const plan = dbUser.plan || user.user_metadata?.plan || "free";
+  const subscriptionStatus = dbUser.subscription_status || "inactive";
   return {
     id: String(user.id),
     name: extractUserName(user),
-    email: user.email || ""
+    email: user.email || "",
+    plan: plan.toLowerCase(),
+    isPro: plan.toLowerCase() === "pro" && (subscriptionStatus === "active" || subscriptionStatus === "cancelled"),
+    subscriptionStatus: subscriptionStatus
   };
 }
 
 const syncedUserIds = new Set();
 
 async function ensureUserInPublicUsers(user) {
-  if (!user || !user.id) return;
+  if (!user || !user.id) return null;
   const userId = String(user.id);
-  if (syncedUserIds.has(userId)) return;
 
   try {
     const name = extractUserName(user);
     const email = (user.email || "").trim().toLowerCase();
-    const { error } = await supabase
+    
+    // Check if user already exists
+    const { data: existingUser } = await supabase
+      .from("users")
+      .select("id, plan, subscription_status, document_limit")
+      .eq("id", userId)
+      .maybeSingle();
+
+    if (existingUser) {
+      syncedUserIds.add(userId);
+      return existingUser;
+    }
+
+    const { data: newUser, error } = await supabase
       .from("users")
       .upsert({
         id: userId,
         name: name,
         email: email,
-        password: "SUPABASE_AUTH_MANAGED"
-      }, { onConflict: "id" });
+        password: "SUPABASE_AUTH_MANAGED",
+        plan: "free",
+        subscription_status: "inactive",
+        document_limit: 15
+      }, { onConflict: "id" })
+      .select()
+      .maybeSingle();
 
     if (!error) {
       syncedUserIds.add(userId);
+      return newUser;
     } else {
       console.error("[ENSURE USER ERROR]", error);
     }
   } catch (err) {
     console.error("[ENSURE USER EXCEPTION]", err);
   }
+  return null;
 }
 
 function getBearerToken(req) {
@@ -89,11 +113,11 @@ async function requireAuthenticatedUser(req, res, next) {
       });
     }
 
-    req.authUser = sanitizeUser(data.user);
-    req.user = req.authUser;
-
     // Ensure user row exists in public.users so foreign keys (sections, uploaded_documents) are satisfied
-    await ensureUserInPublicUsers(data.user);
+    const dbUser = await ensureUserInPublicUsers(data.user);
+
+    req.authUser = sanitizeUser(data.user, dbUser || {});
+    req.user = req.authUser;
 
     return next();
   } catch (error) {

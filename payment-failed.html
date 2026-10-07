@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Payment Incomplete — CleanDoc</title>
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/public.css">
+  <style>
+    .status-card-wrap {
+      min-height: 80vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+    .status-card {
+      background: var(--surface, #ffffff);
+      border: 1px solid var(--border, #dfe6df);
+      border-radius: 16px;
+      padding: 3rem 2.5rem;
+      max-width: 520px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+    }
+    .icon-circle {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.5rem;
+    }
+    .icon-failed {
+      background: #fff0ed;
+      color: #b44c43;
+    }
+    .status-title {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--text, #18322f);
+      margin-bottom: 0.75rem;
+    }
+    .status-message {
+      font-size: 0.95rem;
+      color: var(--muted, #60716d);
+      line-height: 1.5;
+      margin-bottom: 2rem;
+    }
+    .action-group {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">
+      <img class="brand-logo" src="/assets/cleandoc-logo-v3.svg" alt="CleanDoc Logo" width="36" height="36">
+      <span>CleanDoc</span>
+    </a>
+  </header>
+
+  <main class="status-card-wrap">
+    <div class="status-card">
+      <div class="icon-circle icon-failed">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+      </div>
+      <h1 class="status-title">Payment wasn't completed</h1>
+      <p class="status-message" id="error-message">The payment was cancelled or could not be processed by your bank. No money has been deducted.</p>
+      
+      <div class="action-group">
+        <a href="/pricing" class="button">Try Again &rarr;</a>
+        <a href="/dashboard" class="button" style="background: var(--bg3, #eef3ed); color: var(--text, #18322f);">Return to Dashboard</a>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const error = params.get('error');
+    if (error) {
+      document.getElementById('error-message').textContent = decodeURIComponent(error);
+    }
+  </script>
+</body>
+</html>

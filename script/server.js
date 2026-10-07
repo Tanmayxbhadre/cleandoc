@@ -591,6 +591,18 @@ app.get(["/dashboard", "/app"], (req, res) => {
   res.sendFile(path.join(__dirname, "..", "dashboard.html"));
 });
 
+app.get(["/pricing", "/pricing.html"], (req, res) => {
+  res.sendFile(path.join(__dirname, "..", "pricing.html"));
+});
+
+app.get(["/payment/success", "/payment-success", "/payment-success.html"], (req, res) => {
+  res.sendFile(path.join(__dirname, "..", "payment-success.html"));
+});
+
+app.get(["/payment/failed", "/payment-failed", "/payment-failed.html"], (req, res) => {
+  res.sendFile(path.join(__dirname, "..", "payment-failed.html"));
+});
+
 app.get("/api", (req, res) => {
   res.json({
     status: "ok",
@@ -600,6 +612,9 @@ app.get("/api", (req, res) => {
 
 const dropboxRouter = require("../routes/dropbox");
 const sectionsRouter = require("../routes/sections");
+const subscriptionRouter = require("../routes/subscription");
+const webhooksRouter = require("../routes/webhooks");
+const adminRouter = require("../routes/admin");
 
 // Uploaded documents are never exposed through a public static mount.
 app.use(express.static(path.join(__dirname, "..")));
@@ -628,6 +643,9 @@ app.get("/api/auth/me", requireAuthenticatedUser, (req, res) => {
 
 app.use("/api/dropbox", dropboxRouter);
 app.use("/api/sections", sectionsRouter);
+app.use("/api/subscription", subscriptionRouter);
+app.use("/api/webhooks", webhooksRouter);
+app.use("/api/admin", adminRouter);
 
 // 404 Handler for unmatched routes
 app.use((req, res, next) => {

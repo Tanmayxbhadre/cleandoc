@@ -56,6 +56,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/app.css">
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <noscript>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
   </noscript>
@@ -1999,6 +2000,7 @@
         <button class="user-profile-btn" id="user-profile-btn" aria-haspopup="true" aria-expanded="false" title="Account settings">
           <div class="user-avatar" id="user-avatar">S</div>
           <span class="user-name" id="user-display">Student</span>
+          <span class="plan-badge plan-badge-free" id="header-plan-badge">Free</span>
           <svg class="chevron-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
 
@@ -2008,6 +2010,14 @@
             <div class="dropdown-user-email" id="dropdown-user-email">Account Settings</div>
           </div>
           <div class="dropdown-divider"></div>
+          <button class="dropdown-item" id="menu-subscription" role="menuitem">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            <span>Subscription &amp; Storage</span>
+          </button>
+          <a href="/pricing" class="dropdown-item" id="menu-pricing-link" role="menuitem">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/></svg>
+            <span>Pricing Plans</span>
+          </a>
           <button class="dropdown-item" id="menu-change-password" role="menuitem">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
             <span>Change Password</span>
@@ -2028,6 +2038,36 @@
         </div>
       </div>
     </header>
+
+    <!-- ── Grace Period Alert Banner ───────────────────────── -->
+    <div id="grace-period-alert" style="display: none; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 12px; padding: 0.9rem 1.25rem; margin-bottom: 1.25rem; font-size: 0.88rem; color: #9a3412; align-items: center; justify-content: space-between; gap: 1rem;">
+      <div style="display: flex; align-items: center; gap: 0.6rem;">
+        <span style="font-size: 1.25rem;">⚠️</span>
+        <div>
+          <strong>Subscription in Grace Period:</strong>
+          <span id="grace-alert-text">Your Pro access has ended. You have 5 days remaining to renew with zero interruption.</span>
+        </div>
+      </div>
+      <a href="/pricing" class="btn btn-primary" style="padding: 0.4rem 0.85rem; font-size: 0.82rem; text-decoration: none; white-space: nowrap;">Renew (₹37) &rarr;</a>
+    </div>
+
+    <!-- ── Document Quota & Plan Widget ───────────────────── -->
+    <div class="storage-widget" id="storage-widget">
+      <div class="storage-widget-header">
+        <div class="storage-widget-title">
+          <span id="widget-plan-name">CleanDoc Free</span>
+          <span class="plan-badge plan-badge-free" id="widget-plan-badge">Free</span>
+        </div>
+        <div class="storage-widget-values" id="storage-usage-text">0 / 15 documents used</div>
+      </div>
+      <div class="storage-bar-track">
+        <div class="storage-bar-fill" id="storage-bar-fill" style="width: 0%;"></div>
+      </div>
+      <div class="storage-widget-footer">
+        <span class="storage-doc-count" id="storage-doc-count">Free limit: 15 documents</span>
+        <a href="/pricing" class="storage-upgrade-link" id="storage-upgrade-btn">Upgrade to Pro (50 docs) &rarr;</a>
+      </div>
+    </div>
 
     <!-- ── Global Upload ──────────────────────────────────── -->
     <main id="main-content">
@@ -2190,6 +2230,52 @@
     </div>
   </div>
 
+  <!-- ── Subscription & Billing Modal ───────────────────── -->
+  <div class="modal-overlay" id="subscription-modal">
+    <div class="modal" style="max-width: 480px; text-align: left;">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem;">
+        <div>
+          <div class="modal-title" style="margin-bottom: 0.2rem;">Subscription &amp; Storage</div>
+          <div class="modal-body" style="margin-bottom: 0; font-size: 0.84rem;">Manage your CleanDoc plan and limits</div>
+        </div>
+        <button type="button" class="btn btn-ghost" id="sub-modal-close" style="padding: 0.35rem 0.6rem;">&times;</button>
+      </div>
+
+      <div style="background: var(--bg3, #eef3ed); border-radius: 12px; padding: 1.2rem; margin-bottom: 1.25rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem;">
+          <div>
+            <div style="font-size: 0.78rem; color: var(--muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.04em;">CURRENT PLAN</div>
+            <div style="font-size: 1.2rem; font-weight: 800; color: var(--text);" id="modal-plan-name">CleanDoc Free</div>
+          </div>
+          <span class="plan-badge plan-badge-free" id="modal-plan-badge">Free</span>
+        </div>
+
+        <div style="margin-bottom: 0.75rem;">
+          <div style="display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 0.4rem;">
+            <span style="color: var(--muted);">Documents Uploaded</span>
+            <span style="font-weight: 700; color: var(--text);" id="modal-doc-count-text">0 / 15 documents</span>
+          </div>
+          <div class="storage-bar-track">
+            <div class="storage-bar-fill" id="modal-storage-bar-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div id="modal-sub-dates" style="margin-top: 0.85rem; padding-top: 0.85rem; border-top: 1px solid var(--border); font-size: 0.8rem; color: var(--muted); display: none;">
+          <div style="display: flex; justify-content: space-between;">
+            <span>Validity Status:</span>
+            <strong id="modal-renewal-date" style="color: var(--text);">-</strong>
+          </div>
+        </div>
+      </div>
+
+      <div id="modal-sub-actions" style="display: flex; flex-direction: column; gap: 0.65rem;">
+        <a href="/pricing" id="modal-btn-upgrade" class="btn btn-primary" style="justify-content: center; width: 100%; text-decoration: none;">
+          Upgrade to CleanDoc Pro (50 Documents) &rarr;
+        </a>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       'use strict';
@@ -2299,6 +2385,214 @@
         localStorage.removeItem('cleanDocUser');
         window.location.href = '/';
       });
+
+      /* ── Subscription State & UI Manager ──────────────────── */
+      let currentSubscription = null;
+
+      async function syncSubscriptionState() {
+        if (!token) return;
+        try {
+          const res = await fetch('/api/subscription/me', { headers: { 'Authorization': `Bearer ${token}` } });
+          if (res.status === 401) return handle401(res);
+          const data = await res.json();
+          if (data && data.status === 'success' && data.subscription) {
+            currentSubscription = data.subscription;
+            renderSubscriptionUI(currentSubscription);
+          }
+        } catch (err) {
+          console.warn('Subscription sync error:', err);
+        }
+      }
+
+      function renderSubscriptionUI(sub) {
+        if (!sub) return;
+        const isPro = Boolean(sub.isPro);
+        const planName = sub.plan?.name || (isPro ? 'CleanDoc Pro' : 'CleanDoc Free');
+        const badgeText = isPro ? '✨ Pro' : 'Free';
+        const badgeClass = isPro ? 'plan-badge plan-badge-pro' : 'plan-badge plan-badge-free';
+
+        // 0. Grace Period Banner
+        const graceAlert = document.getElementById('grace-period-alert');
+        const graceAlertText = document.getElementById('grace-alert-text');
+        if (graceAlert) {
+          if (sub.inGracePeriod) {
+            graceAlert.style.display = 'flex';
+            if (graceAlertText) {
+              graceAlertText.textContent = `Your Pro validity has ended. You are in a 5-day grace period (${sub.graceDaysRemaining} day${sub.graceDaysRemaining > 1 ? 's' : ''} remaining) to renew without interruption.`;
+            }
+          } else {
+            graceAlert.style.display = 'none';
+          }
+        }
+
+        // 1. Header Badge
+        const headerBadge = document.getElementById('header-plan-badge');
+        if (headerBadge) {
+          headerBadge.textContent = sub.inGracePeriod ? '⚠️ Grace' : badgeText;
+          headerBadge.className = sub.inGracePeriod ? 'plan-badge plan-badge-free' : badgeClass;
+        }
+
+        // 2. Document Quota Widget
+        const widgetPlanName = document.getElementById('widget-plan-name');
+        const widgetPlanBadge = document.getElementById('widget-plan-badge');
+        const usageText = document.getElementById('storage-usage-text');
+        const barFill = document.getElementById('storage-bar-fill');
+        const docCount = document.getElementById('storage-doc-count');
+        const upgradeLink = document.getElementById('storage-upgrade-btn');
+
+        if (widgetPlanName) widgetPlanName.textContent = planName;
+        if (widgetPlanBadge) {
+          widgetPlanBadge.textContent = sub.inGracePeriod ? '⚠️ Grace Period' : badgeText;
+          widgetPlanBadge.className = sub.inGracePeriod ? 'plan-badge plan-badge-free' : badgeClass;
+        }
+
+        const maxLimit = sub.documentLimit || (isPro ? 50 : 15);
+        const currentDocs = sub.documentCount || 0;
+        const pct = Math.min(100, Math.max(0, Math.round((currentDocs / maxLimit) * 100)));
+
+        if (usageText) {
+          usageText.textContent = `${currentDocs} / ${maxLimit} documents used`;
+        }
+
+        if (barFill) {
+          barFill.style.width = `${pct}%`;
+          barFill.className = 'storage-bar-fill' + (pct >= 100 ? ' danger' : pct >= 80 ? ' warn' : '');
+        }
+
+        if (docCount) {
+          docCount.textContent = isPro 
+            ? (sub.planId === 'pro_lifetime' ? 'Pro Lifetime: 50 documents limit' : 'Pro plan: 50 documents limit')
+            : 'Free plan: 15 documents limit';
+        }
+
+        if (upgradeLink) {
+          if (isPro && !sub.inGracePeriod) {
+            upgradeLink.textContent = 'Manage Plan →';
+            upgradeLink.onclick = (e) => {
+              e.preventDefault();
+              openSubscriptionModal();
+            };
+          } else if (sub.inGracePeriod) {
+            upgradeLink.textContent = 'Renew Pro (₹37) →';
+            upgradeLink.onclick = (e) => {
+              e.preventDefault();
+              window.location.href = '/pricing';
+            };
+          } else {
+            upgradeLink.textContent = 'Upgrade to Pro (50 docs) →';
+            upgradeLink.onclick = (e) => {
+              e.preventDefault();
+              window.location.href = '/pricing';
+            };
+          }
+        }
+
+        // 3. Modal Contents
+        const modalPlanName = document.getElementById('modal-plan-name');
+        const modalPlanBadge = document.getElementById('modal-plan-badge');
+        const modalBarFill = document.getElementById('modal-storage-bar-fill');
+        const modalDocCount = document.getElementById('modal-doc-count-text');
+        const modalDates = document.getElementById('modal-sub-dates');
+        const modalRenewalDate = document.getElementById('modal-renewal-date');
+        const modalBtnUpgrade = document.getElementById('modal-btn-upgrade');
+
+        if (modalPlanName) modalPlanName.textContent = planName;
+        if (modalPlanBadge) {
+          modalPlanBadge.textContent = sub.inGracePeriod ? '⚠️ Grace Period' : badgeText;
+          modalPlanBadge.className = sub.inGracePeriod ? 'plan-badge plan-badge-free' : badgeClass;
+        }
+        if (modalBarFill) {
+          modalBarFill.style.width = `${pct}%`;
+          modalBarFill.className = 'storage-bar-fill' + (pct >= 100 ? ' danger' : pct >= 80 ? ' warn' : '');
+        }
+        if (modalDocCount) {
+          modalDocCount.textContent = `${currentDocs} / ${maxLimit} documents (${pct}%)`;
+        }
+
+        if (isPro) {
+          if (modalDates) {
+            modalDates.style.display = 'block';
+            if (modalRenewalDate) {
+              if (sub.planId === 'pro_lifetime' || !sub.subscriptionEnd) {
+                modalRenewalDate.textContent = 'Lifetime Access (Never expires)';
+              } else {
+                modalRenewalDate.textContent = new Date(sub.subscriptionEnd).toLocaleDateString('en-IN', {
+                  day: 'numeric', month: 'short', year: 'numeric'
+                });
+              }
+            }
+          }
+          if (modalBtnUpgrade) {
+            if (sub.planId === 'pro_lifetime') {
+              modalBtnUpgrade.textContent = 'Lifetime Plan Active ✓';
+              modalBtnUpgrade.className = 'btn btn-ghost';
+              modalBtnUpgrade.style.pointerEvents = 'none';
+            } else {
+              modalBtnUpgrade.textContent = 'Extend / Renew Pro →';
+              modalBtnUpgrade.className = 'btn btn-primary';
+              modalBtnUpgrade.style.pointerEvents = 'auto';
+            }
+          }
+        } else {
+          if (modalDates) modalDates.style.display = 'none';
+          if (modalBtnUpgrade) {
+            modalBtnUpgrade.textContent = 'Upgrade to CleanDoc Pro (50 Docs) →';
+            modalBtnUpgrade.className = 'btn btn-primary';
+            modalBtnUpgrade.style.pointerEvents = 'auto';
+          }
+        }
+      }
+
+      function openSubscriptionModal() {
+        const modal = document.getElementById('subscription-modal');
+        if (modal) {
+          modal.classList.add('open');
+          syncSubscriptionState();
+        }
+      }
+
+      function closeSubscriptionModal() {
+        const modal = document.getElementById('subscription-modal');
+        if (modal) modal.classList.remove('open');
+      }
+
+      const menuSubBtn = document.getElementById('menu-subscription');
+      if (menuSubBtn) {
+        menuSubBtn.addEventListener('click', () => {
+          userDropdownMenu.classList.remove('open');
+          openSubscriptionModal();
+        });
+      }
+
+      const subModalClose = document.getElementById('sub-modal-close');
+      if (subModalClose) subModalClose.addEventListener('click', closeSubscriptionModal);
+
+      const modalBtnCancel = document.getElementById('modal-btn-cancel-sub');
+      if (modalBtnCancel) {
+        modalBtnCancel.addEventListener('click', async () => {
+          if (!confirm('Are you sure you want to cancel your Pro auto-renewal? You will retain Pro access until the end of your billing cycle.')) return;
+          modalBtnCancel.disabled = true;
+          modalBtnCancel.textContent = 'Cancelling...';
+          try {
+            const res = await fetch('/api/subscription/cancel', {
+              method: 'POST',
+              headers: authJsonHeaders()
+            });
+            const data = await res.json();
+            if (res.ok && data.status === 'success') {
+              showToast(data.message || 'Subscription cancelled.', 'success');
+              syncSubscriptionState();
+            } else {
+              showToast(data.message || 'Failed to cancel subscription', 'error');
+            }
+          } catch (e) {
+            showToast('Network error while cancelling subscription', 'error');
+          } finally {
+            modalBtnCancel.disabled = false;
+            modalBtnCancel.textContent = 'Cancel Subscription';
+          }
+        });
+      }
 
       /* ── Helpers ───────────────────────────────────────────── */
       function esc(str) {
@@ -2531,6 +2825,14 @@
                 handle401({ status: 401 });
                 return reject(new Error('Session expired'));
               }
+              if (xhr.status === 403 && (data.code === 'STORAGE_LIMIT_EXCEEDED' || data.code === 'DOCUMENT_LIMIT_EXCEEDED')) {
+                syncSubscriptionState();
+                showToast(data.message || 'Plan quota limit reached. Upgrade to CleanDoc Pro for 10 GB storage.', 'error', {
+                  actionText: 'Upgrade to Pro',
+                  onAction: () => { window.location.href = '/pricing'; }
+                });
+                return reject(new Error(data.message || 'Plan quota exceeded'));
+              }
               if (xhr.status >= 200 && xhr.status < 300 && data.status === 'success') {
                 resolve(data);
               } else {
@@ -2599,7 +2901,7 @@
       }
 
       async function refreshAll() {
-        await Promise.all([fetchSections(), fetchFiles()]);
+        await Promise.all([fetchSections(), fetchFiles(), syncSubscriptionState()]);
         renderAll();
       }
 

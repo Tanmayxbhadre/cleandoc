@@ -796,3 +796,130 @@ button[type="submit"]:disabled, .primary-btn:disabled, .btn-primary:disabled {
     animation-iteration-count: 1 !important;
   }
 }
+
+/* ── Freemium & Subscription UI Components ───────────────────────── */
+.plan-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  line-height: 1;
+}
+
+.plan-badge-free {
+  background: var(--bg3, #eef3ed);
+  color: var(--muted, #60716d);
+  border: 1px solid var(--border, #dfe6df);
+}
+
+.plan-badge-pro {
+  background: linear-gradient(135deg, #2d6658, #3b8270);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(45, 102, 88, 0.25);
+}
+
+/* Storage Bar Widget */
+.storage-widget {
+  background: var(--bg2, #ffffff);
+  border: 1px solid var(--border, #dfe6df);
+  border-radius: 12px;
+  padding: 1rem 1.2rem;
+  margin-bottom: 1.5rem;
+}
+
+.storage-widget-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.storage-widget-title {
+  font-weight: 600;
+  color: var(--text, #18322f);
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.storage-widget-values {
+  font-weight: 500;
+  color: var(--muted, #60716d);
+  font-size: 0.8rem;
+}
+
+.storage-bar-track {
+  width: 100%;
+  height: 7px;
+  background: var(--bg3, #eef3ed);
+  border-radius: 999px;
+  overflow: hidden;
+  position: relative;
+}
+
+.storage-bar-fill {
+  height: 100%;
+  background: var(--primary, #2d6658);
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.storage-bar-fill.warn {
+  background: #d97706;
+}
+
+.storage-bar-fill.danger {
+  background: #b44c43;
+}
+
+.storage-widget-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.6rem;
+  font-size: 0.78rem;
+}
+
+.storage-doc-count {
+  color: var(--muted, #60716d);
+}
+
+.storage-upgrade-link {
+  color: var(--primary, #2d6658);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.storage-upgrade-link:hover {
+  text-decoration: underline;
+}
+
+/* Feature Lock Pill */
+.locked-feature-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  background: var(--bg3, #eef3ed);
+  color: var(--muted, #60716d);
+  border: 1px solid var(--border, #dfe6df);
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.locked-feature-tag:hover {
+  border-color: var(--primary, #2d6658);
+  color: var(--primary, #2d6658);
+}
