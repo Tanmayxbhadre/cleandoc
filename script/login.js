@@ -102,7 +102,13 @@ window.addEventListener("DOMContentLoaded", () => {
         body: JSON.stringify({ email, password })
       });
 
-      const data = await response.json();
+      let data = null;
+      const contentType = response.headers.get("content-type") || "";
+      if (contentType.includes("application/json")) {
+        data = await response.json();
+      } else {
+        throw new Error("Server temporarily unavailable. Please try again.");
+      }
 
       if (!response.ok || data.status !== "success" || !data.token) {
         throw new Error(data.message || "Invalid email or password.");

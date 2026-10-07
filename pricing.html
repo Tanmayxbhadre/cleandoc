@@ -299,6 +299,16 @@
     </section>
 
     <div class="wrap">
+      <!-- Onboarding Welcome Banner -->
+      <div class="grace-banner" id="onboarding-banner" style="display: none; background: #e7f5ee; border: 2px solid #2d6658;">
+        <div class="grace-banner-icon">🎉</div>
+        <div style="flex: 1;">
+          <strong style="font-size: 1.05rem;">Account created successfully! Choose a plan to set up your workspace:</strong><br>
+          <span style="color: var(--muted, #60716d);">Start free with 15 documents or unlock CleanDoc Pro (50 documents, AI tools &amp; no ads) from ₹37.</span>
+        </div>
+        <a href="/dashboard.html" class="button button-small" style="text-decoration: none; white-space: nowrap; margin-left: auto;">Skip to Dashboard &rarr;</a>
+      </div>
+
       <!-- Grace Period Guarantee Notice -->
       <div class="grace-banner">
         <div class="grace-banner-icon">🛡️</div>
@@ -339,7 +349,7 @@
               <span>No AI summarization</span>
             </li>
           </ul>
-          <a href="/signup" id="free-plan-btn" class="cta-btn btn-current">Current Plan</a>
+          <a href="/dashboard.html" id="free-plan-btn" class="cta-btn btn-current">Current Plan</a>
         </div>
 
         <!-- Monthly Plan -->
@@ -568,6 +578,17 @@
     const userStr = localStorage.getItem('cleanDocUser');
     let currentUser = userStr ? JSON.parse(userStr) : null;
 
+    const urlParams = new URLSearchParams(window.location.search);
+    const isOnboarding = urlParams.get('onboarding') === 'true';
+
+    const onboardingBanner = document.getElementById('onboarding-banner');
+    const freePlanBtn = document.getElementById('free-plan-btn');
+
+    if (isOnboarding && onboardingBanner) {
+      onboardingBanner.style.display = 'flex';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     if (token && currentUser) {
       const authLink = document.getElementById('nav-auth-link');
       const ctaBtn = document.getElementById('nav-cta-btn');
@@ -578,6 +599,26 @@
       if (ctaBtn) {
         ctaBtn.textContent = 'Go to Dashboard';
         ctaBtn.href = '/dashboard';
+      }
+      if (freePlanBtn) {
+        if (isOnboarding) {
+          freePlanBtn.textContent = 'Continue with Free (15 docs) →';
+          freePlanBtn.className = 'cta-btn';
+          freePlanBtn.style.background = '#e7f5ee';
+          freePlanBtn.style.color = '#2d6658';
+          freePlanBtn.style.border = '1px solid #2d6658';
+          freePlanBtn.href = '/dashboard.html';
+        } else {
+          freePlanBtn.textContent = 'Current Plan';
+          freePlanBtn.className = 'cta-btn btn-current';
+          freePlanBtn.href = '/dashboard.html';
+        }
+      }
+    } else {
+      if (freePlanBtn) {
+        freePlanBtn.textContent = 'Sign Up Free (15 docs)';
+        freePlanBtn.className = 'cta-btn';
+        freePlanBtn.href = '/signup';
       }
     }
 

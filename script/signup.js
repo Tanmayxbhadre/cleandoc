@@ -98,6 +98,12 @@ window.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      showError("Please enter a valid email address (e.g. name@gmail.com).");
+      return;
+    }
+
     if (password.length < 6) {
       showError("Password must be at least 6 characters long.");
       return;
@@ -118,7 +124,13 @@ window.addEventListener("DOMContentLoaded", () => {
         body: JSON.stringify({ name, email, password })
       });
 
-      const data = await response.json();
+      let data = null;
+      const contentType = response.headers.get("content-type") || "";
+      if (contentType.includes("application/json")) {
+        data = await response.json();
+      } else {
+        throw new Error("Server temporarily unavailable. Please check your environment variables or try again.");
+      }
 
       if (!response.ok || data.status !== "success") {
         throw new Error(data.message || "Signup failed. Please try again.");
@@ -129,11 +141,11 @@ window.addEventListener("DOMContentLoaded", () => {
         localStorage.setItem("cleanDocUser", JSON.stringify(data.user));
       }
 
-      showSuccess("Account created! Redirecting to CleanDoc...");
+      showSuccess("Account created! Choose your plan to get started...");
 
       setTimeout(() => {
-        window.location.href = "dashboard.html";
-      }, 600);
+        window.location.href = "pricing.html?onboarding=true";
+      }, 500);
     } catch (error) {
       showError(error.message || "Unable to create account. Please try again.");
     } finally {
