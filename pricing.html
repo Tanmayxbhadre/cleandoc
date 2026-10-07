@@ -36,6 +36,9 @@
       margin: 1.5rem auto 3.5rem;
       align-items: stretch;
     }
+    .mobile-swipe-indicator, .mobile-dots {
+      display: none;
+    }
     @media (max-width: 1100px) {
       .pricing-grid {
         grid-template-columns: repeat(2, 1fr);
@@ -43,22 +46,66 @@
         max-width: 780px;
       }
     }
-    @media (max-width: 650px) {
+    @media (max-width: 768px) {
       .pricing-hero {
-        padding: 2.25rem 1rem 1rem;
+        padding: 2.25rem 1rem 0.75rem;
       }
       .pricing-hero h1 {
-        font-size: 1.75rem;
+        font-size: 1.7rem;
         line-height: 1.25;
       }
       .pricing-hero .lede {
-        font-size: 0.95rem;
+        font-size: 0.92rem;
+      }
+      .mobile-swipe-indicator {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        font-size: 0.8rem;
+        color: var(--muted, #60716d);
+        margin: 0.5rem auto 0;
+        font-weight: 500;
       }
       .pricing-grid {
-        grid-template-columns: 1fr;
-        gap: 1.25rem;
-        padding: 0;
-        margin: 1rem auto 2.5rem;
+        display: flex;
+        flex-direction: row;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        gap: 1rem;
+        padding: 1.25rem 1.25rem 1.5rem;
+        margin: 0.5rem -1rem 1rem;
+        scrollbar-width: none;
+      }
+      .pricing-grid::-webkit-scrollbar {
+        display: none;
+      }
+      .pricing-card {
+        flex: 0 0 84%;
+        max-width: 320px;
+        min-width: 275px;
+        scroll-snap-align: center;
+        scroll-snap-stop: always;
+      }
+      .mobile-dots {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 0.45rem;
+        margin: 0 0 2rem;
+      }
+      .mobile-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        background: var(--border, #dfe6df);
+        transition: all 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .mobile-dot.active {
+        width: 22px;
+        background: var(--primary, #2d6658);
       }
       .grace-banner {
         flex-direction: column;
@@ -371,7 +418,12 @@
         </div>
       </div>
 
-      <div class="pricing-grid">
+      <!-- Mobile Swipe Hint -->
+      <div class="mobile-swipe-indicator">
+        <span>&larr; Swipe to compare plans &rarr;</span>
+      </div>
+
+      <div class="pricing-grid" id="pricing-grid">
         <!-- Free Plan -->
         <div class="pricing-card" id="card-free">
           <div class="card-header">
@@ -514,6 +566,14 @@
             <span aria-hidden="true">&rarr;</span>
           </button>
         </div>
+      </div>
+
+      <!-- Mobile Dots Indicator -->
+      <div class="mobile-dots" id="mobile-dots" aria-hidden="true">
+        <span class="mobile-dot active" data-index="0"></span>
+        <span class="mobile-dot" data-index="1"></span>
+        <span class="mobile-dot" data-index="2"></span>
+        <span class="mobile-dot" data-index="3"></span>
       </div>
 
       <div class="security-badge-strip">
@@ -681,6 +741,31 @@
         freePlanBtn.className = 'cta-btn';
         freePlanBtn.href = '/signup';
       }
+    }
+
+    // Sync mobile dots on horizontal scroll
+    const pricingGrid = document.getElementById('pricing-grid');
+    const mobileDots = document.querySelectorAll('.mobile-dot');
+    if (pricingGrid && mobileDots.length > 0) {
+      pricingGrid.addEventListener('scroll', () => {
+        const scrollLeft = pricingGrid.scrollLeft;
+        const card = pricingGrid.querySelector('.pricing-card');
+        const cardWidth = card ? card.offsetWidth + 16 : 290;
+        const activeIndex = Math.min(mobileDots.length - 1, Math.max(0, Math.round(scrollLeft / cardWidth)));
+        mobileDots.forEach((dot, idx) => {
+          dot.classList.toggle('active', idx === activeIndex);
+        });
+      }, { passive: true });
+
+      mobileDots.forEach(dot => {
+        dot.addEventListener('click', () => {
+          const idx = parseInt(dot.dataset.index, 10);
+          const cards = pricingGrid.querySelectorAll('.pricing-card');
+          if (cards[idx]) {
+            cards[idx].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+          }
+        });
+      });
     }
 
     async function handleUpgrade(selectedPlanId = 'pro_monthly') {
