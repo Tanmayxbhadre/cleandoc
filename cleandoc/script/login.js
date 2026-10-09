@@ -96,77 +96,50 @@ window.addEventListener("DOMContentLoaded", () => {
     loginButton.innerHTML = `<span class="btn-spinner" aria-hidden="true"></span> Signing in...`;
 
     try {
-      let data = null;
-      let ok = false;
+      const SUPABASE_URL = "https://xzhpduhbcbujziblbyhu.supabase.co";
+      const SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh6aHBkdWhiY2J1anppYmxieWh1Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4NTMzNjQxMCwiZXhwIjoyMTAwOTEyNDEwfQ.akraROI9_WAZdXpfqauwImIZYkAB8Fq9D9aupegYXis";
 
-      try {
-        const response = await fetch("/api/login", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, password })
-        });
+      const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_ANON
+        },
+        body: JSON.stringify({ email, password })
+      });
 
-        const contentType = response.headers.get("content-type") || "";
-        if (contentType.includes("application/json")) {
-          data = await response.json();
-          ok = response.ok && data.status === "success" && !!data.token;
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok || !data.access_token) {
+        const errorText = data.error_description || data.msg || data.message || "";
+        if (errorText.toLowerCase().includes("invalid") || errorText.toLowerCase().includes("credentials") || errorText.toLowerCase().includes("grant")) {
+          throw new Error("Invalid email or password. Please try again.");
+        } else if (errorText.toLowerCase().includes("confirm")) {
+          throw new Error("Please confirm your email address before logging in.");
+        } else {
+          throw new Error(errorText || "Invalid email or password. Please try again.");
         }
-      } catch (networkErr) {
-        console.warn("Direct API network error, trying Supabase fallback:", networkErr);
       }
 
-      // If backend was unreachable or failed, fallback to direct Supabase auth
-      if (!ok) {
-        if (data && data.message && !data.message.toLowerCase().includes("unavailable") && !data.message.toLowerCase().includes("failed to fetch")) {
-          throw new Error(data.message);
-        }
+      const userObj = data.user || {};
+      const userName = userObj.user_metadata?.name || userObj.user_metadata?.full_name || email.split("@")[0];
 
-        // Direct Supabase Fallback
-        const SUPABASE_URL = "https://xzhpduhbcbujziblbyhu.supabase.co";
-        const SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh6aHBkdWhiY2J1anppYmxieWh1Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4NTMzNjQxMCwiZXhwIjoyMTAwOTEyNDEwfQ.akraROI9_WAZdXpfqauwImIZYkAB8Fq9D9aupegYXis";
+      const cleanUser = {
+        id: userObj.id,
+        name: userName,
+        email: userObj.email || email
+      };
 
-        const directRes = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "apikey": SUPABASE_ANON
-          },
-          body: JSON.stringify({ email, password })
-        });
-
-        const directData = await directRes.json();
-        if (!directRes.ok || !directData.access_token) {
-          throw new Error(directData.error_description || directData.message || "Invalid email or password.");
-        }
-
-        const userObj = directData.user || {};
-        const userName = userObj.user_metadata?.name || userObj.user_metadata?.full_name || email.split("@")[0];
-
-        data = {
-          status: "success",
-          token: directData.access_token,
-          user: {
-            id: userObj.id,
-            name: userName,
-            email: userObj.email || email
-          }
-        };
-      }
-
-      if (!data || !data.token) {
-        throw new Error("Invalid email or password.");
-      }
-
-      localStorage.setItem("cleanDocToken", data.token);
-      localStorage.setItem("cleanDocUser", JSON.stringify(data.user));
+      localStorage.setItem("cleanDocToken", data.access_token);
+      localStorage.setItem("cleanDocUser", JSON.stringify(cleanUser));
 
       showSuccess("Login successful! Redirecting...");
 
       setTimeout(() => {
         window.location.href = "dashboard.html";
-      }, 500);
+      }, 400);
     } catch (error) {
-      showError(error.message || "Unable to connect to server. Please try again.");
+      showError(error.message || "Unable to log in. Please try again.");
     } finally {
       loginButton.disabled = false;
       loginButton.textContent = "Sign In";

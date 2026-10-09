@@ -118,83 +118,57 @@ window.addEventListener("DOMContentLoaded", () => {
     signupButton.innerHTML = `<span class="btn-spinner" aria-hidden="true"></span> Creating account...`;
 
     try {
-      let data = null;
-      let ok = false;
+      const SUPABASE_URL = "https://xzhpduhbcbujziblbyhu.supabase.co";
+      const SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh6aHBkdWhiY2J1anppYmxieWh1Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4NTMzNjQxMCwiZXhwIjoyMTAwOTEyNDEwfQ.akraROI9_WAZdXpfqauwImIZYkAB8Fq9D9aupegYXis";
 
-      try {
-        const response = await fetch("/api/signup", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name, email, password })
-        });
+      const directRes = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_ANON
+        },
+        body: JSON.stringify({
+          email,
+          password,
+          data: { name, full_name: name }
+        })
+      });
 
-        const contentType = response.headers.get("content-type") || "";
-        if (contentType.includes("application/json")) {
-          data = await response.json();
-          ok = response.ok && data.status === "success";
-        }
-      } catch (networkErr) {
-        console.warn("Direct API network error, trying Supabase fallback:", networkErr);
-      }
+      const directData = await directRes.json().catch(() => ({}));
 
-      // If backend was unreachable or returned non-JSON, fallback to direct Supabase auth
-      if (!ok) {
-        if (data && data.message) {
-          throw new Error(data.message);
-        }
-
-        // Direct Supabase Fallback
-        const SUPABASE_URL = "https://xzhpduhbcbujziblbyhu.supabase.co";
-        const SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh6aHBkdWhiY2J1anppYmxieWh1Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4NTMzNjQxMCwiZXhwIjoyMTAwOTEyNDEwfQ.akraROI9_WAZdXpfqauwImIZYkAB8Fq9D9aupegYXis";
-
-        const directRes = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "apikey": SUPABASE_ANON
-          },
-          body: JSON.stringify({
-            email,
-            password,
-            data: { name, full_name: name }
-          })
-        });
-
-        const directData = await directRes.json();
-        if (!directRes.ok) {
-          const errMsg = directData.error_description || directData.msg || directData.message || "Unable to create account. Please try again.";
-          throw new Error(errMsg);
-        }
-
-        // Check if user already exists (Supabase returns empty identities array for existing users)
-        if (directData.user && Array.isArray(directData.user.identities) && directData.user.identities.length === 0) {
+      if (!directRes.ok) {
+        const errMsg = directData.error_description || directData.msg || directData.message || "";
+        if (errMsg.toLowerCase().includes("already") || errMsg.toLowerCase().includes("exists")) {
           throw new Error("An account with this email already exists. Please log in.");
+        } else {
+          throw new Error(errMsg || "Unable to create account. Please try again.");
         }
-
-        const token = directData.access_token || (directData.session && directData.session.access_token) || null;
-        const userObj = directData.user || directData;
-
-        data = {
-          status: "success",
-          token: token,
-          user: {
-            id: userObj.id || null,
-            name: name,
-            email: email
-          }
-        };
       }
 
-      if (data && (data.token || data.user)) {
-        if (data.token) localStorage.setItem("cleanDocToken", data.token);
-        if (data.user) localStorage.setItem("cleanDocUser", JSON.stringify(data.user));
+      // Check if user already exists (Supabase returns empty identities array for existing users)
+      if (directData.user && Array.isArray(directData.user.identities) && directData.user.identities.length === 0) {
+        throw new Error("An account with this email already exists. Please log in.");
       }
+
+      const token = directData.access_token || (directData.session && directData.session.access_token) || null;
+      const userObj = directData.user || directData;
+
+      const cleanUser = {
+        id: userObj.id || null,
+        name: name,
+        email: email
+      };
+
+      if (token) {
+        localStorage.setItem("cleanDocToken", token);
+      }
+      localStorage.setItem("cleanDocUser", JSON.stringify(cleanUser));
 
       showSuccess("Account created successfully! Redirecting...");
 
       setTimeout(() => {
         window.location.href = "pricing.html?onboarding=true";
-      }, 500);
+      }, 400);
     } catch (error) {
       showError(error.message || "Unable to create account. Please try again.");
     } finally {
