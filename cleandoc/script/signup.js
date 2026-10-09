@@ -156,29 +156,38 @@ window.addEventListener("DOMContentLoaded", () => {
           body: JSON.stringify({
             email,
             password,
-            data: { name }
+            data: { name, full_name: name }
           })
         });
 
         const directData = await directRes.json();
         if (!directRes.ok) {
-          throw new Error(directData.error_description || directData.msg || directData.message || "Unable to create account. Please try again.");
+          const errMsg = directData.error_description || directData.msg || directData.message || "Unable to create account. Please try again.";
+          throw new Error(errMsg);
         }
+
+        // Check if user already exists (Supabase returns empty identities array for existing users)
+        if (directData.user && Array.isArray(directData.user.identities) && directData.user.identities.length === 0) {
+          throw new Error("An account with this email already exists. Please log in.");
+        }
+
+        const token = directData.access_token || (directData.session && directData.session.access_token) || null;
+        const userObj = directData.user || directData;
 
         data = {
           status: "success",
-          token: directData.access_token || null,
+          token: token,
           user: {
-            id: directData.user?.id || directData.id,
+            id: userObj.id || null,
             name: name,
             email: email
           }
         };
       }
 
-      if (data.token && data.user) {
-        localStorage.setItem("cleanDocToken", data.token);
-        localStorage.setItem("cleanDocUser", JSON.stringify(data.user));
+      if (data && (data.token || data.user)) {
+        if (data.token) localStorage.setItem("cleanDocToken", data.token);
+        if (data.user) localStorage.setItem("cleanDocUser", JSON.stringify(data.user));
       }
 
       showSuccess("Account created successfully! Redirecting...");
