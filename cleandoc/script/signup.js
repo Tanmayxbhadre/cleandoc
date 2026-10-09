@@ -98,6 +98,12 @@ window.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      showError("Please enter a valid email address (e.g. name@gmail.com).");
+      return;
+    }
+
     if (password.length < 6) {
       showError("Password must be at least 6 characters long.");
       return;
@@ -112,16 +118,62 @@ window.addEventListener("DOMContentLoaded", () => {
     signupButton.innerHTML = `<span class="btn-spinner" aria-hidden="true"></span> Creating account...`;
 
     try {
-      const response = await fetch("/api/signup", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, password })
-      });
+      let data = null;
+      let ok = false;
 
-      const data = await response.json();
+      try {
+        const response = await fetch("/api/signup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, email, password })
+        });
 
-      if (!response.ok || data.status !== "success") {
-        throw new Error(data.message || "Signup failed. Please try again.");
+        const contentType = response.headers.get("content-type") || "";
+        if (contentType.includes("application/json")) {
+          data = await response.json();
+          ok = response.ok && data.status === "success";
+        }
+      } catch (networkErr) {
+        console.warn("Direct API network error, trying Supabase fallback:", networkErr);
+      }
+
+      // If backend was unreachable or returned non-JSON, fallback to direct Supabase auth
+      if (!ok) {
+        if (data && data.message) {
+          throw new Error(data.message);
+        }
+
+        // Direct Supabase Fallback
+        const SUPABASE_URL = "https://xzhpduhbcbujziblbyhu.supabase.co";
+        const SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh6aHBkdWhiY2J1anppYmxieWh1Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4NTMzNjQxMCwiZXhwIjoyMTAwOTEyNDEwfQ.akraROI9_WAZdXpfqauwImIZYkAB8Fq9D9aupegYXis";
+
+        const directRes = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_ANON
+          },
+          body: JSON.stringify({
+            email,
+            password,
+            data: { name }
+          })
+        });
+
+        const directData = await directRes.json();
+        if (!directRes.ok) {
+          throw new Error(directData.error_description || directData.msg || directData.message || "Unable to create account. Please try again.");
+        }
+
+        data = {
+          status: "success",
+          token: directData.access_token || null,
+          user: {
+            id: directData.user?.id || directData.id,
+            name: name,
+            email: email
+          }
+        };
       }
 
       if (data.token && data.user) {
@@ -129,11 +181,11 @@ window.addEventListener("DOMContentLoaded", () => {
         localStorage.setItem("cleanDocUser", JSON.stringify(data.user));
       }
 
-      showSuccess("Account created! Redirecting to CleanDoc...");
+      showSuccess("Account created successfully! Redirecting...");
 
       setTimeout(() => {
-        window.location.href = "index.html";
-      }, 600);
+        window.location.href = "pricing.html?onboarding=true";
+      }, 500);
     } catch (error) {
       showError(error.message || "Unable to create account. Please try again.");
     } finally {

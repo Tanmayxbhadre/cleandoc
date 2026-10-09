@@ -92,18 +92,6 @@
     {
       "source": "/terms",
       "destination": "/terms.html"
-    },
-    {
-      "source": "/api",
-      "destination": "https://cleandoc-backend-usjtqd-f786fd-65-0-185-238.sslip.io/api"
-    },
-    {
-      "source": "/api/:path*",
-      "destination": "https://cleandoc-backend-usjtqd-f786fd-65-0-185-238.sslip.io/api/:path*"
-    },
-    {
-      "source": "/uploads/:path*",
-      "destination": "https://cleandoc-backend-usjtqd-f786fd-65-0-185-238.sslip.io/uploads/:path*"
     }
   ]
 }

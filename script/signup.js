@@ -118,22 +118,62 @@ window.addEventListener("DOMContentLoaded", () => {
     signupButton.innerHTML = `<span class="btn-spinner" aria-hidden="true"></span> Creating account...`;
 
     try {
-      const response = await fetch("/api/signup", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, password })
-      });
-
       let data = null;
-      const contentType = response.headers.get("content-type") || "";
-      if (contentType.includes("application/json")) {
-        data = await response.json();
-      } else {
-        throw new Error("Server temporarily unavailable. Please check your environment variables or try again.");
+      let ok = false;
+
+      try {
+        const response = await fetch("/api/signup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, email, password })
+        });
+
+        const contentType = response.headers.get("content-type") || "";
+        if (contentType.includes("application/json")) {
+          data = await response.json();
+          ok = response.ok && data.status === "success";
+        }
+      } catch (networkErr) {
+        console.warn("Direct API network error, trying Supabase fallback:", networkErr);
       }
 
-      if (!response.ok || data.status !== "success") {
-        throw new Error(data.message || "Signup failed. Please try again.");
+      // If backend was unreachable or returned non-JSON, fallback to direct Supabase auth
+      if (!ok) {
+        if (data && data.message) {
+          throw new Error(data.message);
+        }
+
+        // Direct Supabase Fallback
+        const SUPABASE_URL = "https://xzhpduhbcbujziblbyhu.supabase.co";
+        const SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh6aHBkdWhiY2J1anppYmxieWh1Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4NTMzNjQxMCwiZXhwIjoyMTAwOTEyNDEwfQ.akraROI9_WAZdXpfqauwImIZYkAB8Fq9D9aupegYXis";
+
+        const directRes = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_ANON
+          },
+          body: JSON.stringify({
+            email,
+            password,
+            data: { name }
+          })
+        });
+
+        const directData = await directRes.json();
+        if (!directRes.ok) {
+          throw new Error(directData.error_description || directData.msg || directData.message || "Unable to create account. Please try again.");
+        }
+
+        data = {
+          status: "success",
+          token: directData.access_token || null,
+          user: {
+            id: directData.user?.id || directData.id,
+            name: name,
+            email: email
+          }
+        };
       }
 
       if (data.token && data.user) {
@@ -141,7 +181,7 @@ window.addEventListener("DOMContentLoaded", () => {
         localStorage.setItem("cleanDocUser", JSON.stringify(data.user));
       }
 
-      showSuccess("Account created! Choose your plan to get started...");
+      showSuccess("Account created successfully! Redirecting...");
 
       setTimeout(() => {
         window.location.href = "pricing.html?onboarding=true";
