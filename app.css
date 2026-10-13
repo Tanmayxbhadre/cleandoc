@@ -811,6 +811,20 @@ button[type="submit"]:disabled, .primary-btn:disabled, .btn-primary:disabled {
   line-height: 1;
 }
 
+.plan-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  text-transform: capitalize;
+}
+
 .plan-badge-free {
   background: var(--bg3, #eef3ed);
   color: var(--muted, #60716d);
@@ -821,42 +835,45 @@ button[type="submit"]:disabled, .primary-btn:disabled, .btn-primary:disabled {
   background: linear-gradient(135deg, #2d6658, #3b8270);
   color: #ffffff;
   box-shadow: 0 2px 8px rgba(45, 102, 88, 0.25);
+  border: 1px solid rgba(45, 102, 88, 0.3);
 }
 
 /* Storage Bar Widget */
 .storage-widget {
   background: var(--bg2, #ffffff);
   border: 1px solid var(--border, #dfe6df);
-  border-radius: 12px;
-  padding: 1rem 1.2rem;
+  border-radius: 16px;
+  padding: 1.15rem 1.4rem;
   margin-bottom: 1.5rem;
+  box-shadow: 0 4px 16px rgba(35, 65, 55, 0.04);
 }
 
 .storage-widget-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 0.5rem;
-  font-size: 0.85rem;
+  gap: 1rem;
+  margin-bottom: 0.65rem;
 }
 
 .storage-widget-title {
-  font-weight: 600;
+  font-size: 0.95rem;
+  font-weight: 700;
   color: var(--text, #18322f);
   display: flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.55rem;
 }
 
 .storage-widget-values {
-  font-weight: 500;
+  font-size: 0.84rem;
+  font-weight: 600;
   color: var(--muted, #60716d);
-  font-size: 0.8rem;
 }
 
 .storage-bar-track {
   width: 100%;
-  height: 7px;
+  height: 8px;
   background: var(--bg3, #eef3ed);
   border-radius: 999px;
   overflow: hidden;
@@ -865,43 +882,48 @@ button[type="submit"]:disabled, .primary-btn:disabled, .btn-primary:disabled {
 
 .storage-bar-fill {
   height: 100%;
-  background: var(--primary, #2d6658);
+  background: linear-gradient(90deg, #2d6658, #489b83);
   border-radius: 999px;
-  transition: width 0.3s ease;
+  transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .storage-bar-fill.warn {
-  background: #d97706;
+  background: linear-gradient(90deg, #d97706, #f59e0b);
 }
 
 .storage-bar-fill.danger {
-  background: #b44c43;
+  background: linear-gradient(90deg, #b44c43, #ef4444);
 }
 
 .storage-widget-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 0.6rem;
-  font-size: 0.78rem;
+  gap: 1rem;
+  margin-top: 0.65rem;
+  font-size: 0.8rem;
 }
 
 .storage-doc-count {
   color: var(--muted, #60716d);
+  font-weight: 500;
 }
 
 .storage-upgrade-link {
-  color: var(--primary, #2d6658);
-  font-weight: 600;
+  color: var(--indigo, #2d6658);
+  font-weight: 700;
   text-decoration: none;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
+  transition: color 0.15s ease, transform 0.15s ease;
 }
 
 .storage-upgrade-link:hover {
+  color: #214e43;
   text-decoration: underline;
+  transform: translateX(2px);
 }
 
 /* Feature Lock Pill */
