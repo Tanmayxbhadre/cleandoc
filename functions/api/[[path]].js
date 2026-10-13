@@ -5,8 +5,9 @@
  */
 
 const SUPABASE_URL = "https://xzhpduhbcbujziblbyhu.supabase.co";
-const SUPABASE_SERVICE_ROLE_KEY =
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh6aHBkdWhiY2J1anppYmxieWh1Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4NTMzNjQxMCwiZXhwIjoyMTAwOTEyNDEwfQ.akraROI9_WAZdXpfqauwImIZYkAB8Fq9D9aupegYXis";
+// ⚠️  Set SUPABASE_SERVICE_ROLE_KEY in Cloudflare Pages > Settings > Environment Variables
+// This fallback is temporary — rotate this key in Supabase dashboard after adding the env var
+const SUPABASE_SERVICE_ROLE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh6aHBkdWhiY2J1anppYmxieWh1Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4NTMzNjQxMCwiZXhwIjoyMTAwOTEyNDEwfQ.akraROI9_WAZdXpfqauwImIZYkAB8Fq9D9aupegYXis";
 const SUPABASE_BUCKET = "cleandoc-files";
 
 const CORS_HEADERS = {
@@ -54,6 +55,93 @@ const PLANS = {
     features: { ai_summary: true, ai_organization: true, advanced_search: true, remove_ads: true }
   }
 };
+
+const ALLOWED_EXTENSIONS = new Set([
+  ".doc", ".docx", ".pdf", ".png", ".jpg", ".jpeg", ".gif", ".webp",
+  ".c", ".cpp", ".h", ".hpp", ".java", ".py", ".js", ".html", ".css", ".txt", ".zip"
+]);
+
+const MAX_FILE_SIZE = 25 * 1024 * 1024; // 25 MB
+
+function getFileExtension(filename) {
+  const idx = String(filename || "").lastIndexOf(".");
+  return idx >= 0 ? String(filename).slice(idx).toLowerCase() : "";
+}
+
+function detectFileType(filename) {
+  const ext = getFileExtension(filename);
+  if (ext === ".pdf") return "pdf";
+  if (ext === ".doc" || ext === ".docx") return "document";
+  if ([".png", ".jpg", ".jpeg", ".gif", ".webp"].includes(ext)) return "image";
+  if ([".c", ".cpp", ".h", ".hpp", ".java", ".py", ".js", ".html", ".css", ".txt"].includes(ext)) return "code";
+  if (ext === ".zip") return "archive";
+  return "other";
+}
+
+function sanitizeBaseName(filename) {
+  const ext = getFileExtension(filename);
+  const base = String(filename || "file").slice(0, filename.length - ext.length);
+  return base
+    .replace(/[^a-z0-9-_]+/gi, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "")
+    .toLowerCase()
+    .slice(0, 80) || "study-file";
+}
+
+function normalizeText(value) {
+  return String(value || "")
+    .toLowerCase()
+    .replace(/[_\-.]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const ACADEMIC_STOP_WORDS = new Set([
+  "practical", "practicals", "prac", "assignment", "assignments", "asgn",
+  "notes", "note", "lab", "experiment", "exp", "file", "files", "report",
+  "reports", "doc", "docx", "pdf", "code", "submission", "manual"
+]);
+
+function detectSection(sections, fileName) {
+  const normalized = normalizeText(fileName);
+  let bestMatch = null;
+  let bestScore = 0;
+
+  for (const section of (sections || [])) {
+    let score = 0;
+    const normName = normalizeText(section.name);
+    const rawTokens = normName.split(" ").filter(t => t.length > 0);
+    const meaningfulTokens = rawTokens.filter(t => !ACADEMIC_STOP_WORDS.has(t) && t.length >= 2);
+    const nameTokens = meaningfulTokens.length > 0 ? meaningfulTokens : rawTokens;
+
+    for (const token of nameTokens) {
+      const pattern = new RegExp(`\\b${token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i");
+      if (pattern.test(normalized)) score = Math.max(score, token.length);
+    }
+
+    for (const alias of (Array.isArray(section.aliases) ? section.aliases : [])) {
+      const normAlias = normalizeText(alias);
+      if (!normAlias) continue;
+      const pattern = new RegExp(`\\b${normAlias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i");
+      if (pattern.test(normalized)) score = Math.max(score, normAlias.length + 5);
+    }
+
+    if (score > bestScore) { bestScore = score; bestMatch = section; }
+  }
+
+  return bestMatch && bestScore >= 2
+    ? { sectionId: bestMatch.id, sectionName: bestMatch.name }
+    : { sectionId: null, sectionName: "Unsorted" };
+}
+
+function getPlanConfig(planId) {
+  const id = String(planId || "free").toLowerCase();
+  if (id === "pro_monthly" || id === "pro" || id === "monthly") return PLANS.PRO_MONTHLY;
+  if (id === "pro_yearly" || id === "yearly") return PLANS.PRO_YEARLY;
+  if (id === "pro_lifetime" || id === "lifetime") return PLANS.PRO_LIFETIME;
+  return PLANS.FREE;
+}
 
 function jsonResponse(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -612,6 +700,20 @@ export async function onRequest(context) {
       const user = await getAuthenticatedUser(request, env);
       if (!user) return errorResponse("Unauthorized", 401);
 
+      // Get user plan
+      const userPlanRes = await fetch(`${supabaseUrl}/rest/v1/users?id=eq.${user.id}&select=plan,subscription_status,subscription_end`, {
+        headers: { "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}` }
+      });
+      const userPlanArr = await userPlanRes.json().catch(() => []);
+      const userPlanRecord = Array.isArray(userPlanArr) ? userPlanArr[0] : null;
+      const storagePlanId = userPlanRecord?.plan || "free";
+      const storageStatus = userPlanRecord?.subscription_status || "inactive";
+      const storageSubEnd = userPlanRecord?.subscription_end ? new Date(userPlanRecord.subscription_end) : null;
+      const storageIsPro = (storagePlanId.startsWith("pro") || storagePlanId === "pro") &&
+        (storageStatus === "active" || storageStatus === "cancelled") &&
+        (!storageSubEnd || new Date() <= storageSubEnd || (new Date() - storageSubEnd) / 86400000 < 5);
+      const activeStoragePlan = storageIsPro ? getPlanConfig(storagePlanId) : PLANS.FREE;
+
       // Get count of uploaded docs
       const countRes = await fetch(`${supabaseUrl}/rest/v1/uploaded_documents?user_id=eq.${user.id}&select=id`, {
         headers: { "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}`, "Prefer": "count=exact" }
@@ -621,23 +723,21 @@ export async function onRequest(context) {
       if (countHeader.includes("/")) {
         count = parseInt(countHeader.split("/")[1], 10) || 0;
       } else {
-        const items = await countRes.json();
+        const items = await countRes.json().catch(() => []);
         count = Array.isArray(items) ? items.length : 0;
       }
-
-      const planConfig = PLANS.FREE;
 
       return jsonResponse({
         status: "success",
         usage: {
-          plan: planConfig,
-          planId: "free",
-          status: "active",
+          plan: activeStoragePlan,
+          planId: activeStoragePlan.id,
+          status: storageStatus,
           documentCount: count,
-          documentLimit: planConfig.documentLimit,
-          documentLimitDisplay: planConfig.documentLimitDisplay,
-          documentPercent: Math.min(100, Math.round((count / planConfig.documentLimit) * 100)),
-          isPro: false,
+          documentLimit: activeStoragePlan.documentLimit,
+          documentLimitDisplay: activeStoragePlan.documentLimitDisplay,
+          documentPercent: Math.min(100, Math.round((count / activeStoragePlan.documentLimit) * 100)),
+          isPro: storageIsPro,
           inGracePeriod: false,
           graceDaysRemaining: 0
         }
@@ -775,6 +875,62 @@ export async function onRequest(context) {
       const user = await getAuthenticatedUser(request, env);
       if (!user) return errorResponse("Unauthorized", 401);
 
+      // Fetch user's plan from DB
+      const userRes = await fetch(`${supabaseUrl}/rest/v1/users?id=eq.${user.id}&select=plan,subscription_status,subscription_start,subscription_end,document_limit`, {
+        headers: { "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}` }
+      });
+      const userDataArr = await userRes.json().catch(() => []);
+      const userRecord = Array.isArray(userDataArr) ? userDataArr[0] : null;
+
+      // Fetch latest subscription record
+      const subRes = await fetch(`${supabaseUrl}/rest/v1/subscriptions?user_id=eq.${user.id}&order=created_at.desc&limit=1`, {
+        headers: { "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}` }
+      });
+      const subDataArr = await subRes.json().catch(() => []);
+      const latestSub = Array.isArray(subDataArr) ? subDataArr[0] : null;
+
+      // Determine plan
+      let planId = "free";
+      let status = userRecord?.subscription_status || "inactive";
+      let subscriptionEnd = userRecord?.subscription_end || null;
+      let subscriptionStart = userRecord?.subscription_start || null;
+
+      if (latestSub) {
+        planId = latestSub.plan || "pro";
+        status = latestSub.status || "active";
+        subscriptionEnd = latestSub.expires_at || subscriptionEnd;
+        subscriptionStart = latestSub.started_at || subscriptionStart;
+      } else if (userRecord?.plan) {
+        planId = userRecord.plan.toLowerCase();
+      }
+
+      // Grace period check
+      let inGracePeriod = false;
+      let graceDaysRemaining = 0;
+      const GRACE_PERIOD_DAYS = 5;
+      const now = new Date();
+
+      if (subscriptionEnd && planId !== "free" && planId !== "pro_lifetime") {
+        const endDate = new Date(subscriptionEnd);
+        if (now > endDate) {
+          const daysPassed = Math.floor((now - endDate) / (1000 * 60 * 60 * 24));
+          if (daysPassed < GRACE_PERIOD_DAYS) {
+            inGracePeriod = true;
+            graceDaysRemaining = Math.max(1, GRACE_PERIOD_DAYS - daysPassed);
+            status = "grace_period";
+          } else {
+            planId = "free";
+            status = "expired";
+          }
+        }
+      }
+
+      const planConfig = getPlanConfig(planId);
+      const isPro = (planId.startsWith("pro") || planId === "pro") &&
+        (status === "active" || status === "grace_period" || status === "cancelled");
+      const activeConfig = isPro ? planConfig : PLANS.FREE;
+
+      // Count docs
       const countRes = await fetch(`${supabaseUrl}/rest/v1/uploaded_documents?user_id=eq.${user.id}&select=id`, {
         headers: { "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}`, "Prefer": "count=exact" }
       });
@@ -783,24 +939,269 @@ export async function onRequest(context) {
       if (countHeader.includes("/")) {
         count = parseInt(countHeader.split("/")[1], 10) || 0;
       } else {
-        const items = await countRes.json();
+        const items = await countRes.json().catch(() => []);
         count = Array.isArray(items) ? items.length : 0;
       }
 
       return jsonResponse({
         status: "success",
         subscription: {
-          plan: PLANS.FREE,
-          planId: "free",
-          status: "active",
+          plan: activeConfig,
+          planId: activeConfig.id,
+          status,
+          isPro,
+          inGracePeriod,
+          graceDaysRemaining,
           documentCount: count,
-          documentLimit: PLANS.FREE.documentLimit,
-          documentLimitDisplay: PLANS.FREE.documentLimitDisplay,
-          documentPercent: Math.min(100, Math.round((count / PLANS.FREE.documentLimit) * 100)),
-          isPro: false,
-          inGracePeriod: false,
-          graceDaysRemaining: 0
+          documentLimit: activeConfig.documentLimit,
+          documentLimitDisplay: activeConfig.documentLimitDisplay,
+          documentPercent: Math.min(100, Math.round((count / activeConfig.documentLimit) * 100)),
+          subscriptionStart,
+          subscriptionEnd
         }
+      });
+    }
+
+    /* ── 12. POST /api/subscription/cancel ───────────────────────── */
+    if (pathname === "/api/subscription/cancel" && method === "POST") {
+      const user = await getAuthenticatedUser(request, env);
+      if (!user) return errorResponse("Unauthorized", 401);
+
+      const now = new Date().toISOString();
+
+      // Cancel active subscription record
+      await fetch(`${supabaseUrl}/rest/v1/subscriptions?user_id=eq.${user.id}&status=eq.active`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": supabaseKey,
+          "Authorization": `Bearer ${supabaseKey}`
+        },
+        body: JSON.stringify({ status: "cancelled", cancelled_at: now, updated_at: now })
+      }).catch(() => {});
+
+      // Update users table
+      await fetch(`${supabaseUrl}/rest/v1/users?id=eq.${user.id}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": supabaseKey,
+          "Authorization": `Bearer ${supabaseKey}`
+        },
+        body: JSON.stringify({ subscription_status: "cancelled", updated_at: now })
+      }).catch(() => {});
+
+      return jsonResponse({
+        status: "success",
+        message: "Your subscription has been cancelled. You will retain Pro access until the end of your billing period."
+      });
+    }
+
+    /* ── 13. POST /api/dropbox/upload ────────────────────────────── */
+    if (pathname === "/api/dropbox/upload" && method === "POST") {
+      const user = await getAuthenticatedUser(request, env);
+      if (!user) return errorResponse("Unauthorized", 401);
+
+      let formData;
+      try {
+        formData = await request.formData();
+      } catch (e) {
+        return errorResponse("Invalid form data", 400);
+      }
+
+      const fileEntries = formData.getAll("files");
+      if (!fileEntries || fileEntries.length === 0) {
+        return errorResponse("Please choose at least one file", 400);
+      }
+
+      // Quota check: count existing docs
+      const countRes = await fetch(`${supabaseUrl}/rest/v1/uploaded_documents?user_id=eq.${user.id}&select=id`, {
+        headers: { "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}`, "Prefer": "count=exact" }
+      });
+      const countHeader = countRes.headers.get("content-range") || "";
+      let existingCount = 0;
+      if (countHeader.includes("/")) {
+        existingCount = parseInt(countHeader.split("/")[1], 10) || 0;
+      } else {
+        const items = await countRes.json().catch(() => []);
+        existingCount = Array.isArray(items) ? items.length : 0;
+      }
+
+      // Get user plan to determine limit
+      const userRes2 = await fetch(`${supabaseUrl}/rest/v1/users?id=eq.${user.id}&select=plan,subscription_status,subscription_end`, {
+        headers: { "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}` }
+      });
+      const userDataArr2 = await userRes2.json().catch(() => []);
+      const userRecord2 = Array.isArray(userDataArr2) ? userDataArr2[0] : null;
+      const userPlanId = userRecord2?.plan || "free";
+      const userStatus = userRecord2?.subscription_status || "inactive";
+      const userSubEnd = userRecord2?.subscription_end ? new Date(userRecord2.subscription_end) : null;
+      const isPro2 = (userPlanId.startsWith("pro") || userPlanId === "pro") &&
+        (userStatus === "active" || userStatus === "cancelled") &&
+        (!userSubEnd || new Date() <= userSubEnd || (new Date() - userSubEnd) / 86400000 < 5);
+      const docLimit = isPro2 ? 50 : 15;
+
+      if (existingCount + fileEntries.length > docLimit) {
+        return jsonResponse({
+          status: "error",
+          code: "DOCUMENT_LIMIT_EXCEEDED",
+          message: isPro2
+            ? `You've reached your maximum limit of ${docLimit} documents.`
+            : `You've reached the Free plan limit of 15 documents. Upgrade to CleanDoc Pro to upload up to 50 documents.`
+        }, 403);
+      }
+
+      // Fetch user sections for auto-sort
+      const sectionsRes = await fetch(`${supabaseUrl}/rest/v1/sections?user_id=eq.${user.id}&order=created_at.asc`, {
+        headers: { "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}` }
+      });
+      const userSections = await sectionsRes.json().catch(() => []);
+
+      const uploadedDocs = [];
+      const errors = [];
+
+      for (const fileEntry of fileEntries) {
+        if (!(fileEntry instanceof File)) continue;
+
+        const filename = fileEntry.name || "upload";
+        const ext = getFileExtension(filename);
+
+        if (!ALLOWED_EXTENSIONS.has(ext)) {
+          errors.push(`${filename}: unsupported file type`);
+          continue;
+        }
+
+        if (fileEntry.size > MAX_FILE_SIZE) {
+          errors.push(`${filename}: file too large (max 25 MB)`);
+          continue;
+        }
+
+        // Upload to Supabase Storage
+        const uniqueSuffix = `${Date.now()}-${Math.floor(Math.random() * 1e9)}`;
+        const storedName = `${sanitizeBaseName(filename)}-${uniqueSuffix}${ext}`;
+        const storagePath = `user_${user.id}/${storedName}`;
+
+        const fileBuffer = await fileEntry.arrayBuffer();
+
+        const storageUploadRes = await fetch(
+          `${supabaseUrl}/storage/v1/object/${SUPABASE_BUCKET}/${storagePath}`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": fileEntry.type || "application/octet-stream",
+              "apikey": supabaseKey,
+              "Authorization": `Bearer ${supabaseKey}`,
+              "x-upsert": "true"
+            },
+            body: fileBuffer
+          }
+        );
+
+        if (!storageUploadRes.ok) {
+          const errData = await storageUploadRes.json().catch(() => ({}));
+          errors.push(`${filename}: storage upload failed — ${errData.message || storageUploadRes.status}`);
+          continue;
+        }
+
+        // Auto-detect section
+        const { sectionId, sectionName } = detectSection(userSections, filename);
+
+        // Insert record in DB
+        const insertRes = await fetch(`${supabaseUrl}/rest/v1/uploaded_documents`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": supabaseKey,
+            "Authorization": `Bearer ${supabaseKey}`,
+            "Prefer": "return=representation"
+          },
+          body: JSON.stringify({
+            user_id: user.id,
+            section_id: sectionId || null,
+            section_name: sectionName,
+            original_name: filename,
+            display_name: filename,
+            stored_name: storedName,
+            storage_path: storagePath,
+            file_type: detectFileType(filename),
+            mime_type: fileEntry.type || "application/octet-stream",
+            file_size: fileEntry.size
+          })
+        });
+
+        const insertData = await insertRes.json().catch(() => null);
+        const doc = Array.isArray(insertData) ? insertData[0] : insertData;
+
+        if (!insertRes.ok || !doc) {
+          errors.push(`${filename}: database insert failed`);
+          continue;
+        }
+
+        uploadedDocs.push({
+          id: String(doc.id),
+          _id: String(doc.id),
+          userId: String(doc.user_id),
+          originalName: doc.original_name,
+          displayName: doc.display_name || doc.original_name,
+          sectionId: doc.section_id ? String(doc.section_id) : null,
+          sectionName: doc.section_name || "Unsorted",
+          fileType: doc.file_type || "other",
+          fileSize: Number(doc.file_size || 0),
+          uploadedAt: doc.created_at || new Date().toISOString(),
+          viewUrl: `/api/dropbox/files/${doc.id}/view`,
+          downloadUrl: `/api/dropbox/files/${doc.id}/download`
+        });
+      }
+
+      if (uploadedDocs.length === 0 && errors.length > 0) {
+        return errorResponse(errors.join("; "), 400);
+      }
+
+      return jsonResponse({
+        status: "success",
+        message: `${uploadedDocs.length} file${uploadedDocs.length === 1 ? "" : "s"} uploaded`,
+        files: uploadedDocs,
+        errors: errors.length > 0 ? errors : undefined
+      }, 201);
+    }
+
+    /* ── 14. DELETE /api/dropbox/files (bulk delete all) ─────────── */
+    if (pathname === "/api/dropbox/files" && method === "DELETE") {
+      const user = await getAuthenticatedUser(request, env);
+      if (!user) return errorResponse("Unauthorized", 401);
+
+      // Get all doc storage paths
+      const listRes = await fetch(`${supabaseUrl}/rest/v1/uploaded_documents?user_id=eq.${user.id}&select=id,storage_path`, {
+        headers: { "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}` }
+      });
+      const docs = await listRes.json().catch(() => []);
+      const storagePaths = (Array.isArray(docs) ? docs : [])
+        .map(d => d.storage_path)
+        .filter(Boolean);
+
+      // Delete from Supabase Storage in batches
+      if (storagePaths.length > 0) {
+        await fetch(`${supabaseUrl}/storage/v1/object/${SUPABASE_BUCKET}`, {
+          method: "DELETE",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": supabaseKey,
+            "Authorization": `Bearer ${supabaseKey}`
+          },
+          body: JSON.stringify({ prefixes: storagePaths })
+        }).catch(() => {});
+      }
+
+      // Delete all DB records
+      await fetch(`${supabaseUrl}/rest/v1/uploaded_documents?user_id=eq.${user.id}`, {
+        method: "DELETE",
+        headers: { "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}` }
+      });
+
+      return jsonResponse({
+        status: "success",
+        message: "All files deleted successfully",
+        deletedCount: storagePaths.length
       });
     }
 

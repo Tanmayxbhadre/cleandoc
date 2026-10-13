@@ -769,9 +769,6 @@
 
   <script>
     (function() {
-      const SUPABASE_URL = "https://xzhpduhbcbujziblbyhu.supabase.co";
-      const SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh6aHBkdWhiY2J1anppYmxieWh1Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4NTMzNjQxMCwiZXhwIjoyMTAwOTEyNDEwfQ.akraROI9_WAZdXpfqauwImIZYkAB8Fq9D9aupegYXis";
-
       function initSignup() {
         const form = document.getElementById("signupForm");
         const nameInput = document.getElementById("name");
@@ -892,23 +889,17 @@
           signupButton.innerHTML = `<span class="btn-spinner" aria-hidden="true"></span> Creating account...`;
 
           try {
-            const directRes = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
+            // Call our server-side API — the service key never touches the browser
+            const directRes = await fetch("/api/signup", {
               method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                "apikey": SUPABASE_ANON
-              },
-              body: JSON.stringify({
-                email,
-                password,
-                data: { name, full_name: name }
-              })
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ name, email, password })
             });
 
             const directData = await directRes.json().catch(() => ({}));
 
             if (!directRes.ok) {
-              const errMsg = directData.error_description || directData.msg || directData.message || "";
+              const errMsg = directData.message || "";
               if (errMsg.toLowerCase().includes("already") || errMsg.toLowerCase().includes("exists")) {
                 throw new Error("An account with this email already exists. Please log in.");
               } else {
@@ -916,18 +907,8 @@
               }
             }
 
-            if (directData.user && Array.isArray(directData.user.identities) && directData.user.identities.length === 0) {
-              throw new Error("An account with this email already exists. Please log in.");
-            }
-
-            const token = directData.access_token || (directData.session && directData.session.access_token) || null;
-            const userObj = directData.user || directData;
-
-            const cleanUser = {
-              id: userObj.id || null,
-              name: name,
-              email: email
-            };
+            const token = directData.token || null;
+            const cleanUser = directData.user || { name, email };
 
             if (token) {
               localStorage.setItem("cleanDocToken", token);
