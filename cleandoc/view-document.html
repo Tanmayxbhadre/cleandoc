@@ -16,10 +16,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>CleanDoc — Document Viewer</title>
   <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#f7f8f4">
+  <link rel="canonical" href="https://cleandoc.tech/view-document.html">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/app.css?v=2.3.0">
   <noscript>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
   </noscript>
@@ -48,19 +51,19 @@
     }
 
     :root {
-      --bg: #0d1117;
-      --bg2: #161b22;
-      --bg3: #1c2128;
-      --border: #21262d;
-      --border2: #30363d;
-      --text: #e6edf3;
-      --muted: #8b949e;
-      --indigo: #4f46e5;
-      --indigo-lt: #7c7cf8;
-      --indigo-bg: rgba(79, 79, 229, 0.15);
-      --green: #10b981;
-      --red: #ef4444;
-      --amber: #f59e0b;
+      --bg: #f7f8f4;
+      --bg2: #ffffff;
+      --bg3: #eef3ed;
+      --border: #dfe6df;
+      --border2: #cbd9ce;
+      --text: #18322f;
+      --muted: #60716d;
+      --indigo: #2d6658;
+      --indigo-lt: #4b8b77;
+      --indigo-bg: #e7f1e6;
+      --green: #2d6658;
+      --red: #b44c43;
+      --amber: #9a6818;
     }
 
     body {
@@ -145,6 +148,23 @@
 
     .btn-primary:hover {
       background: var(--indigo-lt);
+    }
+
+    .btn-secondary {
+      background: var(--indigo-bg);
+      color: var(--indigo);
+      border-color: rgba(45, 102, 88, 0.3);
+    }
+
+    .btn-secondary:hover {
+      background: #d8ebd7;
+      border-color: var(--indigo);
+    }
+
+    .btn-secondary.copied {
+      background: var(--indigo) !important;
+      color: #ffffff !important;
+      border-color: var(--indigo) !important;
     }
 
     .file-title {
@@ -285,13 +305,73 @@
     /* Code / Text Container */
     .code-container {
       width: 100%;
-      max-width: 900px;
+      max-width: 920px;
       background: var(--bg2);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 1.5rem;
-      overflow-x: auto;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+    }
+
+    .code-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.65rem 1rem;
+      background: var(--bg3);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .code-header-left {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .code-lang-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+      background: var(--indigo-bg);
+      color: var(--indigo);
+      border: 1px solid rgba(45, 102, 88, 0.25);
+    }
+
+    .code-stats {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .btn-copy-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 0.35rem 0.75rem;
+      border-radius: 6px;
+      border: 1px solid var(--border2);
+      background: var(--bg2);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .btn-copy-inline:hover {
+      background: var(--bg3);
+      border-color: var(--indigo);
+    }
+
+    .btn-copy-inline.copied {
+      background: var(--indigo) !important;
+      color: #ffffff !important;
+      border-color: var(--indigo) !important;
     }
 
     .code-container pre {
@@ -301,6 +381,41 @@
       line-height: 1.6;
       white-space: pre-wrap;
       word-break: break-word;
+      padding: 1.25rem 1.5rem;
+      overflow-x: auto;
+      margin: 0;
+    }
+
+    /* Floating Toast Notification */
+    .viewer-toast {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #18322f;
+      color: #ffffff;
+      padding: 0.75rem 1.25rem;
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      font-size: 0.875rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      z-index: 9999;
+      opacity: 0;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: none;
+    }
+
+    .viewer-toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .viewer-toast svg {
+      color: #4ade80;
+      flex-shrink: 0;
     }
 
     /* Responsive adjustments */
@@ -325,7 +440,7 @@
 
     /* Focus visibility */
     :focus-visible {
-      outline: 2px solid #7c7cf8;
+      outline: 3px solid #df8058;
       outline-offset: 2px;
       border-radius: 4px;
     }
@@ -362,6 +477,13 @@
     </div>
 
     <div class="header-right">
+      <button class="btn btn-secondary" id="btn-copy-code" onclick="triggerCopyCode()" style="display: none;" title="Automatically analyze and copy only the code">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span id="btn-copy-code-label">Copy Code</span>
+      </button>
       <a class="btn btn-primary" id="btn-download" href="#" style="display: none;">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -460,19 +582,25 @@
         token = getParam('token');
       }
 
+      if (token) {
+        try {
+          localStorage.setItem('cleanDocToken', token);
+        } catch (e) {}
+      }
+
       if (!fileId) {
         showError("Invalid Document", "No document ID was provided in the URL.");
         return;
       }
 
       if (!token) {
-        showError("Authentication Required", "Please log into CleanDoc to view this document.");
+        showError("Authentication Required", "Please log into CleanDoc to view this document.", "/login.html", "Log In to CleanDoc");
         return;
       }
 
       try {
         // 1. Fetch file metadata
-        const metaRes = await fetch(`/api/dropbox/files/${encodeURIComponent(fileId)}`, {
+        const metaRes = await fetch(`/api/dropbox/files/${encodeURIComponent(fileId)}?token=${encodeURIComponent(token)}`, {
           headers: {
             'Authorization': `Bearer ${token}`
           }
@@ -480,11 +608,15 @@
 
         if (!metaRes.ok) {
           if (metaRes.status === 401) {
-            showError("Access Denied", "Your session has expired. Please log in again.");
+            showError("Access Denied", "Your session has expired. Please log in again.", "/login.html", "Log In Again");
+            return;
+          }
+          if (metaRes.status === 403) {
+            showError("Access Denied", "You do not have permission to access this document.", "/dashboard.html", "Go to Dashboard");
             return;
           }
           if (metaRes.status === 404) {
-            showError("Document Not Found", "The requested document could not be found or has been removed.");
+            showError("Document Not Found", "The requested document could not be found or has been removed.", "/dashboard.html", "Go to Dashboard");
             return;
           }
           throw new Error(`Failed to load document metadata (HTTP ${metaRes.status})`);
@@ -564,6 +696,9 @@
             experimental: false,
             className: "docx"
           });
+
+          // Automatically analyze document for code blocks / practicals
+          analyzeAndExtractCode(null, container);
         } else {
           throw new Error("DOCX preview engine could not be initialized.");
         }
@@ -590,21 +725,418 @@
       if (!res.ok) throw new Error("Failed to load text document");
       const text = await res.text();
 
+      // Automatically analyze code immediately
+      const analyzed = analyzeAndExtractCode(text, null);
+      const lang = (analyzed && analyzed.language) || detectLanguage(text);
+      const lines = text.split(/\r?\n/).length;
+
       container.innerHTML = `
         <div class="code-container">
+          <div class="code-header-bar">
+            <div class="code-header-left">
+              <span class="code-lang-tag">${escapeHtml(lang)}</span>
+              <span class="code-stats">${lines} line${lines !== 1 ? 's' : ''} · ${fmtBytes(text.length)}</span>
+            </div>
+            <button class="btn-copy-inline" onclick="triggerCopyCode()" title="Copy analyzed code directly to clipboard">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span>Copy Code</span>
+            </button>
+          </div>
           <pre><code>${escapeHtml(text)}</code></pre>
         </div>
       `;
     }
 
-    function showError(title, desc) {
+    /* ── Automated Code Analysis & Extraction Engine ──────────────── */
+    let currentDocumentCode = null;
+    let currentCodeLanguage = 'Code';
+    let toastTimeout = null;
+
+    function showToast(message, type = "success") {
+      let toast = document.getElementById('viewer-toast');
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'viewer-toast';
+        toast.className = 'viewer-toast';
+        document.body.appendChild(toast);
+      }
+
+      const iconSvg = type === 'success'
+        ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>`
+        : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`;
+
+      toast.innerHTML = `${iconSvg} <span>${escapeHtml(message)}</span>`;
+      toast.classList.add('show');
+
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+
+    function detectLanguage(code) {
+      if (!code) return 'Code';
+
+      // 1. Java (High priority for college practicals)
+      if (/\b(?:public\s+class\s+|public\s+static\s+void\s+main|System\.out\.(?:print|println)|import\s+java\.|Scanner\s+input|Scanner\s+sc\b|class\s+Main\b)/.test(code)) {
+        return 'Java';
+      }
+
+      // 2. C++ vs C
+      if (/#include\s*<|printf\s*\(|scanf\s*\(|\b(?:int|void)\s+main\s*\(/.test(code)) {
+        if (/cout\s*<<|cin\s*>>|\bstd::|\bclass\s+\w+|\bnamespace\b|\bnew\s+\w+|\bdelete\s+\w+/.test(code)) {
+          return 'C++';
+        }
+        return 'C';
+      }
+
+      // 3. Python
+      if (/\b(?:def\s+\w+\s*\(|import\s+(?:numpy|pandas|math|os|sys|matplotlib|random|requests|torch|tensorflow)|print\s*\(|elif\s+|if\s+__name__\s*==|class\s+\w+.*:)/.test(code)) {
+        return 'Python';
+      }
+
+      // 4. JavaScript / TypeScript
+      if (/\b(?:const\s+|let\s+|var\s+|function\s+\w+|console\.log\s*\(|=>|document\.getElementById|async\s+function|export\s+(?:default|const))/i.test(code)) {
+        return 'JavaScript';
+      }
+
+      // 5. SQL
+      if (/\b(?:SELECT\s+.*FROM|INSERT\s+INTO|CREATE\s+TABLE|ALTER\s+TABLE|DELETE\s+FROM|UPDATE\s+\w+\s+SET)\b/i.test(code)) {
+        return 'SQL';
+      }
+
+      // 6. HTML
+      if (/<!DOCTYPE\s+html|<html|<body|<div|<head/i.test(code)) {
+        return 'HTML';
+      }
+
+      // 7. CSS (strictly exclude internal docx wrapper rules)
+      if (!code.includes('docx') && /(?:^|[}\n])\s*[.#]?[a-zA-Z0-9_\-\s,>+~:]+\s*\{\s*[\w\-]+\s*:/m.test(code)) {
+        return 'CSS';
+      }
+
+      return 'Code';
+    }
+
+    function isStrongCodeLine(line) {
+      const trimmed = line.trim();
+      if (!trimmed) return false;
+      // Strictly ignore docx-preview styling artifacts
+      if (trimmed.includes('docx') || trimmed.includes('--docx')) return false;
+
+      if (/^(\/\/|\/\*|\*|\*\/|#\s|#include|using\s+namespace|import\s+|from\s+\w+\s+import|package\s+)/i.test(trimmed)) return true;
+      if (/^(def\s+|class\s+|public\s+|private\s+|protected\s+|static\s+|final\s+|const\s+|let\s+|var\s+|function\s+|async\s+function\s+)/.test(trimmed)) return true;
+      if (/^(int|float|double|char|bool|boolean|void|long|short|String)\s+[\w,\s=\(\)]+;?$/.test(trimmed)) return true;
+      if (/\b(printf|scanf|cout\s*<<|cin\s*>>|print\s*\(|System\.out\.print|console\.log|println)\b/.test(trimmed)) return true;
+      if (/^(if|for|while|switch|case\b|default:|catch|try:|finally:|elif\b|else\b|do\b)/.test(trimmed)) return true;
+      if (/^(SELECT|INSERT\s+INTO|CREATE\s+TABLE|UPDATE|DELETE\s+FROM|ALTER\s+TABLE|DROP\s+TABLE)\b/i.test(trimmed)) return true;
+      if (/[;{}]$/.test(trimmed) && !/^(aim|theory|algorithm|practical|experiment|output|result|input|viva)/i.test(trimmed)) return true;
+      return false;
+    }
+
+    function hasCodeSyntax(text) {
+      if (!text) return false;
+      if (text.includes('.docx') || text.includes('--docx')) return false;
+      const patterns = [
+        /#include\s*</,
+        /\b(?:int|void|float|double|char)\s+main\s*\(/,
+        /\bdef\s+\w+\s*\(/,
+        /\bclass\s+\w+/,
+        /\bimport\s+[\w\.]+/,
+        /\bpublic\s+static\s+void\s+main/,
+        /\bSystem\.out\.println/,
+        /\bprintf\s*\(/,
+        /\bscanf\s*\(/,
+        /\bcout\s*<</,
+        /\bcin\s*>>/,
+        /\bconsole\.log\s*\(/,
+        /\bSELECT\s+.*FROM\b/i,
+        /\bCREATE\s+TABLE\b/i,
+        /\bfunction\s+\w+\s*\(/,
+        /\breturn\s+[0-9a-zA-Z_\'\"\(\[\{]/
+      ];
+      return patterns.some(p => p.test(text));
+    }
+
+    function extractCleanDomText(container) {
+      if (!container) return '';
+
+      // Priority 1: In docx-preview, user text lives inside section.docx p, td, pre, etc.
+      // We explicitly bypass <style> tags and docx-wrapper container metadata.
+      const contentElements = container.querySelectorAll(
+        'section.docx p, section.docx h1, section.docx h2, section.docx h3, section.docx h4, section.docx h5, section.docx h6, section.docx td, section.docx th, section.docx pre, ' +
+        'article p, article h1, article h2, article h3, article h4, article h5, article h6, article td, article th, article pre'
+      );
+
+      if (contentElements && contentElements.length > 0) {
+        const textLines = [];
+        contentElements.forEach(el => {
+          if (el.closest('style, script, button, nav, svg, .viewer-toast')) return;
+          const t = el.innerText || el.textContent || '';
+          textLines.push(t);
+        });
+        const joined = textLines.join('\n');
+        if (joined.trim()) return joined;
+      }
+
+      // Priority 2: Clone container and remove all non-content tags (style, script, svg, buttons)
+      const clone = container.cloneNode(true);
+      clone.querySelectorAll('style, script, noscript, svg, button, nav, header, footer.docx, .code-header-bar, .viewer-toast').forEach(el => el.remove());
+
+      const innerTxt = clone.innerText;
+      if (innerTxt && innerTxt.trim()) {
+        return innerTxt;
+      }
+
+      const blocks = clone.querySelectorAll('p, div, tr, li, h1, h2, h3, h4, h5, h6, pre');
+      if (blocks.length > 0) {
+        const blockLines = [];
+        blocks.forEach(b => {
+          const s = b.textContent ? b.textContent.trim() : '';
+          if (s) blockLines.push(s);
+        });
+        return blockLines.join('\n');
+      }
+
+      return clone.textContent || '';
+    }
+
+    function extractCodeFromRawText(rawText) {
+      if (!rawText) return null;
+
+      // Filter out any leaked docx preview styling rules
+      const lines = rawText.split(/\r?\n/).filter(l => !l.includes('.docx') && !l.includes('--docx') && !l.includes('section.docx'));
+
+      // 1. Check for markdown code fences ```...```
+      const fenceMatches = [];
+      const fenceRegex = /```(?:[a-zA-Z0-9_-]+)?\r?\n([\s\S]*?)```/g;
+      let match;
+      const joinedClean = lines.join('\n');
+      while ((match = fenceRegex.exec(joinedClean)) !== null) {
+        if (match[1] && match[1].trim()) fenceMatches.push(match[1].trim());
+      }
+      if (fenceMatches.length > 0) {
+        const code = fenceMatches.join('\n\n');
+        return { code, language: detectLanguage(code) };
+      }
+
+      // 2. College lab practical section extraction
+      // Headers introducing code: Input:, Code:, Source Code:, Program:, Java Program:, Implementation:, Script:, Solution:
+      const START_HEADER_REGEX = /^(?:code|source\s*code|program|java\s*program|c\s*program|c\+\+\s*program|python\s*program|python\s*code|implementation|script|input(?:\s*code)?|solution|code\s*snippet)\s*[:\-]?\s*$/i;
+      // Headers terminating code: Output:, Output Screen:, Result:, Conclusion:, Observation:, Viva Questions:, etc.
+      const END_HEADER_REGEX = /^(?:output|output\s*screens?|output\s*screenshots?|result|conclusion|observation|viva(?:\s*questions)?|discussion|screenshots?|screen\s*shots?|terminal\s*output|expected\s*output|actual\s*output|aim|theory|algorithm|practical\s*no|experiment\s*no|assignment\s*no)\s*[:\-]?\s*$/i;
+
+      let inCodeZone = false;
+      let codeZoneLines = [];
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        const trimmed = line.trim();
+
+        // Check for start header (avoid comments that happen to contain the word)
+        if (!inCodeZone && !trimmed.startsWith('//') && !trimmed.startsWith('/*') && !trimmed.startsWith('#') && START_HEADER_REGEX.test(trimmed)) {
+          inCodeZone = true;
+          codeZoneLines = [];
+          continue;
+        }
+
+        // Check for end header
+        if (inCodeZone && !trimmed.startsWith('//') && !trimmed.startsWith('/*') && !trimmed.startsWith('#') && END_HEADER_REGEX.test(trimmed)) {
+          inCodeZone = false;
+          break;
+        }
+
+        if (inCodeZone) {
+          codeZoneLines.push(line);
+        }
+      }
+
+      if (codeZoneLines.length >= 2) {
+        while (codeZoneLines.length > 0 && !codeZoneLines[0].trim()) codeZoneLines.shift();
+        while (codeZoneLines.length > 0 && !codeZoneLines[codeZoneLines.length - 1].trim()) codeZoneLines.pop();
+        const code = codeZoneLines.join('\n');
+        if (code.trim().length > 15) {
+          return { code, language: detectLanguage(code) };
+        }
+      }
+
+      // 3. Scan for contiguous code block starting with strong anchor (e.g. import, #include, class Main, def, int main)
+      let codeStartIdx = -1;
+      let codeEndIdx = -1;
+      for (let i = 0; i < lines.length; i++) {
+        const trimmed = lines[i].trim();
+        if (codeStartIdx === -1) {
+          if (/^(\/\/|\/\*|#include\s*<|import\s+(?:java|[\w\.]+)|from\s+\w+\s+import|using\s+namespace|package\s+|def\s+\w+\s*\(|class\s+\w+|public\s+(?:class|static|interface|void)|int\s+main\s*\(|void\s+main\s*\()/.test(trimmed)) {
+            codeStartIdx = i;
+            codeEndIdx = i;
+          }
+        } else {
+          if (!trimmed.startsWith('//') && !trimmed.startsWith('/*') && !trimmed.startsWith('#') && END_HEADER_REGEX.test(trimmed)) {
+            break;
+          }
+          if (isStrongCodeLine(trimmed) || trimmed === '' || trimmed === '}' || trimmed === '};') {
+            codeEndIdx = i;
+          } else if (trimmed.length > 0 && !isStrongCodeLine(trimmed)) {
+            const nextTrimmed = (lines[i + 1] || '').trim();
+            if (isStrongCodeLine(nextTrimmed)) {
+              codeEndIdx = i;
+            } else {
+              break;
+            }
+          }
+        }
+      }
+
+      if (codeStartIdx !== -1 && (codeEndIdx - codeStartIdx + 1) >= 3) {
+        const candidateLines = lines.slice(codeStartIdx, codeEndIdx + 1);
+        while (candidateLines.length > 0 && !candidateLines[candidateLines.length - 1].trim()) candidateLines.pop();
+        const code = candidateLines.join('\n');
+        return { code, language: detectLanguage(code) };
+      }
+
+      // 4. Whole text is a code file (e.g. uploaded .java, .py, .c, .js)
+      if (hasCodeSyntax(joinedClean)) {
+        return { code: joinedClean.trim(), language: detectLanguage(joinedClean) };
+      }
+
+      return null;
+    }
+
+    function analyzeAndExtractCode(text, docContainer) {
+      let rawText = text;
+      if (!rawText && docContainer) {
+        rawText = extractCleanDomText(docContainer);
+      }
+
+      if (rawText && typeof rawText === 'string') {
+        const extracted = extractCodeFromRawText(rawText);
+        if (extracted && extracted.code && extracted.code.trim()) {
+          currentDocumentCode = extracted.code;
+          currentCodeLanguage = extracted.language || 'Code';
+          updateCopyButtonState(extracted);
+          return extracted;
+        }
+      }
+
+      // If no valid code detected, hide copy button
+      const btn = document.getElementById('btn-copy-code');
+      if (btn) btn.style.display = 'none';
+      currentDocumentCode = null;
+      currentCodeLanguage = 'Code';
+      return null;
+    }
+
+    function updateCopyButtonState(extracted) {
+      const btn = document.getElementById('btn-copy-code');
+      const label = document.getElementById('btn-copy-code-label');
+      if (btn && extracted && extracted.code) {
+        btn.style.display = 'inline-flex';
+        const langName = extracted.language !== 'Code' ? extracted.language : 'Code';
+        if (label) label.textContent = `Copy ${langName}`;
+        const lines = extracted.code.split('\n').length;
+        btn.title = `Analyzed ${lines} lines of ${langName} code. Click to copy directly.`;
+      }
+    }
+
+    async function triggerCopyCode() {
+      if (!currentDocumentCode) {
+        const container = document.getElementById('document-container');
+        analyzeAndExtractCode(null, container);
+      }
+
+      if (!currentDocumentCode || !currentDocumentCode.trim()) {
+        showToast("No programming code detected in this document", "info");
+        return;
+      }
+
+      const textToCopy = currentDocumentCode.trim();
+      const lineCount = textToCopy.split('\n').length;
+      const langName = currentCodeLanguage !== 'Code' ? currentCodeLanguage : 'Code';
+
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(textToCopy);
+        } else {
+          fallbackCopyText(textToCopy);
+        }
+
+        // Visual feedback on buttons
+        const headerBtn = document.getElementById('btn-copy-code');
+        const headerBtnLabel = document.getElementById('btn-copy-code-label');
+        const inlineBtns = document.querySelectorAll('.btn-copy-inline');
+
+        if (headerBtn) {
+          headerBtn.classList.add('copied');
+          if (headerBtnLabel) headerBtnLabel.textContent = '✓ Copied!';
+        }
+        inlineBtns.forEach(b => {
+          b.classList.add('copied');
+          b.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> <span>Copied!</span>`;
+        });
+
+        showToast(`✓ Copied ${lineCount} line${lineCount !== 1 ? 's' : ''} of ${langName} code to clipboard`, "success");
+
+        setTimeout(() => {
+          if (headerBtn) {
+            headerBtn.classList.remove('copied');
+            if (headerBtnLabel) headerBtnLabel.textContent = `Copy ${langName}`;
+          }
+          inlineBtns.forEach(b => {
+            b.classList.remove('copied');
+            b.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg> <span>Copy Code</span>`;
+          });
+        }, 2500);
+
+      } catch (err) {
+        console.error("Copy error:", err);
+        fallbackCopyText(textToCopy);
+      }
+    }
+
+    function fallbackCopyText(text) {
+      const textArea = document.createElement('textarea');
+      textArea.value = text;
+      textArea.style.position = 'fixed';
+      textArea.style.left = '-9999px';
+      textArea.style.top = '0';
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+      try {
+        const successful = document.execCommand('copy');
+        if (successful) {
+          showToast("✓ Code copied to clipboard", "success");
+        } else {
+          showToast("Unable to copy to clipboard", "info");
+        }
+      } catch (err) {
+        showToast("Unable to copy to clipboard", "info");
+      }
+      document.body.removeChild(textArea);
+    }
+
+    function showError(title, desc, actionUrl, actionText) {
       document.getElementById('loading-state').style.display = 'none';
       document.getElementById('unsupported-state').style.display = 'none';
       document.getElementById('document-container').style.display = 'none';
 
       document.getElementById('error-title').textContent = title;
       document.getElementById('error-desc').textContent = desc;
-      document.getElementById('error-download-btn').style.display = 'inline-flex';
+
+      const btn = document.getElementById('error-download-btn');
+      if (actionUrl && actionText) {
+        btn.href = actionUrl;
+        btn.textContent = actionText;
+        btn.removeAttribute('download');
+        btn.style.display = 'inline-flex';
+      } else if (btn.getAttribute('href') && btn.getAttribute('href') !== '#') {
+        btn.style.display = 'inline-flex';
+      } else {
+        btn.style.display = 'none';
+      }
+
       document.getElementById('error-state').style.display = 'flex';
     }
 
