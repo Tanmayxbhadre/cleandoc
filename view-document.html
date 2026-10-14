@@ -463,19 +463,25 @@
         token = getParam('token');
       }
 
+      if (token) {
+        try {
+          localStorage.setItem('cleanDocToken', token);
+        } catch (e) {}
+      }
+
       if (!fileId) {
         showError("Invalid Document", "No document ID was provided in the URL.");
         return;
       }
 
       if (!token) {
-        showError("Authentication Required", "Please log into CleanDoc to view this document.");
+        showError("Authentication Required", "Please log into CleanDoc to view this document.", "/login.html", "Log In to CleanDoc");
         return;
       }
 
       try {
         // 1. Fetch file metadata
-        const metaRes = await fetch(`/api/dropbox/files/${encodeURIComponent(fileId)}`, {
+        const metaRes = await fetch(`/api/dropbox/files/${encodeURIComponent(fileId)}?token=${encodeURIComponent(token)}`, {
           headers: {
             'Authorization': `Bearer ${token}`
           }
@@ -483,11 +489,15 @@
 
         if (!metaRes.ok) {
           if (metaRes.status === 401) {
-            showError("Access Denied", "Your session has expired. Please log in again.");
+            showError("Access Denied", "Your session has expired. Please log in again.", "/login.html", "Log In Again");
+            return;
+          }
+          if (metaRes.status === 403) {
+            showError("Access Denied", "You do not have permission to access this document.", "/dashboard.html", "Go to Dashboard");
             return;
           }
           if (metaRes.status === 404) {
-            showError("Document Not Found", "The requested document could not be found or has been removed.");
+            showError("Document Not Found", "The requested document could not be found or has been removed.", "/dashboard.html", "Go to Dashboard");
             return;
           }
           throw new Error(`Failed to load document metadata (HTTP ${metaRes.status})`);
@@ -600,14 +610,26 @@
       `;
     }
 
-    function showError(title, desc) {
+    function showError(title, desc, actionUrl, actionText) {
       document.getElementById('loading-state').style.display = 'none';
       document.getElementById('unsupported-state').style.display = 'none';
       document.getElementById('document-container').style.display = 'none';
 
       document.getElementById('error-title').textContent = title;
       document.getElementById('error-desc').textContent = desc;
-      document.getElementById('error-download-btn').style.display = 'inline-flex';
+
+      const btn = document.getElementById('error-download-btn');
+      if (actionUrl && actionText) {
+        btn.href = actionUrl;
+        btn.textContent = actionText;
+        btn.removeAttribute('download');
+        btn.style.display = 'inline-flex';
+      } else if (btn.getAttribute('href') && btn.getAttribute('href') !== '#') {
+        btn.style.display = 'inline-flex';
+      } else {
+        btn.style.display = 'none';
+      }
+
       document.getElementById('error-state').style.display = 'flex';
     }
 

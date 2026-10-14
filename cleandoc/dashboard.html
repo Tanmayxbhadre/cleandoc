@@ -720,33 +720,60 @@
 
     .dash-search-box {
       position: relative;
-      display: flex;
+      display: inline-flex;
       align-items: center;
+      height: 40px;
+      padding: 0 0.85rem 0 2.25rem;
+      border-radius: 10px;
+      background: var(--bg2, #ffffff);
+      border: 1px solid var(--border2, #cbd9ce);
+      transition: all 0.15s ease;
+      box-shadow: 0 1px 2px rgba(24, 50, 47, 0.04);
+      box-sizing: border-box;
+    }
+
+    .dash-search-box:focus-within {
+      border-color: var(--indigo, #2d6658);
+      box-shadow: 0 0 0 3px rgba(45, 102, 88, 0.12);
     }
 
     .dash-search-box svg {
       position: absolute;
-      left: 10px;
-      color: var(--muted);
+      left: 0.85rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted, #60716d);
       pointer-events: none;
+      flex-shrink: 0;
     }
 
-    .dash-search-box input {
-      background: var(--bg2);
-      border: 1px solid var(--border2);
-      border-radius: 8px;
-      color: var(--text);
-      font-size: 0.85rem;
-      padding: 0.45rem 0.75rem 0.45rem 2rem;
-      width: 220px;
-      transition: border-color 0.15s, width 0.2s, box-shadow 0.15s;
+    .dash-search-box input,
+    #dash-filter-input {
+      width: 220px !important;
+      min-height: unset !important;
+      height: 100% !important;
+      border: none !important;
+      outline: none !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+      padding: 0 !important;
+      font-size: 0.85rem !important;
+      color: var(--text, #18322f) !important;
+      font-family: inherit !important;
+      line-height: normal !important;
     }
 
-    .dash-search-box input:focus {
-      outline: none;
-      border-color: #7c7cf8;
-      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
-      width: 260px;
+    .dash-search-box input:focus,
+    #dash-filter-input:focus {
+      outline: none !important;
+      box-shadow: none !important;
+      border: none !important;
+    }
+
+    .dash-search-box input::placeholder,
+    #dash-filter-input::placeholder {
+      color: #8b9d97 !important;
     }
 
     .btn-new-section {

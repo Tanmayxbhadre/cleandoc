@@ -305,6 +305,21 @@ input, select, textarea, .form-input, .form-control {
   transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
 }
 
+/* Embedded inputs inside custom search or inline tool wrappers */
+.dash-search-box input,
+#dash-filter-input,
+.rename-input-wrap input,
+.rename-base-input {
+  width: auto !important;
+  min-height: unset !important;
+  height: 100% !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+}
+
 input::placeholder, textarea::placeholder {
   color: #8b9d97 !important;
 }

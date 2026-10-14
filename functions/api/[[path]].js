@@ -782,17 +782,67 @@ export async function onRequest(context) {
       });
     }
 
+    /* ── GET /api/dropbox/files/:id/view (Preview document) ────────── */
     if (pathname.startsWith("/api/dropbox/files/") && pathname.endsWith("/view") && method === "GET") {
-      const fileId = pathname.replace("/api/dropbox/files/", "").replace("/view", "").trim();
-      const res = await fetch(`${supabaseUrl}/rest/v1/uploaded_documents?id=eq.${fileId}&select=*`, {
+      const user = await getAuthenticatedUser(request, env);
+      if (!user) return errorResponse("Unauthorized", 401);
+
+      const fileId = decodeURIComponent(pathname.replace("/api/dropbox/files/", "").replace(/\/view$/, "").trim());
+      if (!fileId) return errorResponse("File ID required", 400);
+
+      const res = await fetch(`${supabaseUrl}/rest/v1/uploaded_documents?id=eq.${encodeURIComponent(fileId)}&select=*`, {
         headers: { "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}` }
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => null);
       const doc = Array.isArray(data) ? data[0] : data;
       if (!doc || !doc.storage_path) return errorResponse("File not found", 404);
 
-      // Fetch signed URL or public URL from Supabase Storage
-      const storageRes = await fetch(`${supabaseUrl}/storage/v1/object/sign/${SUPABASE_BUCKET}/${doc.storage_path}`, {
+      if (doc.user_id && user.id && String(doc.user_id) !== String(user.id)) {
+        return errorResponse("Access denied", 403);
+      }
+
+      const bucket = env?.SUPABASE_BUCKET || SUPABASE_BUCKET;
+      const ext = getFileExtension(doc.original_name || doc.display_name || "");
+      let contentType = doc.mime_type || "application/octet-stream";
+      if (ext === ".pdf") contentType = "application/pdf";
+      else if (ext === ".docx") contentType = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+      else if (ext === ".doc") contentType = "application/msword";
+      else if (ext === ".png") contentType = "image/png";
+      else if (ext === ".jpg" || ext === ".jpeg") contentType = "image/jpeg";
+      else if (ext === ".webp") contentType = "image/webp";
+      else if (ext === ".gif") contentType = "image/gif";
+      else if ([".txt", ".c", ".cpp", ".h", ".hpp", ".java", ".py", ".js", ".html", ".css", ".json", ".md"].includes(ext)) {
+        contentType = "text/plain; charset=utf-8";
+      }
+
+      const safeFilename = encodeURIComponent(doc.display_name || doc.original_name || "document");
+
+      // Attempt direct download stream from Supabase Storage for seamless same-origin preview
+      try {
+        const storageFetchRes = await fetch(`${supabaseUrl}/storage/v1/object/${bucket}/${doc.storage_path}`, {
+          headers: {
+            "apikey": supabaseKey,
+            "Authorization": `Bearer ${supabaseKey}`
+          }
+        });
+
+        if (storageFetchRes.ok) {
+          return new Response(storageFetchRes.body, {
+            status: 200,
+            headers: {
+              ...CORS_HEADERS,
+              "Content-Type": contentType,
+              "Content-Disposition": `inline; filename="${safeFilename}"; filename*=UTF-8''${safeFilename}`,
+              "Cache-Control": "private, max-age=3600"
+            }
+          });
+        }
+      } catch (streamErr) {
+        console.error("Direct storage stream error:", streamErr);
+      }
+
+      // Fallback: Generate signed URL from Supabase Storage
+      const storageRes = await fetch(`${supabaseUrl}/storage/v1/object/sign/${bucket}/${doc.storage_path}`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -801,25 +851,70 @@ export async function onRequest(context) {
         },
         body: JSON.stringify({ expiresIn: 3600 })
       });
-      const storageData = await storageRes.json();
-      const signedUrl = storageData?.signedURL ? `${supabaseUrl}/storage/v1${storageData.signedURL}` : null;
-
-      if (signedUrl) {
+      const storageData = await storageRes.json().catch(() => ({}));
+      const signedPath = storageData?.signedURL || storageData?.signedUrl || storageData?.url;
+      if (signedPath) {
+        let signedUrl = signedPath;
+        if (!signedPath.startsWith("http://") && !signedPath.startsWith("https://")) {
+          if (signedPath.startsWith("/storage/v1")) {
+            signedUrl = `${supabaseUrl}${signedPath}`;
+          } else {
+            signedUrl = `${supabaseUrl}/storage/v1${signedPath.startsWith("/") ? "" : "/"}${signedPath}`;
+          }
+        }
         return Response.redirect(signedUrl, 302);
       }
       return errorResponse("Unable to generate preview link", 500);
     }
 
+    /* ── GET /api/dropbox/files/:id/download (Download document) ──── */
     if (pathname.startsWith("/api/dropbox/files/") && pathname.endsWith("/download") && method === "GET") {
-      const fileId = pathname.replace("/api/dropbox/files/", "").replace("/download", "").trim();
-      const res = await fetch(`${supabaseUrl}/rest/v1/uploaded_documents?id=eq.${fileId}&select=*`, {
+      const user = await getAuthenticatedUser(request, env);
+      if (!user) return errorResponse("Unauthorized", 401);
+
+      const fileId = decodeURIComponent(pathname.replace("/api/dropbox/files/", "").replace(/\/download$/, "").trim());
+      if (!fileId) return errorResponse("File ID required", 400);
+
+      const res = await fetch(`${supabaseUrl}/rest/v1/uploaded_documents?id=eq.${encodeURIComponent(fileId)}&select=*`, {
         headers: { "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}` }
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => null);
       const doc = Array.isArray(data) ? data[0] : data;
       if (!doc || !doc.storage_path) return errorResponse("File not found", 404);
 
-      const storageRes = await fetch(`${supabaseUrl}/storage/v1/object/sign/${SUPABASE_BUCKET}/${doc.storage_path}`, {
+      if (doc.user_id && user.id && String(doc.user_id) !== String(user.id)) {
+        return errorResponse("Access denied", 403);
+      }
+
+      const bucket = env?.SUPABASE_BUCKET || SUPABASE_BUCKET;
+      const safeFilename = encodeURIComponent(doc.display_name || doc.original_name || "download");
+      let contentType = doc.mime_type || "application/octet-stream";
+
+      try {
+        const storageFetchRes = await fetch(`${supabaseUrl}/storage/v1/object/${bucket}/${doc.storage_path}`, {
+          headers: {
+            "apikey": supabaseKey,
+            "Authorization": `Bearer ${supabaseKey}`
+          }
+        });
+
+        if (storageFetchRes.ok) {
+          return new Response(storageFetchRes.body, {
+            status: 200,
+            headers: {
+              ...CORS_HEADERS,
+              "Content-Type": contentType,
+              "Content-Disposition": `attachment; filename="${safeFilename}"; filename*=UTF-8''${safeFilename}`,
+              "Cache-Control": "private, max-age=3600"
+            }
+          });
+        }
+      } catch (dlErr) {
+        console.error("Direct storage download error:", dlErr);
+      }
+
+      // Fallback: Generate signed URL
+      const storageRes = await fetch(`${supabaseUrl}/storage/v1/object/sign/${bucket}/${doc.storage_path}`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -828,29 +923,76 @@ export async function onRequest(context) {
         },
         body: JSON.stringify({ expiresIn: 3600 })
       });
-      const storageData = await storageRes.json();
-      const signedUrl = storageData?.signedURL ? `${supabaseUrl}/storage/v1${storageData.signedURL}` : null;
-
-      if (signedUrl) {
+      const storageData = await storageRes.json().catch(() => ({}));
+      const signedPath = storageData?.signedURL || storageData?.signedUrl || storageData?.url;
+      if (signedPath) {
+        let signedUrl = signedPath;
+        if (!signedPath.startsWith("http://") && !signedPath.startsWith("https://")) {
+          if (signedPath.startsWith("/storage/v1")) {
+            signedUrl = `${supabaseUrl}${signedPath}`;
+          } else {
+            signedUrl = `${supabaseUrl}/storage/v1${signedPath.startsWith("/") ? "" : "/"}${signedPath}`;
+          }
+        }
         return Response.redirect(signedUrl, 302);
       }
       return errorResponse("Unable to generate download link", 500);
+    }
+
+    /* ── GET /api/dropbox/files/:id (Fetch document metadata) ─────── */
+    if (pathname.startsWith("/api/dropbox/files/") && method === "GET") {
+      const user = await getAuthenticatedUser(request, env);
+      if (!user) return errorResponse("Unauthorized", 401);
+
+      const fileId = decodeURIComponent(pathname.replace("/api/dropbox/files/", "").trim());
+      if (!fileId) return errorResponse("File ID required", 400);
+
+      const res = await fetch(`${supabaseUrl}/rest/v1/uploaded_documents?id=eq.${encodeURIComponent(fileId)}&select=*`, {
+        headers: { "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}` }
+      });
+      const data = await res.json().catch(() => null);
+      const doc = Array.isArray(data) ? data[0] : data;
+      if (!doc || !doc.id) return errorResponse("File not found", 404);
+
+      if (doc.user_id && user.id && String(doc.user_id) !== String(user.id)) {
+        return errorResponse("Access denied", 403);
+      }
+
+      const safeFileType = doc.file_type || detectFileType(doc.original_name || doc.display_name || "");
+      return jsonResponse({
+        status: "success",
+        file: {
+          id: String(doc.id),
+          _id: String(doc.id),
+          userId: String(doc.user_id),
+          originalName: doc.original_name,
+          displayName: doc.display_name || doc.original_name,
+          sectionId: doc.section_id ? String(doc.section_id) : null,
+          sectionName: doc.section_name || "Unsorted",
+          fileType: safeFileType,
+          fileSize: Number(doc.file_size || 0),
+          uploadedAt: doc.created_at || new Date().toISOString(),
+          viewUrl: `/api/dropbox/files/${doc.id}/view`,
+          downloadUrl: `/api/dropbox/files/${doc.id}/download`
+        }
+      });
     }
 
     if (pathname.startsWith("/api/dropbox/files/") && method === "DELETE") {
       const user = await getAuthenticatedUser(request, env);
       if (!user) return errorResponse("Unauthorized", 401);
 
-      const fileId = pathname.replace("/api/dropbox/files/", "").trim();
+      const fileId = decodeURIComponent(pathname.replace("/api/dropbox/files/", "").trim());
+      const bucket = env?.SUPABASE_BUCKET || SUPABASE_BUCKET;
       // Get document storage path
-      const res = await fetch(`${supabaseUrl}/rest/v1/uploaded_documents?id=eq.${fileId}&user_id=eq.${user.id}`, {
+      const res = await fetch(`${supabaseUrl}/rest/v1/uploaded_documents?id=eq.${encodeURIComponent(fileId)}&user_id=eq.${user.id}`, {
         headers: { "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}` }
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => null);
       const doc = Array.isArray(data) ? data[0] : data;
 
       if (doc && doc.storage_path) {
-        await fetch(`${supabaseUrl}/storage/v1/object/${SUPABASE_BUCKET}`, {
+        await fetch(`${supabaseUrl}/storage/v1/object/${bucket}`, {
           method: "DELETE",
           headers: {
             "Content-Type": "application/json",
@@ -861,7 +1003,7 @@ export async function onRequest(context) {
         }).catch(() => {});
       }
 
-      await fetch(`${supabaseUrl}/rest/v1/uploaded_documents?id=eq.${fileId}&user_id=eq.${user.id}`, {
+      await fetch(`${supabaseUrl}/rest/v1/uploaded_documents?id=eq.${encodeURIComponent(fileId)}&user_id=eq.${user.id}`, {
         method: "DELETE",
         headers: { "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}` }
       });
@@ -873,7 +1015,7 @@ export async function onRequest(context) {
       const user = await getAuthenticatedUser(request, env);
       if (!user) return errorResponse("Unauthorized", 401);
 
-      const fileId = pathname.replace("/api/dropbox/files/", "").trim();
+      const fileId = decodeURIComponent(pathname.replace("/api/dropbox/files/", "").trim());
       const body = await request.json().catch(() => ({}));
 
       const updateData = {};
@@ -881,7 +1023,7 @@ export async function onRequest(context) {
       if (body.sectionId !== undefined) updateData.section_id = body.sectionId || null;
       if (body.sectionName) updateData.section_name = String(body.sectionName).trim();
 
-      const res = await fetch(`${supabaseUrl}/rest/v1/uploaded_documents?id=eq.${fileId}&user_id=eq.${user.id}`, {
+      const res = await fetch(`${supabaseUrl}/rest/v1/uploaded_documents?id=eq.${encodeURIComponent(fileId)}&user_id=eq.${user.id}`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
@@ -892,7 +1034,7 @@ export async function onRequest(context) {
         body: JSON.stringify(updateData)
       });
 
-      const updated = await res.json();
+      const updated = await res.json().catch(() => null);
       return jsonResponse({ status: "success", file: updated });
     }
 
