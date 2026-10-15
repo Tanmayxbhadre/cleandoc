@@ -214,6 +214,109 @@ async function verifyRazorpaySignature(orderId, paymentId, signature, secret) {
   }
 }
 
+async function ensureUserInPublicUsers(user, supabaseUrl, supabaseKey) {
+  if (!user || !user.id) return null;
+  try {
+    const res = await fetch(`${supabaseUrl}/rest/v1/users?id=eq.${encodeURIComponent(user.id)}&select=id,plan,subscription_status,subscription_end,document_limit`, {
+      headers: { "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}` }
+    });
+    const users = await res.json().catch(() => []);
+    if (Array.isArray(users) && users.length > 0) {
+      return users[0];
+    }
+
+    // Insert user into public.users so foreign key constraints on uploaded_documents/sections never fail
+    const insertRes = await fetch(`${supabaseUrl}/rest/v1/users`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": supabaseKey,
+        "Authorization": `Bearer ${supabaseKey}`,
+        "Prefer": "return=representation"
+      },
+      body: JSON.stringify({
+        id: user.id,
+        name: user.name || "User",
+        email: user.email || "",
+        password: "SUPABASE_AUTH_MANAGED",
+        plan: "free",
+        subscription_status: "inactive",
+        document_limit: 15
+      })
+    });
+    const inserted = await insertRes.json().catch(() => null);
+    return Array.isArray(inserted) ? inserted[0] : inserted;
+  } catch (err) {
+    console.error("ensureUserInPublicUsers error:", err);
+    return null;
+  }
+}
+
+async function getUserQuotaInfo(userId, supabaseUrl, supabaseKey) {
+  // 1. Fetch user record
+  const userRes = await fetch(`${supabaseUrl}/rest/v1/users?id=eq.${encodeURIComponent(userId)}&select=plan,subscription_status,subscription_start,subscription_end,document_limit`, {
+    headers: { "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}` }
+  });
+  const userDataArr = await userRes.json().catch(() => []);
+  const userRecord = Array.isArray(userDataArr) ? userDataArr[0] : null;
+
+  // 2. Fetch latest subscription record
+  const subRes = await fetch(`${supabaseUrl}/rest/v1/subscriptions?user_id=eq.${encodeURIComponent(userId)}&order=created_at.desc&limit=1`, {
+    headers: { "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}` }
+  });
+  const subDataArr = await subRes.json().catch(() => []);
+  const latestSub = Array.isArray(subDataArr) ? subDataArr[0] : null;
+
+  let planId = "free";
+  let status = userRecord?.subscription_status || "inactive";
+  let subscriptionEnd = userRecord?.subscription_end || null;
+  let subscriptionStart = userRecord?.subscription_start || null;
+
+  if (latestSub) {
+    planId = latestSub.plan || "pro";
+    status = latestSub.status || "active";
+    subscriptionEnd = latestSub.expires_at || subscriptionEnd;
+    subscriptionStart = latestSub.started_at || subscriptionStart;
+  } else if (userRecord?.plan) {
+    planId = userRecord.plan.toLowerCase();
+  }
+
+  // Grace period check (5 days)
+  const GRACE_PERIOD_DAYS = 5;
+  const now = new Date();
+  if (subscriptionEnd && planId !== "free" && planId !== "pro_lifetime") {
+    const endDate = new Date(subscriptionEnd);
+    if (now > endDate) {
+      const daysPassed = Math.floor((now - endDate) / (1000 * 60 * 60 * 24));
+      if (daysPassed < GRACE_PERIOD_DAYS) {
+        status = "grace_period";
+      } else {
+        planId = "free";
+        status = "expired";
+      }
+    }
+  }
+
+  const isPro = (planId.startsWith("pro") || planId === "pro") &&
+    (status === "active" || status === "grace_period" || status === "cancelled");
+  const docLimit = isPro ? 50 : (userRecord?.document_limit || 15);
+
+  // 3. Exact count of current documents
+  const countRes = await fetch(`${supabaseUrl}/rest/v1/uploaded_documents?user_id=eq.${encodeURIComponent(userId)}&select=id`, {
+    headers: { "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}`, "Prefer": "count=exact" }
+  });
+  const countHeader = countRes.headers.get("content-range") || "";
+  let existingCount = 0;
+  if (countHeader.includes("/")) {
+    existingCount = parseInt(countHeader.split("/")[1], 10) || 0;
+  } else {
+    const items = await countRes.json().catch(() => []);
+    existingCount = Array.isArray(items) ? items.length : 0;
+  }
+
+  return { planId, isPro, docLimit, existingCount };
+}
+
 async function getAuthenticatedUser(request, env) {
   const authHeader = request.headers.get("Authorization") || "";
   let token = "";
@@ -239,9 +342,13 @@ async function getAuthenticatedUser(request, env) {
 
     if (!res.ok) return null;
     const user = await res.json();
+    const name = extractName(user);
+    // Ensure user row exists in public.users to satisfy database foreign keys
+    await ensureUserInPublicUsers({ id: user.id, name, email: user.email || "" }, supabaseUrl, supabaseKey);
+
     return {
       id: user.id,
-      name: extractName(user),
+      name,
       email: user.email || "",
       token
     };
@@ -1369,7 +1476,7 @@ export async function onRequest(context) {
       });
     }
 
-    /* ── 16. POST /api/dropbox/upload ────────────────────────────── */
+    /* ── 16. POST /api/dropbox/upload (Global Auto-sort) ───────── */
     if (pathname === "/api/dropbox/upload" && method === "POST") {
       const user = await getAuthenticatedUser(request, env);
       if (!user) return errorResponse("Unauthorized", 401);
@@ -1386,38 +1493,14 @@ export async function onRequest(context) {
         return errorResponse("Please choose at least one file", 400);
       }
 
-      // Quota check: count existing docs
-      const countRes = await fetch(`${supabaseUrl}/rest/v1/uploaded_documents?user_id=eq.${user.id}&select=id`, {
-        headers: { "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}`, "Prefer": "count=exact" }
-      });
-      const countHeader = countRes.headers.get("content-range") || "";
-      let existingCount = 0;
-      if (countHeader.includes("/")) {
-        existingCount = parseInt(countHeader.split("/")[1], 10) || 0;
-      } else {
-        const items = await countRes.json().catch(() => []);
-        existingCount = Array.isArray(items) ? items.length : 0;
-      }
-
-      // Get user plan to determine limit
-      const userRes2 = await fetch(`${supabaseUrl}/rest/v1/users?id=eq.${user.id}&select=plan,subscription_status,subscription_end`, {
-        headers: { "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}` }
-      });
-      const userDataArr2 = await userRes2.json().catch(() => []);
-      const userRecord2 = Array.isArray(userDataArr2) ? userDataArr2[0] : null;
-      const userPlanId = userRecord2?.plan || "free";
-      const userStatus = userRecord2?.subscription_status || "inactive";
-      const userSubEnd = userRecord2?.subscription_end ? new Date(userRecord2.subscription_end) : null;
-      const isPro2 = (userPlanId.startsWith("pro") || userPlanId === "pro") &&
-        (userStatus === "active" || userStatus === "cancelled") &&
-        (!userSubEnd || new Date() <= userSubEnd || (new Date() - userSubEnd) / 86400000 < 5);
-      const docLimit = isPro2 ? 50 : 15;
+      // Quota check with user subscription state
+      const { isPro, docLimit, existingCount } = await getUserQuotaInfo(user.id, supabaseUrl, supabaseKey);
 
       if (existingCount + fileEntries.length > docLimit) {
         return jsonResponse({
           status: "error",
           code: "DOCUMENT_LIMIT_EXCEEDED",
-          message: isPro2
+          message: isPro
             ? `You've reached your maximum limit of ${docLimit} documents.`
             : `You've reached the Free plan limit of 15 documents. Upgrade to CleanDoc Pro to upload up to 50 documents.`
         }, 403);
@@ -1429,11 +1512,12 @@ export async function onRequest(context) {
       });
       const userSections = await sectionsRes.json().catch(() => []);
 
+      const bucketName = env?.SUPABASE_BUCKET || SUPABASE_BUCKET;
       const uploadedDocs = [];
       const errors = [];
 
       for (const fileEntry of fileEntries) {
-        if (!(fileEntry instanceof File)) continue;
+        if (!fileEntry || typeof fileEntry !== "object" || typeof fileEntry.arrayBuffer !== "function") continue;
 
         const filename = fileEntry.name || "upload";
         const ext = getFileExtension(filename);
@@ -1456,7 +1540,7 @@ export async function onRequest(context) {
         const fileBuffer = await fileEntry.arrayBuffer();
 
         const storageUploadRes = await fetch(
-          `${supabaseUrl}/storage/v1/object/${SUPABASE_BUCKET}/${storagePath}`,
+          `${supabaseUrl}/storage/v1/object/${bucketName}/${storagePath}`,
           {
             method: "POST",
             headers: {
@@ -1505,7 +1589,8 @@ export async function onRequest(context) {
         const doc = Array.isArray(insertData) ? insertData[0] : insertData;
 
         if (!insertRes.ok || !doc) {
-          errors.push(`${filename}: database insert failed`);
+          const errMsg = (insertData && (insertData.message || insertData.error)) || "database insert failed";
+          errors.push(`${filename}: ${errMsg}`);
           continue;
         }
 
@@ -1532,6 +1617,156 @@ export async function onRequest(context) {
       return jsonResponse({
         status: "success",
         message: `${uploadedDocs.length} file${uploadedDocs.length === 1 ? "" : "s"} uploaded`,
+        files: uploadedDocs,
+        errors: errors.length > 0 ? errors : undefined
+      }, 201);
+    }
+
+    /* ── 16b. POST /api/dropbox/section-upload/:sectionId ────────────── */
+    if (pathname.startsWith("/api/dropbox/section-upload/") && method === "POST") {
+      const user = await getAuthenticatedUser(request, env);
+      if (!user) return errorResponse("Unauthorized", 401);
+
+      const rawSectionId = pathname.slice("/api/dropbox/section-upload/".length).trim();
+      let targetSectionId = null;
+      let targetSectionName = "Unsorted";
+
+      if (rawSectionId && rawSectionId !== "unsorted") {
+        const secRes = await fetch(`${supabaseUrl}/rest/v1/sections?id=eq.${encodeURIComponent(rawSectionId)}&user_id=eq.${encodeURIComponent(user.id)}&select=id,name`, {
+          headers: { "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}` }
+        });
+        const secData = await secRes.json().catch(() => []);
+        const foundSec = Array.isArray(secData) ? secData[0] : null;
+        if (foundSec) {
+          targetSectionId = String(foundSec.id);
+          targetSectionName = foundSec.name;
+        }
+      }
+
+      let formData;
+      try {
+        formData = await request.formData();
+      } catch (e) {
+        return errorResponse("Invalid form data", 400);
+      }
+
+      const fileEntries = formData.getAll("files");
+      if (!fileEntries || fileEntries.length === 0) {
+        return errorResponse("Please choose at least one file", 400);
+      }
+
+      const { isPro, docLimit, existingCount } = await getUserQuotaInfo(user.id, supabaseUrl, supabaseKey);
+
+      if (existingCount + fileEntries.length > docLimit) {
+        return jsonResponse({
+          status: "error",
+          code: "DOCUMENT_LIMIT_EXCEEDED",
+          message: isPro
+            ? `You've reached your maximum limit of ${docLimit} documents.`
+            : `You've reached the Free plan limit of 15 documents. Upgrade to CleanDoc Pro to upload up to 50 documents.`
+        }, 403);
+      }
+
+      const bucketName = env?.SUPABASE_BUCKET || SUPABASE_BUCKET;
+      const uploadedDocs = [];
+      const errors = [];
+
+      for (const fileEntry of fileEntries) {
+        if (!fileEntry || typeof fileEntry !== "object" || typeof fileEntry.arrayBuffer !== "function") continue;
+
+        const filename = fileEntry.name || "upload";
+        const ext = getFileExtension(filename);
+
+        if (!ALLOWED_EXTENSIONS.has(ext)) {
+          errors.push(`${filename}: unsupported file type`);
+          continue;
+        }
+
+        if (fileEntry.size > MAX_FILE_SIZE) {
+          errors.push(`${filename}: file too large (max 25 MB)`);
+          continue;
+        }
+
+        const uniqueSuffix = `${Date.now()}-${Math.floor(Math.random() * 1e9)}`;
+        const storedName = `${sanitizeBaseName(filename)}-${uniqueSuffix}${ext}`;
+        const storagePath = `user_${user.id}/${storedName}`;
+
+        const fileBuffer = await fileEntry.arrayBuffer();
+
+        const storageUploadRes = await fetch(
+          `${supabaseUrl}/storage/v1/object/${bucketName}/${storagePath}`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": fileEntry.type || "application/octet-stream",
+              "apikey": supabaseKey,
+              "Authorization": `Bearer ${supabaseKey}`,
+              "x-upsert": "true"
+            },
+            body: fileBuffer
+          }
+        );
+
+        if (!storageUploadRes.ok) {
+          const errData = await storageUploadRes.json().catch(() => ({}));
+          errors.push(`${filename}: storage upload failed — ${errData.message || storageUploadRes.status}`);
+          continue;
+        }
+
+        const insertRes = await fetch(`${supabaseUrl}/rest/v1/uploaded_documents`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": supabaseKey,
+            "Authorization": `Bearer ${supabaseKey}`,
+            "Prefer": "return=representation"
+          },
+          body: JSON.stringify({
+            user_id: user.id,
+            section_id: targetSectionId,
+            section_name: targetSectionName,
+            original_name: filename,
+            display_name: filename,
+            stored_name: storedName,
+            storage_path: storagePath,
+            file_type: detectFileType(filename),
+            mime_type: fileEntry.type || "application/octet-stream",
+            file_size: fileEntry.size
+          })
+        });
+
+        const insertData = await insertRes.json().catch(() => null);
+        const doc = Array.isArray(insertData) ? insertData[0] : insertData;
+
+        if (!insertRes.ok || !doc) {
+          const errMsg = (insertData && (insertData.message || insertData.error)) || "database insert failed";
+          errors.push(`${filename}: ${errMsg}`);
+          continue;
+        }
+
+        uploadedDocs.push({
+          id: String(doc.id),
+          _id: String(doc.id),
+          userId: String(doc.user_id),
+          originalName: doc.original_name,
+          displayName: doc.display_name || doc.original_name,
+          sectionId: doc.section_id ? String(doc.section_id) : null,
+          sectionName: doc.section_name || "Unsorted",
+          fileType: doc.file_type || "other",
+          fileSize: Number(doc.file_size || 0),
+          uploadedAt: doc.created_at || new Date().toISOString(),
+          viewUrl: `/api/dropbox/files/${doc.id}/view`,
+          downloadUrl: `/api/dropbox/files/${doc.id}/download`
+        });
+      }
+
+      if (uploadedDocs.length === 0 && errors.length > 0) {
+        return errorResponse(errors.join("; "), 400);
+      }
+
+      return jsonResponse({
+        status: "success",
+        message: `${uploadedDocs.length} file${uploadedDocs.length === 1 ? "" : "s"} uploaded to ${targetSectionName}`,
         files: uploadedDocs,
         errors: errors.length > 0 ? errors : undefined
       }, 201);

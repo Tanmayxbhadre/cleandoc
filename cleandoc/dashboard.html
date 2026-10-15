@@ -17,6 +17,7 @@
   <title>CleanDoc — Dashboard</title>
   <meta name="robots" content="noindex, nofollow">
   <link rel="canonical" href="https://cleandoc.tech/dashboard">
+  <meta name="theme-color" content="#f7f8f4">
   <meta name="description"
     content="CleanDoc helps students upload, auto-sort, and manage college documents, practicals, notes, assignments and study materials in one place.">
 
@@ -54,6 +55,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/app.css?v=2.3.0">
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <noscript>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
   </noscript>
@@ -68,23 +71,23 @@
     }
 
     :root {
-      --bg: #0d1117;
-      --bg2: #161b22;
-      --bg3: #1c2128;
-      --border: #21262d;
-      --border2: #30363d;
-      --text: #e6edf3;
-      --muted: #8b949e;
-      --indigo: #4f46e5;
-      --indigo-lt: #7c7cf8;
-      --indigo-bg: rgba(79, 70, 229, 0.1);
-      --green: #10b981;
-      --green-bg: rgba(16, 185, 129, 0.1);
-      --red: #ef4444;
-      --red-bg: rgba(239, 68, 68, 0.1);
-      --amber: #f59e0b;
-      --blue: #3b82f6;
-      --purple: #8b5cf6;
+      --bg: #f7f8f4;
+      --bg2: #ffffff;
+      --bg3: #eef3ed;
+      --border: #dfe6df;
+      --border2: #cbd9ce;
+      --text: #18322f;
+      --muted: #60716d;
+      --indigo: #2d6658;
+      --indigo-lt: #4b8b77;
+      --indigo-bg: #e7f1e6;
+      --green: #2d6658;
+      --green-bg: #e7f5ee;
+      --red: #b44c43;
+      --red-bg: #fff0ed;
+      --amber: #9a6818;
+      --blue: #2f6f8f;
+      --purple: #7654a6;
     }
 
     body {
@@ -191,14 +194,14 @@
     .user-profile-btn:hover,
     .user-profile-btn.active {
       background: var(--bg3);
-      border-color: #7c7cf8;
+      border-color: var(--indigo);
     }
 
     .user-avatar {
       width: 26px;
       height: 26px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      background: linear-gradient(135deg, #2d6658, #3b7d6e);
       color: #fff;
       font-size: 0.78rem;
       font-weight: 700;
@@ -206,7 +209,7 @@
       align-items: center;
       justify-content: center;
       text-transform: uppercase;
-      box-shadow: 0 2px 5px rgba(99, 102, 241, 0.3);
+      box-shadow: 0 2px 5px rgba(45, 102, 88, 0.25);
     }
 
     .chevron-icon {
@@ -223,10 +226,10 @@
       top: calc(100% + 8px);
       right: 0;
       width: 240px;
-      background: #131720;
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #ffffff;
+      border: 1px solid var(--border);
       border-radius: 12px;
-      box-shadow: 0 16px 36px -4px rgba(0, 0, 0, 0.6), 0 6px 12px -2px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 16px 36px -4px rgba(35, 65, 55, 0.15), 0 6px 12px -2px rgba(35, 65, 55, 0.08);
       padding: 0.45rem;
       z-index: 1000;
       opacity: 0;
@@ -248,7 +251,7 @@
     .dropdown-user-name {
       font-weight: 600;
       font-size: 0.88rem;
-      color: #fff;
+      color: var(--text);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -265,7 +268,7 @@
 
     .dropdown-divider {
       height: 1px;
-      background: rgba(255, 255, 255, 0.08);
+      background: var(--border);
       margin: 0.35rem 0;
     }
 
@@ -278,7 +281,7 @@
       border-radius: 7px;
       background: transparent;
       border: none;
-      color: #cbd5e1;
+      color: var(--text);
       font-size: 0.82rem;
       font-weight: 500;
       font-family: inherit;
@@ -295,29 +298,29 @@
     }
 
     .dropdown-item:hover {
-      background: rgba(255, 255, 255, 0.06);
-      color: #fff;
+      background: var(--bg3);
+      color: var(--text);
     }
 
     .dropdown-item:hover svg {
-      color: #818cf8;
+      color: var(--indigo);
     }
 
     .dropdown-item.danger {
-      color: #f87171;
+      color: #b43232;
     }
 
     .dropdown-item.danger svg {
-      color: #f87171;
+      color: #b43232;
     }
 
     .dropdown-item.danger:hover {
-      background: rgba(239, 68, 68, 0.12);
-      color: #fca5a5;
+      background: #fdf2f2;
+      color: #991b1b;
     }
 
     .dropdown-item.danger:hover svg {
-      color: #fca5a5;
+      color: #991b1b;
     }
 
     /* ── Change Password Modal Elements ──────────────────── */
@@ -325,9 +328,9 @@
       width: 38px;
       height: 38px;
       border-radius: 10px;
-      background: rgba(99, 102, 241, 0.15);
-      border: 1px solid rgba(99, 102, 241, 0.3);
-      color: #818cf8;
+      background: rgba(45, 102, 88, 0.12);
+      border: 1px solid rgba(45, 102, 88, 0.25);
+      color: #2d6658;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -367,8 +370,8 @@
 
     .cp-input-wrap input:focus {
       outline: none;
-      border-color: #7c7cf8;
-      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+      border-color: #2d6658;
+      box-shadow: 0 0 0 3px rgba(45, 102, 88, 0.15);
     }
 
     .cp-toggle-pw {
@@ -426,8 +429,8 @@
     }
 
     .dropzone-card {
-      background: #0d1117;
-      border: 2px dashed rgba(255, 255, 255, 0.14);
+      background: var(--bg3);
+      border: 2px dashed #aac6b0;
       border-radius: 16px;
       padding: 2.75rem 1.5rem;
       text-align: center;
@@ -438,9 +441,9 @@
 
     .dropzone-card:hover,
     .dropzone-card.drag-active {
-      border-color: #818cf8;
-      background: rgba(99, 102, 241, 0.08);
-      box-shadow: 0 0 25px rgba(99, 102, 241, 0.15);
+      border-color: var(--indigo);
+      background: #e4f0e5;
+      box-shadow: 0 0 25px rgba(45, 102, 88, 0.12);
     }
 
     .dropzone-card input[type="file"] {
@@ -456,35 +459,35 @@
     .dropzone-icon-wrap {
       width: 54px;
       height: 54px;
-      background: rgba(99, 102, 241, 0.16);
-      border: 1px solid rgba(99, 102, 241, 0.32);
+      background: rgba(45, 102, 88, 0.12);
+      border: 1px solid rgba(45, 102, 88, 0.25);
       border-radius: 14px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       margin-bottom: 1.1rem;
-      color: #818cf8;
+      color: #2d6658;
       transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
     }
 
     .dropzone-card:hover .dropzone-icon-wrap,
     .dropzone-card.drag-active .dropzone-icon-wrap {
       transform: scale(1.06) translateY(-2px);
-      background: rgba(99, 102, 241, 0.26);
-      border-color: #818cf8;
+      background: rgba(45, 102, 88, 0.2);
+      border-color: #2d6658;
     }
 
     .dropzone-title {
       font-size: 1.12rem;
       font-weight: 700;
-      color: #ffffff;
+      color: #18322f;
       margin-bottom: 0.45rem;
       letter-spacing: -0.01em;
     }
 
     .dropzone-sub {
       font-size: 0.86rem;
-      color: #94a3b8;
+      color: #60716d;
       margin-bottom: 1.25rem;
       line-height: 1.5;
     }
@@ -497,19 +500,19 @@
     }
 
     .type-pill {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(45, 102, 88, 0.08);
+      border: 1px solid rgba(45, 102, 88, 0.2);
       border-radius: 999px;
       padding: 0.28rem 0.85rem;
       font-size: 0.75rem;
       font-weight: 500;
-      color: #94a3b8;
+      color: #2d6658;
       transition: all 0.15s ease;
     }
 
     .dropzone-card:hover .type-pill {
-      border-color: rgba(255, 255, 255, 0.22);
-      color: #cbd5e1;
+      border-color: rgba(45, 102, 88, 0.35);
+      color: #214e43;
     }
 
     /* ── Floating Toast Notification System ─────────────────── */
@@ -528,13 +531,13 @@
 
     .toast-card {
       pointer-events: auto;
-      background: rgba(22, 27, 34, 0.95);
+      background: rgba(255, 255, 255, 0.98);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--border2);
-      border-radius: 10px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
       padding: 0.75rem 0.95rem;
-      box-shadow: 0 12px 30px -4px rgba(0, 0, 0, 0.6), 0 4px 10px -2px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 16px 40px rgba(35, 65, 55, 0.12), 0 4px 12px rgba(35, 65, 55, 0.06);
       display: flex;
       align-items: center;
       gap: 0.75rem;
@@ -568,23 +571,23 @@
     }
 
     .toast-card.success .toast-icon-box {
-      background: rgba(16, 185, 129, 0.15);
-      color: #34d399;
-      border: 1px solid rgba(16, 185, 129, 0.3);
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid #bcdcc7;
     }
 
     .toast-card.error .toast-icon-box {
-      background: rgba(239, 68, 68, 0.15);
-      color: #f87171;
-      border: 1px solid rgba(239, 68, 68, 0.3);
+      background: var(--red-bg);
+      color: var(--red);
+      border: 1px solid #f1c9c2;
     }
 
     .toast-card.info .toast-icon-box,
     .toast-card.progress .toast-icon-box,
     .toast-card.action .toast-icon-box {
-      background: rgba(99, 102, 241, 0.15);
-      color: #818cf8;
-      border: 1px solid rgba(99, 102, 241, 0.3);
+      background: #eaf3f7;
+      color: var(--blue);
+      border: 1px solid #c6dfea;
     }
 
     .toast-body {
@@ -594,7 +597,7 @@
 
     .toast-message {
       font-size: 0.84rem;
-      font-weight: 500;
+      font-weight: 600;
       color: var(--text);
       line-height: 1.35;
       word-break: break-word;
@@ -607,9 +610,9 @@
     }
 
     .toast-btn-undo {
-      background: rgba(99, 102, 241, 0.2);
-      border: 1px solid rgba(99, 102, 241, 0.5);
-      color: #a5b4fc;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      color: var(--indigo);
       font-family: inherit;
       font-size: 0.76rem;
       font-weight: 700;
@@ -625,9 +628,9 @@
     }
 
     .toast-btn-undo:hover {
-      background: #4f46e5;
+      background: var(--indigo);
       color: #fff;
-      border-color: #6366f1;
+      border-color: var(--indigo);
       transform: translateY(-1px);
     }
 
@@ -654,7 +657,7 @@
       bottom: 0;
       left: 0;
       height: 3px;
-      background: linear-gradient(90deg, #6366f1, #8b5cf6);
+      background: var(--indigo);
       width: 0%;
       transition: width 0.15s ease;
     }
@@ -664,7 +667,7 @@
       bottom: 0;
       left: 0;
       height: 2px;
-      background: rgba(99, 102, 241, 0.7);
+      background: var(--indigo);
       width: 100%;
       animation: toastCountdown linear forwards;
     }
@@ -718,63 +721,7 @@
       flex-wrap: wrap;
     }
 
-    .dash-search-box {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      height: 40px;
-      padding: 0 0.85rem 0 2.25rem;
-      border-radius: 10px;
-      background: var(--bg2, #ffffff);
-      border: 1px solid var(--border2, #cbd9ce);
-      transition: all 0.15s ease;
-      box-shadow: 0 1px 2px rgba(24, 50, 47, 0.04);
-      box-sizing: border-box;
-    }
 
-    .dash-search-box:focus-within {
-      border-color: var(--indigo, #2d6658);
-      box-shadow: 0 0 0 3px rgba(45, 102, 88, 0.12);
-    }
-
-    .dash-search-box svg {
-      position: absolute;
-      left: 0.85rem;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--muted, #60716d);
-      pointer-events: none;
-      flex-shrink: 0;
-    }
-
-    .dash-search-box input,
-    #dash-filter-input {
-      width: 220px !important;
-      min-height: unset !important;
-      height: 100% !important;
-      border: none !important;
-      outline: none !important;
-      background: transparent !important;
-      box-shadow: none !important;
-      border-radius: 0 !important;
-      padding: 0 !important;
-      font-size: 0.85rem !important;
-      color: var(--text, #18322f) !important;
-      font-family: inherit !important;
-      line-height: normal !important;
-    }
-
-    .dash-search-box input:focus,
-    #dash-filter-input:focus {
-      outline: none !important;
-      box-shadow: none !important;
-      border: none !important;
-    }
-
-    .dash-search-box input::placeholder,
-    #dash-filter-input::placeholder {
-      color: #8b9d97 !important;
-    }
 
     .btn-new-section {
       display: inline-flex;
@@ -793,7 +740,7 @@
     }
 
     .btn-new-section:hover {
-      background: #4338ca;
+      background: #214e43;
     }
 
     .btn-new-section:active {
@@ -849,8 +796,8 @@
     }
 
     .form-input:focus {
-      border-color: var(--indigo-lt);
-      outline: 2px solid #7c7cf8;
+      border-color: var(--indigo);
+      outline: 2px solid #df8058;
       outline-offset: 1px;
     }
 
@@ -893,7 +840,7 @@
     }
 
     .btn-primary:hover {
-      background: #4338ca;
+      background: #214e43;
     }
 
     .btn-ghost {
@@ -990,9 +937,9 @@
     }
 
     .alias-chip {
-      background: rgba(99, 102, 241, 0.12);
-      border: 1px solid rgba(99, 102, 241, 0.25);
-      color: #818cf8;
+      background: rgba(45, 102, 88, 0.1);
+      border: 1px solid rgba(45, 102, 88, 0.22);
+      color: #2d6658;
       border-radius: 99px;
       padding: 1px 8px;
       font-size: 0.7rem;
@@ -1055,7 +1002,7 @@
     .mini-dropzone.drag-active {
       border-color: var(--indigo-lt);
       background: var(--indigo-bg);
-      color: #818cf8;
+      color: var(--indigo);
     }
 
     .mini-drop-inner {
@@ -1103,9 +1050,9 @@
     }
 
     @keyframes optimisticPulse {
-      0% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.5); border-color: #7c7cf8; }
-      50% { box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.2); border-color: #7c7cf8; }
-      100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); border-color: var(--border); }
+      0% { box-shadow: 0 0 0 0 rgba(45, 102, 88, 0.5); border-color: #2d6658; }
+      50% { box-shadow: 0 0 0 4px rgba(45, 102, 88, 0.2); border-color: #2d6658; }
+      100% { box-shadow: 0 0 0 0 rgba(45, 102, 88, 0); border-color: var(--border); }
     }
 
     /* ── Section Pagination & Progressive Rendering ──────── */
@@ -1244,8 +1191,8 @@
 
     .btn-rename-trigger:hover,
     .btn-rename-trigger:focus-visible {
-      background: rgba(99, 102, 241, 0.15);
-      color: #818cf8;
+      background: rgba(45, 102, 88, 0.12);
+      color: #2d6658;
       outline: none;
     }
 
@@ -1307,13 +1254,13 @@
 
     .btn-file-view {
       background: transparent;
-      color: #818cf8;
-      border-color: rgba(129, 140, 248, 0.3);
+      color: #2d6658;
+      border-color: rgba(45, 102, 88, 0.3);
     }
 
     .btn-file-view:hover {
-      background: rgba(129, 140, 248, 0.1);
-      border-color: #818cf8;
+      background: rgba(45, 102, 88, 0.08);
+      border-color: #2d6658;
     }
 
     .btn-file-dl {
@@ -1322,7 +1269,7 @@
     }
 
     .btn-file-dl:hover {
-      background: #4338ca;
+      background: #214e43;
     }
 
     .btn-file-move {
@@ -1377,7 +1324,7 @@
       flex: 1;
       min-width: 0;
       background: var(--bg3);
-      border: 1px solid var(--indigo-lt, #6366f1);
+      border: 1px solid var(--indigo);
       border-radius: 6px;
       overflow: hidden;
     }
@@ -1435,7 +1382,7 @@
     }
 
     .move-dropdown select:focus-visible {
-      outline: 2px solid #7c7cf8;
+      outline: 2px solid #df8058;
       outline-offset: 1px;
     }
 
@@ -1908,7 +1855,7 @@
 
     /* ── Focus visibility (keyboard navigation) ─────────── */
     :focus-visible {
-      outline: 2px solid #7c7cf8;
+      outline: 2px solid #df8058;
       outline-offset: 2px;
       border-radius: 4px;
     }
@@ -1920,6 +1867,791 @@
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
       }
+    }
+    /* CleanDoc light dashboard system */
+    :root {
+      --bg: #f7f8f4;
+      --bg2: #ffffff;
+      --bg3: #eef3ed;
+      --border: #dfe6df;
+      --border2: #cbd9ce;
+      --text: #18322f;
+      --muted: #60716d;
+      --indigo: #2d6658;
+      --indigo-lt: #4b8b77;
+      --indigo-bg: #e7f1e6;
+      --green: #2d6658;
+      --green-bg: #e7f5ee;
+      --red: #b44c43;
+      --red-bg: #fff0ed;
+      --amber: #9a6818;
+      --blue: #2f6f8f;
+      --purple: #7654a6;
+    }
+    body { background: var(--bg); color: var(--text); }
+    .page-wrap { max-width: 1080px; margin: 0 auto; padding: 1.5rem 1.25rem 5rem; }
+    .site-header { border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding-bottom: 1.25rem; margin-bottom: 1.5rem; }
+    .brand-title, .sections-title, .dropzone-title, .section-name-text, .file-name, .file-display-name { color: var(--text); }
+    .brand-sub, .user-info, .dropzone-sub, .file-meta, .unsorted-helper-text { color: var(--muted); }
+
+    /* ── Plan Badges ────────────────────────────────────────── */
+    .plan-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      text-transform: capitalize;
+    }
+    .plan-badge-free {
+      background: var(--bg3);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .plan-badge-pro {
+      background: linear-gradient(135deg, #2d6658, #3b8270);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(45, 102, 88, 0.25);
+      border: 1px solid rgba(45, 102, 88, 0.3);
+    }
+
+    /* ── User Profile Button & Dropdown ─────────────────────── */
+    .user-profile-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.45rem 0.85rem 0.45rem 0.5rem;
+      background: var(--bg2);
+      border: 1px solid var(--border2);
+      border-radius: 12px;
+      color: var(--text);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+      box-shadow: 0 1px 4px rgba(35, 65, 55, 0.03);
+    }
+    .user-profile-btn:hover, .user-profile-btn.active {
+      background: var(--bg3);
+      border-color: var(--indigo);
+      box-shadow: 0 2px 8px rgba(45, 102, 88, 0.08);
+    }
+    .user-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--indigo);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .user-dropdown-menu {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 18px 40px rgba(35, 65, 55, 0.12);
+      padding: 0.5rem;
+      min-width: 230px;
+    }
+    .dropdown-user-name { color: var(--text); font-weight: 700; }
+    .dropdown-divider { background: var(--border); margin: 0.4rem 0; }
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.6rem 0.85rem;
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: all 0.12s ease;
+    }
+    .dropdown-item:hover { background: var(--bg3); color: var(--indigo); }
+    .dropdown-item.danger { color: var(--red); }
+    .dropdown-item.danger:hover { background: var(--red-bg); color: var(--red); }
+
+    /* ── Document Storage & Quota Widget ────────────────────── */
+    .storage-widget {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.15rem 1.4rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 4px 16px rgba(35, 65, 55, 0.04);
+      transition: border-color 0.15s ease;
+    }
+    .storage-widget-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0.65rem;
+    }
+    .storage-widget-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+    .storage-widget-values {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .storage-bar-track {
+      width: 100%;
+      height: 8px;
+      background: var(--bg3);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+    .storage-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #2d6658, #489b83);
+      border-radius: 999px;
+      transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .storage-bar-fill.warn {
+      background: linear-gradient(90deg, #d97706, #f59e0b);
+    }
+    .storage-bar-fill.danger {
+      background: linear-gradient(90deg, #b44c43, #ef4444);
+    }
+    .storage-widget-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-top: 0.65rem;
+      font-size: 0.8rem;
+    }
+    .storage-doc-count {
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .storage-upgrade-link {
+      color: var(--indigo);
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      transition: color 0.15s ease, transform 0.15s ease;
+    }
+    .storage-upgrade-link:hover {
+      color: #214e43;
+      text-decoration: underline;
+      transform: translateX(2px);
+    }
+
+    /* ── Global Dropzone ────────────────────────────────────── */
+    .global-dropzone-wrap {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.25rem 1.4rem;
+      margin-bottom: 1.75rem;
+      box-shadow: 0 4px 16px rgba(35, 65, 55, 0.04);
+    }
+    .section-heading {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--indigo);
+      margin-bottom: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .dropzone-card {
+      background: var(--bg3);
+      border: 2px dashed #aac6b0;
+      border-radius: 14px;
+      padding: 1.85rem 1.25rem;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .dropzone-card:hover, .dropzone-card.drag-active {
+      background: #e4f0e5;
+      border-color: var(--indigo);
+      box-shadow: 0 0 20px rgba(45, 102, 88, 0.1);
+    }
+    .dropzone-icon-wrap {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      margin: 0 auto 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--indigo-bg);
+      border: 1px solid #c7dfc9;
+      color: var(--indigo);
+      transition: transform 0.2s ease;
+    }
+    .dropzone-card:hover .dropzone-icon-wrap {
+      transform: scale(1.06);
+    }
+    .dropzone-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+    .dropzone-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 0.85rem;
+    }
+    .supported-types {
+      display: flex;
+      justify-content: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+    .type-pill {
+      padding: 0.22rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: var(--indigo-bg);
+      color: var(--indigo);
+      border: 1px solid #c7dfc9;
+      transition: all 0.15s ease;
+    }
+    .type-pill:hover {
+      background: #d8ebd7;
+      transform: translateY(-1px);
+    }
+
+    /* ── Sections Toolbar ───────────────────────────────────── */
+    .sections-toolbar {
+      margin-top: 1.75rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .sections-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+    .sections-toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .dash-search-box {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      height: 40px;
+      padding: 0 0.85rem 0 2.25rem;
+      border-radius: 10px;
+      background: var(--bg2, #ffffff);
+      border: 1px solid var(--border2, #cbd9ce);
+      transition: all 0.15s ease;
+      box-shadow: 0 1px 2px rgba(24, 50, 47, 0.04);
+      box-sizing: border-box;
+    }
+    .dash-search-box:focus-within {
+      border-color: var(--indigo, #2d6658);
+      box-shadow: 0 0 0 3px rgba(45, 102, 88, 0.12);
+    }
+    .dash-search-box svg {
+      position: absolute;
+      left: 0.85rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted, #60716d);
+      pointer-events: none;
+      flex-shrink: 0;
+    }
+    .dash-search-box input,
+    #dash-filter-input {
+      width: 220px !important;
+      min-height: unset !important;
+      height: 100% !important;
+      border: none !important;
+      outline: none !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+      padding: 0 !important;
+      font-size: 0.85rem !important;
+      color: var(--text, #18322f) !important;
+      font-family: inherit !important;
+      line-height: normal !important;
+    }
+    .dash-search-box input:focus,
+    #dash-filter-input:focus {
+      outline: none !important;
+      box-shadow: none !important;
+      border: none !important;
+    }
+    .dash-search-box input::placeholder,
+    #dash-filter-input::placeholder {
+      color: #8b9d97 !important;
+    }
+    .btn-new-section, .btn-primary {
+      height: 40px;
+      padding: 0 1.1rem;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: var(--indigo);
+      color: #fff;
+      border: 1px solid var(--indigo);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      transition: all 0.15s ease;
+      box-shadow: 0 2px 6px rgba(45, 102, 88, 0.15);
+    }
+    .btn-new-section:hover, .btn-primary:hover {
+      background: #214e43;
+      border-color: #214e43;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(45, 102, 88, 0.22);
+    }
+
+    /* ── Section Cards ──────────────────────────────────────── */
+    .section-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      margin-bottom: 1.5rem;
+      overflow: visible;
+      box-shadow: 0 4px 16px rgba(35, 65, 55, 0.03);
+      transition: border-color 0.15s ease;
+    }
+    .section-card:hover {
+      border-color: #cbd9ce;
+    }
+    .section-card-header {
+      padding: 0.95rem 1.25rem;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      border-top-left-radius: 18px;
+      border-top-right-radius: 18px;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .section-color-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--indigo) !important;
+      flex-shrink: 0;
+    }
+    .section-name-text {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      flex: 1;
+      min-width: 0;
+    }
+    .section-alias-chips {
+      display: flex;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+    .alias-chip {
+      background: var(--indigo-bg);
+      color: var(--indigo);
+      border: 1px solid #c7dfc9;
+      border-radius: 99px;
+      padding: 2px 8px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+    .section-count-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--indigo-bg);
+      color: var(--indigo);
+      border: 1px solid #c7dfc9;
+    }
+    .section-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .section-header-actions .btn-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      border: 1px solid var(--border2);
+      background: var(--bg2);
+      color: var(--muted);
+    }
+    .section-header-actions .btn-icon:hover {
+      background: var(--bg3);
+      color: var(--text);
+      border-color: var(--indigo);
+      transform: translateY(-1px);
+    }
+    .section-header-actions .btn-delete-section {
+      background: var(--red-bg);
+      color: var(--red);
+      border-color: #f1c9c2;
+    }
+    .section-header-actions .btn-delete-section:hover {
+      background: var(--red);
+      color: #fff;
+      border-color: var(--red);
+    }
+    .mini-dropzone {
+      margin: 0.85rem 1.25rem;
+      border: 1.5px dashed #aac6b0;
+      border-radius: 10px;
+      padding: 0.7rem 1rem;
+      text-align: center;
+      cursor: pointer;
+      background: var(--bg3);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+    .mini-dropzone:hover, .mini-dropzone.drag-active {
+      background: #e4f0e5;
+      border-color: var(--indigo);
+      color: var(--indigo);
+    }
+    .section-files {
+      padding: 0 1.25rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    /* ── File Cards ─────────────────────────────────────────── */
+    .file-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0.95rem 1.15rem;
+      margin-bottom: 0;
+      transition: all 0.15s ease;
+      box-shadow: 0 1px 4px rgba(35, 65, 55, 0.02);
+    }
+    .file-card:hover {
+      border-color: #aac6b0;
+      box-shadow: 0 6px 18px rgba(35, 65, 55, 0.07);
+    }
+    .file-card-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.85rem;
+    }
+
+    /* File Type Icons — High Contrast Light Palette */
+    .file-type-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.74rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .file-type-icon.doc {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+    }
+    .file-type-icon.pdf {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+    .file-type-icon.img {
+      background: #f0fdf4;
+      color: #15803d;
+      border: 1px solid #bbf7d0;
+    }
+    .file-type-icon.code {
+      background: #fefce8;
+      color: #a16207;
+      border: 1px solid #fef08a;
+    }
+    .file-type-icon.archive {
+      background: #faf5ff;
+      color: #7e22ce;
+      border: 1px solid #e9d5ff;
+    }
+    .file-type-icon.other {
+      background: #f3f4f6;
+      color: #4b5563;
+      border: 1px solid #e5e7eb;
+    }
+
+    .file-name-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .file-display-name {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-word;
+    }
+    .btn-rename-trigger {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 2px 5px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      transition: all 0.15s ease;
+    }
+    .btn-rename-trigger:hover {
+      color: var(--indigo);
+      background: var(--bg3);
+    }
+    .file-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      margin-top: 0.35rem;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .file-type-tag {
+      text-transform: uppercase;
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 1px 7px;
+      border-radius: 4px;
+      background: var(--bg3);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .file-sec-name-tag {
+      padding: 1px 7px;
+      border-radius: 4px;
+      background: var(--indigo-bg);
+      color: var(--indigo);
+      font-weight: 600;
+      font-size: 0.7rem;
+    }
+
+    /* ── File Action Buttons — Polished & Consistent ────────── */
+    .file-actions-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 0.85rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+    }
+    .btn-file-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      padding: 0.36rem 0.8rem;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      min-height: 32px;
+      border: 1px solid var(--border2);
+      background: var(--bg2);
+      color: var(--text);
+      text-decoration: none;
+    }
+    .btn-file-action:hover {
+      transform: translateY(-1px);
+    }
+    .btn-file-action.btn-file-view {
+      background: var(--indigo-bg);
+      color: var(--indigo);
+      border-color: #c7dfc9;
+    }
+    .btn-file-action.btn-file-view:hover {
+      background: var(--indigo);
+      color: #ffffff;
+      border-color: var(--indigo);
+    }
+    .btn-file-action.btn-file-dl {
+      background: var(--bg2);
+      color: var(--text);
+      border-color: var(--border2);
+    }
+    .btn-file-action.btn-file-dl:hover {
+      background: var(--bg3);
+      color: var(--indigo);
+      border-color: var(--indigo);
+    }
+    .btn-file-action.btn-file-move {
+      background: var(--bg2);
+      color: var(--text);
+      border-color: var(--border2);
+    }
+    .btn-file-action.btn-file-move:hover {
+      background: #fefce8;
+      color: #a16207;
+      border-color: #fde047;
+    }
+    .btn-file-action.btn-file-whatsapp {
+      background: #f0fdf4;
+      color: #168a48;
+      border-color: #bcdcc7;
+    }
+    .btn-file-action.btn-file-whatsapp:hover {
+      background: #25D366;
+      color: #ffffff;
+      border-color: #25D366;
+    }
+    .btn-file-action.btn-file-delete {
+      background: var(--red-bg);
+      color: var(--red);
+      border-color: #f1c9c2;
+      margin-left: auto;
+    }
+    .btn-file-action.btn-file-delete:hover {
+      background: var(--red);
+      color: #ffffff;
+      border-color: var(--red);
+    }
+
+    /* ── Inline rename & Move dropdown ──────────────────────── */
+    .rename-inline, .move-dropdown {
+      display: none;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.6rem;
+      padding: 0.55rem 0.75rem;
+      background: var(--bg3);
+      border-radius: 9px;
+      border: 1px solid var(--border);
+    }
+    .rename-inline.open, .move-dropdown.open {
+      display: flex;
+    }
+    .rename-base-input, .move-select {
+      height: 34px;
+      border-radius: 7px;
+      border: 1px solid var(--border2);
+      background: var(--bg2);
+      padding: 0 0.6rem;
+      font-size: 0.82rem;
+      color: var(--text);
+      outline: none;
+      font-family: inherit;
+    }
+    .rename-base-input:focus, .move-select:focus {
+      border-color: var(--indigo);
+      box-shadow: 0 0 0 2px rgba(45, 102, 88, 0.15);
+    }
+
+    /* ── Unsorted Section Card ──────────────────────────────── */
+    .section-card.unsorted {
+      border-color: #fcd34d;
+    }
+    .section-card.unsorted .section-card-header {
+      background: #fffdf5;
+      border-bottom-color: #fef3c7;
+    }
+    .unsorted-helper-text {
+      font-size: 0.8rem;
+      color: #b45309;
+      background: #fffbeb;
+      border-bottom: 1px solid #fef3c7;
+      padding: 0.65rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* ── Modals & Dialogs ───────────────────────────────────── */
+    .modal-overlay {
+      background: rgba(24, 50, 47, 0.45);
+      backdrop-filter: blur(4px);
+    }
+    .modal {
+      background: var(--bg2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 24px 70px rgba(24, 50, 47, 0.2);
+    }
+    .modal-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .modal-actions button {
+      min-height: 40px;
+    }
+
+    /* ── Responsive Refinements ─────────────────────────────── */
+    @media (max-width: 640px) {
+      .page-wrap { padding: 1rem 0.75rem 4rem; }
+      .site-header { align-items: flex-start; }
+      .user-name { display: none; }
+      .storage-widget-header, .storage-widget-footer { flex-direction: column; align-items: flex-start; gap: 0.35rem; }
+      .sections-toolbar { align-items: stretch; gap: 0.75rem; flex-direction: column; }
+      .sections-toolbar-right { width: 100%; flex-direction: column; }
+      .dash-search-box, .btn-new-section { width: 100%; }
+      .dash-search-box input { width: 100%; }
+      .section-card-header { gap: 0.75rem; align-items: flex-start; }
+      .section-header-actions { flex-wrap: wrap; justify-content: flex-end; }
+      .file-card-top { gap: 0.65rem; }
+      .file-actions-row {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.45rem;
+      }
+      .file-actions-row .btn-file-action {
+        width: 100%;
+        min-height: 38px;
+        justify-content: center;
+      }
+      .file-actions-row .btn-file-delete {
+        grid-column: span 2;
+        margin-left: 0;
+      }
+      .file-name { overflow-wrap: anywhere; }
     }
   </style>
 </head>
@@ -1944,6 +2676,7 @@
         <button class="user-profile-btn" id="user-profile-btn" aria-haspopup="true" aria-expanded="false" title="Account settings">
           <div class="user-avatar" id="user-avatar">S</div>
           <span class="user-name" id="user-display">Student</span>
+          <span class="plan-badge plan-badge-free" id="header-plan-badge">Free</span>
           <svg class="chevron-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
 
@@ -1953,6 +2686,14 @@
             <div class="dropdown-user-email" id="dropdown-user-email">Account Settings</div>
           </div>
           <div class="dropdown-divider"></div>
+          <button class="dropdown-item" id="menu-subscription" role="menuitem">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            <span>Subscription &amp; Storage</span>
+          </button>
+          <a href="/pricing" class="dropdown-item" id="menu-pricing-link" role="menuitem">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/></svg>
+            <span>Pricing Plans</span>
+          </a>
           <button class="dropdown-item" id="menu-change-password" role="menuitem">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
             <span>Change Password</span>
@@ -1973,6 +2714,36 @@
         </div>
       </div>
     </header>
+
+    <!-- ── Grace Period Alert Banner ───────────────────────── -->
+    <div id="grace-period-alert" style="display: none; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 12px; padding: 0.9rem 1.25rem; margin-bottom: 1.25rem; font-size: 0.88rem; color: #9a3412; align-items: center; justify-content: space-between; gap: 1rem;">
+      <div style="display: flex; align-items: center; gap: 0.6rem;">
+        <span style="font-size: 1.25rem;">⚠️</span>
+        <div>
+          <strong>Subscription in Grace Period:</strong>
+          <span id="grace-alert-text">Your Pro access has ended. You have 5 days remaining to renew with zero interruption.</span>
+        </div>
+      </div>
+      <a href="/pricing" class="btn btn-primary" style="padding: 0.4rem 0.85rem; font-size: 0.82rem; text-decoration: none; white-space: nowrap;">Renew (₹37) &rarr;</a>
+    </div>
+
+    <!-- ── Document Quota & Plan Widget ───────────────────── -->
+    <div class="storage-widget" id="storage-widget">
+      <div class="storage-widget-header">
+        <div class="storage-widget-title">
+          <span id="widget-plan-name">CleanDoc Free</span>
+          <span class="plan-badge plan-badge-free" id="widget-plan-badge">Free</span>
+        </div>
+        <div class="storage-widget-values" id="storage-usage-text">0 / 15 documents used</div>
+      </div>
+      <div class="storage-bar-track">
+        <div class="storage-bar-fill" id="storage-bar-fill" style="width: 0%;"></div>
+      </div>
+      <div class="storage-widget-footer">
+        <span class="storage-doc-count" id="storage-doc-count">Free limit: 15 documents</span>
+        <a href="/pricing" class="storage-upgrade-link" id="storage-upgrade-btn">Upgrade to Pro (50 docs) &rarr;</a>
+      </div>
+    </div>
 
     <!-- ── Global Upload ──────────────────────────────────── -->
     <main id="main-content">
@@ -2135,6 +2906,52 @@
     </div>
   </div>
 
+  <!-- ── Subscription & Billing Modal ───────────────────── -->
+  <div class="modal-overlay" id="subscription-modal">
+    <div class="modal" style="max-width: 480px; text-align: left;">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem;">
+        <div>
+          <div class="modal-title" style="margin-bottom: 0.2rem;">Subscription &amp; Storage</div>
+          <div class="modal-body" style="margin-bottom: 0; font-size: 0.84rem;">Manage your CleanDoc plan and limits</div>
+        </div>
+        <button type="button" class="btn btn-ghost" id="sub-modal-close" style="padding: 0.35rem 0.6rem;">&times;</button>
+      </div>
+
+      <div style="background: var(--bg3, #eef3ed); border-radius: 12px; padding: 1.2rem; margin-bottom: 1.25rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem;">
+          <div>
+            <div style="font-size: 0.78rem; color: var(--muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.04em;">CURRENT PLAN</div>
+            <div style="font-size: 1.2rem; font-weight: 800; color: var(--text);" id="modal-plan-name">CleanDoc Free</div>
+          </div>
+          <span class="plan-badge plan-badge-free" id="modal-plan-badge">Free</span>
+        </div>
+
+        <div style="margin-bottom: 0.75rem;">
+          <div style="display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 0.4rem;">
+            <span style="color: var(--muted);">Documents Uploaded</span>
+            <span style="font-weight: 700; color: var(--text);" id="modal-doc-count-text">0 / 15 documents</span>
+          </div>
+          <div class="storage-bar-track">
+            <div class="storage-bar-fill" id="modal-storage-bar-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div id="modal-sub-dates" style="margin-top: 0.85rem; padding-top: 0.85rem; border-top: 1px solid var(--border); font-size: 0.8rem; color: var(--muted); display: none;">
+          <div style="display: flex; justify-content: space-between;">
+            <span>Validity Status:</span>
+            <strong id="modal-renewal-date" style="color: var(--text);">-</strong>
+          </div>
+        </div>
+      </div>
+
+      <div id="modal-sub-actions" style="display: flex; flex-direction: column; gap: 0.65rem;">
+        <a href="/pricing" id="modal-btn-upgrade" class="btn btn-primary" style="justify-content: center; width: 100%; text-decoration: none;">
+          Upgrade to CleanDoc Pro (50 Documents) &rarr;
+        </a>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       'use strict';
@@ -2245,6 +3062,214 @@
         window.location.href = '/';
       });
 
+      /* ── Subscription State & UI Manager ──────────────────── */
+      let currentSubscription = null;
+
+      async function syncSubscriptionState() {
+        if (!token) return;
+        try {
+          const res = await fetch('/api/subscription/me', { headers: { 'Authorization': `Bearer ${token}` } });
+          if (res.status === 401) return handle401(res);
+          const data = await res.json();
+          if (data && data.status === 'success' && data.subscription) {
+            currentSubscription = data.subscription;
+            renderSubscriptionUI(currentSubscription);
+          }
+        } catch (err) {
+          console.warn('Subscription sync error:', err);
+        }
+      }
+
+      function renderSubscriptionUI(sub) {
+        if (!sub) return;
+        const isPro = Boolean(sub.isPro);
+        const planName = sub.plan?.name || (isPro ? 'CleanDoc Pro' : 'CleanDoc Free');
+        const badgeText = isPro ? '✨ Pro' : 'Free';
+        const badgeClass = isPro ? 'plan-badge plan-badge-pro' : 'plan-badge plan-badge-free';
+
+        // 0. Grace Period Banner
+        const graceAlert = document.getElementById('grace-period-alert');
+        const graceAlertText = document.getElementById('grace-alert-text');
+        if (graceAlert) {
+          if (sub.inGracePeriod) {
+            graceAlert.style.display = 'flex';
+            if (graceAlertText) {
+              graceAlertText.textContent = `Your Pro validity has ended. You are in a 5-day grace period (${sub.graceDaysRemaining} day${sub.graceDaysRemaining > 1 ? 's' : ''} remaining) to renew without interruption.`;
+            }
+          } else {
+            graceAlert.style.display = 'none';
+          }
+        }
+
+        // 1. Header Badge
+        const headerBadge = document.getElementById('header-plan-badge');
+        if (headerBadge) {
+          headerBadge.textContent = sub.inGracePeriod ? '⚠️ Grace' : badgeText;
+          headerBadge.className = sub.inGracePeriod ? 'plan-badge plan-badge-free' : badgeClass;
+        }
+
+        // 2. Document Quota Widget
+        const widgetPlanName = document.getElementById('widget-plan-name');
+        const widgetPlanBadge = document.getElementById('widget-plan-badge');
+        const usageText = document.getElementById('storage-usage-text');
+        const barFill = document.getElementById('storage-bar-fill');
+        const docCount = document.getElementById('storage-doc-count');
+        const upgradeLink = document.getElementById('storage-upgrade-btn');
+
+        if (widgetPlanName) widgetPlanName.textContent = planName;
+        if (widgetPlanBadge) {
+          widgetPlanBadge.textContent = sub.inGracePeriod ? '⚠️ Grace Period' : badgeText;
+          widgetPlanBadge.className = sub.inGracePeriod ? 'plan-badge plan-badge-free' : badgeClass;
+        }
+
+        const maxLimit = sub.documentLimit || (isPro ? 50 : 15);
+        const currentDocs = sub.documentCount || 0;
+        const pct = Math.min(100, Math.max(0, Math.round((currentDocs / maxLimit) * 100)));
+
+        if (usageText) {
+          usageText.textContent = `${currentDocs} / ${maxLimit} documents used`;
+        }
+
+        if (barFill) {
+          barFill.style.width = `${pct}%`;
+          barFill.className = 'storage-bar-fill' + (pct >= 100 ? ' danger' : pct >= 80 ? ' warn' : '');
+        }
+
+        if (docCount) {
+          docCount.textContent = isPro 
+            ? (sub.planId === 'pro_lifetime' ? 'Pro Lifetime: 50 documents limit' : 'Pro plan: 50 documents limit')
+            : 'Free plan: 15 documents limit';
+        }
+
+        if (upgradeLink) {
+          if (isPro && !sub.inGracePeriod) {
+            upgradeLink.textContent = 'Manage Plan →';
+            upgradeLink.onclick = (e) => {
+              e.preventDefault();
+              openSubscriptionModal();
+            };
+          } else if (sub.inGracePeriod) {
+            upgradeLink.textContent = 'Renew Pro (₹37) →';
+            upgradeLink.onclick = (e) => {
+              e.preventDefault();
+              window.location.href = '/pricing';
+            };
+          } else {
+            upgradeLink.textContent = 'Upgrade to Pro (50 docs) →';
+            upgradeLink.onclick = (e) => {
+              e.preventDefault();
+              window.location.href = '/pricing';
+            };
+          }
+        }
+
+        // 3. Modal Contents
+        const modalPlanName = document.getElementById('modal-plan-name');
+        const modalPlanBadge = document.getElementById('modal-plan-badge');
+        const modalBarFill = document.getElementById('modal-storage-bar-fill');
+        const modalDocCount = document.getElementById('modal-doc-count-text');
+        const modalDates = document.getElementById('modal-sub-dates');
+        const modalRenewalDate = document.getElementById('modal-renewal-date');
+        const modalBtnUpgrade = document.getElementById('modal-btn-upgrade');
+
+        if (modalPlanName) modalPlanName.textContent = planName;
+        if (modalPlanBadge) {
+          modalPlanBadge.textContent = sub.inGracePeriod ? '⚠️ Grace Period' : badgeText;
+          modalPlanBadge.className = sub.inGracePeriod ? 'plan-badge plan-badge-free' : badgeClass;
+        }
+        if (modalBarFill) {
+          modalBarFill.style.width = `${pct}%`;
+          modalBarFill.className = 'storage-bar-fill' + (pct >= 100 ? ' danger' : pct >= 80 ? ' warn' : '');
+        }
+        if (modalDocCount) {
+          modalDocCount.textContent = `${currentDocs} / ${maxLimit} documents (${pct}%)`;
+        }
+
+        if (isPro) {
+          if (modalDates) {
+            modalDates.style.display = 'block';
+            if (modalRenewalDate) {
+              if (sub.planId === 'pro_lifetime' || !sub.subscriptionEnd) {
+                modalRenewalDate.textContent = 'Lifetime Access (Never expires)';
+              } else {
+                modalRenewalDate.textContent = new Date(sub.subscriptionEnd).toLocaleDateString('en-IN', {
+                  day: 'numeric', month: 'short', year: 'numeric'
+                });
+              }
+            }
+          }
+          if (modalBtnUpgrade) {
+            if (sub.planId === 'pro_lifetime') {
+              modalBtnUpgrade.textContent = 'Lifetime Plan Active ✓';
+              modalBtnUpgrade.className = 'btn btn-ghost';
+              modalBtnUpgrade.style.pointerEvents = 'none';
+            } else {
+              modalBtnUpgrade.textContent = 'Extend / Renew Pro →';
+              modalBtnUpgrade.className = 'btn btn-primary';
+              modalBtnUpgrade.style.pointerEvents = 'auto';
+            }
+          }
+        } else {
+          if (modalDates) modalDates.style.display = 'none';
+          if (modalBtnUpgrade) {
+            modalBtnUpgrade.textContent = 'Upgrade to CleanDoc Pro (50 Docs) →';
+            modalBtnUpgrade.className = 'btn btn-primary';
+            modalBtnUpgrade.style.pointerEvents = 'auto';
+          }
+        }
+      }
+
+      function openSubscriptionModal() {
+        const modal = document.getElementById('subscription-modal');
+        if (modal) {
+          modal.classList.add('open');
+          syncSubscriptionState();
+        }
+      }
+
+      function closeSubscriptionModal() {
+        const modal = document.getElementById('subscription-modal');
+        if (modal) modal.classList.remove('open');
+      }
+
+      const menuSubBtn = document.getElementById('menu-subscription');
+      if (menuSubBtn) {
+        menuSubBtn.addEventListener('click', () => {
+          userDropdownMenu.classList.remove('open');
+          openSubscriptionModal();
+        });
+      }
+
+      const subModalClose = document.getElementById('sub-modal-close');
+      if (subModalClose) subModalClose.addEventListener('click', closeSubscriptionModal);
+
+      const modalBtnCancel = document.getElementById('modal-btn-cancel-sub');
+      if (modalBtnCancel) {
+        modalBtnCancel.addEventListener('click', async () => {
+          if (!confirm('Are you sure you want to cancel your Pro auto-renewal? You will retain Pro access until the end of your billing cycle.')) return;
+          modalBtnCancel.disabled = true;
+          modalBtnCancel.textContent = 'Cancelling...';
+          try {
+            const res = await fetch('/api/subscription/cancel', {
+              method: 'POST',
+              headers: authJsonHeaders()
+            });
+            const data = await res.json();
+            if (res.ok && data.status === 'success') {
+              showToast(data.message || 'Subscription cancelled.', 'success');
+              syncSubscriptionState();
+            } else {
+              showToast(data.message || 'Failed to cancel subscription', 'error');
+            }
+          } catch (e) {
+            showToast('Network error while cancelling subscription', 'error');
+          } finally {
+            modalBtnCancel.disabled = false;
+            modalBtnCancel.textContent = 'Cancel Subscription';
+          }
+        });
+      }
+
       /* ── Helpers ───────────────────────────────────────────── */
       function esc(str) {
         return String(str || '')
@@ -2309,11 +3334,19 @@
       }) {
         const toastId = id || `toast-${++toastCounter}`;
         
+        function getIconSvg(t) {
+          if (t === 'success') return `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>`;
+          if (t === 'error') return `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`;
+          if (t === 'progress') return `<div class="loading-spinner"></div>`;
+          return `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`;
+        }
+
         let existingToast = document.getElementById(toastId);
         if (existingToast) {
           const msgElem = existingToast.querySelector('.toast-message');
           const subElem = existingToast.querySelector('.toast-sub');
           const progressBar = existingToast.querySelector('.toast-progress-bar');
+          const iconBox = existingToast.querySelector('.toast-icon-box');
           if (msgElem) msgElem.textContent = message;
           if (subElem) {
             subElem.textContent = subText;
@@ -2324,11 +3357,20 @@
           }
           if (type) {
             existingToast.className = `toast-card ${type} show`;
+            if (iconBox) iconBox.innerHTML = getIconSvg(type);
           }
+          
+          if (duration && duration > 0) {
+            if (existingToast._dismissTimeout) clearTimeout(existingToast._dismissTimeout);
+            existingToast._dismissTimeout = setTimeout(() => {
+              if (existingToast._dismissFn) existingToast._dismissFn();
+            }, duration);
+          }
+
           return {
             id: toastId,
             update: (opts) => showToast({ ...opts, id: toastId }),
-            dismiss: () => dismissToast(existingToast)
+            dismiss: () => { if (existingToast._dismissFn) existingToast._dismissFn(); }
           };
         }
 
@@ -2336,16 +3378,7 @@
         toast.id = toastId;
         toast.className = `toast-card ${type}`;
 
-        let iconSvg = '';
-        if (type === 'success') {
-          iconSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>`;
-        } else if (type === 'error') {
-          iconSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`;
-        } else if (type === 'progress') {
-          iconSvg = `<div class="loading-spinner"></div>`;
-        } else {
-          iconSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`;
-        }
+        let iconSvg = getIconSvg(type);
 
         const undoBtnHtml = onUndo
           ? `<button class="toast-btn-undo" id="undo-${toastId}">
@@ -2382,16 +3415,18 @@
           toast.classList.add('show');
         });
 
-        let dismissTimeout = null;
+        toast._dismissFn = function() {
+          if (!toast || toast.classList.contains('hide')) return;
+          if (toast._dismissTimeout) clearTimeout(toast._dismissTimeout);
+          toast.classList.remove('show');
+          toast.classList.add('hide');
+          setTimeout(() => {
+            if (toast.parentNode) toast.parentNode.removeChild(toast);
+          }, 260);
+        };
 
         function dismissToast(elem) {
-          if (!elem || elem.classList.contains('hide')) return;
-          if (dismissTimeout) clearTimeout(dismissTimeout);
-          elem.classList.remove('show');
-          elem.classList.add('hide');
-          setTimeout(() => {
-            if (elem.parentNode) elem.parentNode.removeChild(elem);
-          }, 260);
+          if (elem && elem._dismissFn) elem._dismissFn();
         }
 
         const closeBtn = toast.querySelector('.toast-btn-close');
@@ -2420,7 +3455,7 @@
         }
 
         if (duration && duration > 0) {
-          dismissTimeout = setTimeout(() => {
+          toast._dismissTimeout = setTimeout(() => {
             dismissToast(toast);
           }, duration);
         }
@@ -2465,6 +3500,14 @@
               if (xhr.status === 401) {
                 handle401({ status: 401 });
                 return reject(new Error('Session expired'));
+              }
+              if (xhr.status === 403 && (data.code === 'STORAGE_LIMIT_EXCEEDED' || data.code === 'DOCUMENT_LIMIT_EXCEEDED')) {
+                syncSubscriptionState();
+                showToast(data.message || 'Plan quota limit reached. Upgrade to CleanDoc Pro for 10 GB storage.', 'error', {
+                  actionText: 'Upgrade to Pro',
+                  onAction: () => { window.location.href = '/pricing'; }
+                });
+                return reject(new Error(data.message || 'Plan quota exceeded'));
               }
               if (xhr.status >= 200 && xhr.status < 300 && data.status === 'success') {
                 resolve(data);
@@ -2534,7 +3577,7 @@
       }
 
       async function refreshAll() {
-        await Promise.all([fetchSections(), fetchFiles()]);
+        await Promise.all([fetchSections(), fetchFiles(), syncSubscriptionState()]);
         renderAll();
       }
 
@@ -2583,7 +3626,7 @@
       }
 
       /* ── Palette for section dots ──────────────────────────── */
-      const palette = ['#4f46e5', '#10b981', '#3b82f6', '#8b5cf6', '#f59e0b', '#ec4899', '#06b6d4', '#ef4444'];
+      const palette = ['#2d6658', '#2f6f8f', '#9a6818', '#7654a6', '#4b8b77', '#b44c43', '#52796f', '#c0714b'];
       function sectionColor(idx) { return palette[idx % palette.length]; }
 
       /* ── Section Pagination & Progressive Rendering State ─── */
@@ -2788,7 +3831,7 @@
         const labelMap = { document: 'DOC', pdf: 'PDF', image: 'IMG', code: '</>', archive: 'ZIP' };
         const cls = typeMap[f.fileType] || 'other';
         const lbl = labelMap[f.fileType] || 'FILE';
-        const vUrl = `/view-document.html?id=${encodeURIComponent(f.id)}`;
+        const vUrl = `/view-document.html?id=${encodeURIComponent(f.id)}${token ? `&token=${encodeURIComponent(token)}` : ''}`;
         const dUrl = `${f.downloadUrl}?token=${encodeURIComponent(token)}`;
         const isDifferentName = f.displayName && f.displayName !== f.originalName;
 
@@ -3135,7 +4178,7 @@
 
         try {
           const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (window.innerWidth <= 768 && ('ontouchstart' in window || navigator.maxTouchPoints > 0));
-          const shareUrl = window.location.origin + `/view-document.html?id=${encodeURIComponent(f.id)}`;
+          const shareUrl = window.location.origin + `/view-document.html?id=${encodeURIComponent(f.id)}${token ? `&token=${encodeURIComponent(token)}` : ''}`;
           const downloadUrlWithToken = f.downloadUrl ? `${f.downloadUrl}?token=${encodeURIComponent(token)}` : shareUrl;
           const shareMessage = `📄 ${f.displayName}\nShared from CleanDoc\n${shareUrl}`;
 
@@ -3575,6 +4618,7 @@
             duration: 4000
           });
           renderAll();
+          syncSubscriptionState();
         } catch (e) {
           toast.update({
             type: 'error',
@@ -3627,6 +4671,7 @@
             duration: 4000
           });
           renderAll();
+          syncSubscriptionState();
         } catch (e) {
           toast.update({
             type: 'error',

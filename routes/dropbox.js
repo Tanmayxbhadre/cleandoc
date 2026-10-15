@@ -255,36 +255,49 @@ router.post("/upload", upload.array("files"), async (req, res) => {
       .select("*")
       .eq("user_id", req.user.id);
 
-    const documents = await Promise.all(files.map(async file => {
-      const { sectionId, sectionName } = await detectSection(req.user.id, file.originalname, userSections);
-      const { storagePath, storedName } = await uploadToSupabase(req.user.id, file);
+    const documents = [];
+    const errors = [];
 
-      const { data: doc, error: insertError } = await supabase
-        .from("uploaded_documents")
-        .insert({
-          user_id: req.user.id,
-          section_id: sectionId || null,
-          section_name: sectionName,
-          original_name: file.originalname,
-          display_name: file.originalname,
-          stored_name: storedName,
-          storage_path: storagePath,
-          file_type: detectFileType(file),
-          mime_type: file.mimetype,
-          file_size: file.size
-        })
-        .select()
-        .single();
+    for (const file of files) {
+      try {
+        const { sectionId, sectionName } = await detectSection(req.user.id, file.originalname, userSections);
+        const { storagePath, storedName } = await uploadToSupabase(req.user.id, file);
 
-      if (insertError) throw insertError;
+        const { data: doc, error: insertError } = await supabase
+          .from("uploaded_documents")
+          .insert({
+            user_id: req.user.id,
+            section_id: sectionId || null,
+            section_name: sectionName,
+            original_name: file.originalname,
+            display_name: file.originalname,
+            stored_name: storedName,
+            storage_path: storagePath,
+            file_type: detectFileType(file),
+            mime_type: file.mimetype,
+            file_size: file.size
+          })
+          .select()
+          .single();
 
-      return publicDocument(doc);
-    }));
+        if (insertError) throw insertError;
+
+        documents.push(publicDocument(doc));
+      } catch (fileErr) {
+        console.error(`Upload error for ${file.originalname}:`, fileErr);
+        errors.push(`${file.originalname}: ${fileErr.message || "Upload failed"}`);
+      }
+    }
+
+    if (documents.length === 0 && errors.length > 0) {
+      return res.status(500).json({ status: "error", message: errors.join("; ") });
+    }
 
     return res.status(201).json({
       status: "success",
       message: `${documents.length} file${documents.length === 1 ? "" : "s"} uploaded`,
-      files: documents
+      files: documents,
+      errors: errors.length > 0 ? errors : undefined
     });
   } catch (error) {
     console.error("Dropbox upload error:", error);
@@ -332,35 +345,48 @@ router.post("/section-upload/:sectionId", upload.array("files"), async (req, res
       }
     }
 
-    const documents = await Promise.all(files.map(async file => {
-      const { storagePath, storedName } = await uploadToSupabase(req.user.id, file);
+    const documents = [];
+    const errors = [];
 
-      const { data: doc, error: insertError } = await supabase
-        .from("uploaded_documents")
-        .insert({
-          user_id: req.user.id,
-          section_id: sectionId || null,
-          section_name: sectionName,
-          original_name: file.originalname,
-          display_name: file.originalname,
-          stored_name: storedName,
-          storage_path: storagePath,
-          file_type: detectFileType(file),
-          mime_type: file.mimetype,
-          file_size: file.size
-        })
-        .select()
-        .single();
+    for (const file of files) {
+      try {
+        const { storagePath, storedName } = await uploadToSupabase(req.user.id, file);
 
-      if (insertError) throw insertError;
+        const { data: doc, error: insertError } = await supabase
+          .from("uploaded_documents")
+          .insert({
+            user_id: req.user.id,
+            section_id: sectionId || null,
+            section_name: sectionName,
+            original_name: file.originalname,
+            display_name: file.originalname,
+            stored_name: storedName,
+            storage_path: storagePath,
+            file_type: detectFileType(file),
+            mime_type: file.mimetype,
+            file_size: file.size
+          })
+          .select()
+          .single();
 
-      return publicDocument(doc);
-    }));
+        if (insertError) throw insertError;
+
+        documents.push(publicDocument(doc));
+      } catch (fileErr) {
+        console.error(`Section upload error for ${file.originalname}:`, fileErr);
+        errors.push(`${file.originalname}: ${fileErr.message || "Upload failed"}`);
+      }
+    }
+
+    if (documents.length === 0 && errors.length > 0) {
+      return res.status(500).json({ status: "error", message: errors.join("; ") });
+    }
 
     return res.status(201).json({
       status: "success",
       message: `${documents.length} file${documents.length === 1 ? "" : "s"} uploaded to ${sectionName}`,
-      files: documents
+      files: documents,
+      errors: errors.length > 0 ? errors : undefined
     });
   } catch (error) {
     console.error("Section upload error:", error);
