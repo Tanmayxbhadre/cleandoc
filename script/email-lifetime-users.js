@@ -263,6 +263,9 @@ function generateEmailHtml(userName = "Student") {
       
       <!-- HERO HEADER -->
       <div class="hero">
+        <div style="margin-bottom: 16px;">
+          <img src="https://cleandoc.tech/apple-touch-icon.png" alt="CleanDoc" width="68" height="68" style="border-radius: 18px; border: 2.5px solid rgba(255, 255, 255, 0.4); box-shadow: 0 8px 24px rgba(0,0,0,0.35); display: inline-block;">
+        </div>
         <span class="pill">🌟 Lifetime Founder VIP</span>
         <h1>You've Been Upgraded to CleanDoc Pro!</h1>
         <p>A personal gift from us before subscriptions go live.</p>
@@ -342,9 +345,18 @@ function generateEmailHtml(userName = "Student") {
 
         <!-- SIGNOFF -->
         <div class="founder-signoff">
-          <p style="margin: 0 0 6px; font-size: 14px; color: #4a5568;">Proud to have you with us,</p>
-          <div class="founder-name">Tanmay Bhadre</div>
-          <div class="founder-title">Founder &amp; CEO, CleanDoc &bull; <a href="mailto:ceo@cleandoc.tech" style="color: #2d6a4f; text-decoration: none;">ceo@cleandoc.tech</a></div>
+          <p style="margin: 0 0 14px; font-size: 14px; color: #4a5568;">Proud to have you with us,</p>
+          <table style="border-collapse: collapse;">
+            <tr>
+              <td style="padding-right: 14px; vertical-align: middle;">
+                <img src="https://cleandoc.tech/apple-touch-icon.png" alt="Tanmay Bhadre - CleanDoc" width="46" height="46" style="border-radius: 12px; border: 1.5px solid #c7dcce; display: block; box-shadow: 0 3px 10px rgba(0,0,0,0.06);">
+              </td>
+              <td style="vertical-align: middle;">
+                <div class="founder-name">Tanmay Bhadre</div>
+                <div class="founder-title">Founder &amp; CEO, CleanDoc &bull; <a href="mailto:ceo@cleandoc.tech" style="color: #2d6a4f; text-decoration: none; font-weight: 600;">ceo@cleandoc.tech</a></div>
+              </td>
+            </tr>
+          </table>
         </div>
 
       </div>
