@@ -397,16 +397,24 @@ async function sendEmail({ to, subject, html }) {
 
   // 1. Try Resend if configured
   if (ResendClient) {
-    const res = await ResendClient.emails.send({
-      from: fromEmail,
-      to,
-      subject,
-      html
-    });
-    if (res.error) {
-      throw new Error(res.error.message);
+    let attempts = 0;
+    while (attempts < 3) {
+      attempts++;
+      const res = await ResendClient.emails.send({
+        from: fromEmail,
+        to,
+        subject,
+        html
+      });
+      if (res.error) {
+        if (attempts < 3 && (res.error.statusCode === 429 || (res.error.message && res.error.message.toLowerCase().includes("rate")))) {
+          await new Promise(r => setTimeout(r, 1200));
+          continue;
+        }
+        throw new Error(res.error.message);
+      }
+      return { provider: "resend", result: res };
     }
-    return { provider: "resend", result: res };
   }
 
   // 2. Try SMTP / Nodemailer
@@ -519,8 +527,8 @@ async function main() {
         });
         console.log(`  ✓ Sent to: ${u.email}`);
         sent++;
-        // Small delay to respect rate limits
-        await new Promise(r => setTimeout(r, 200));
+        // Pacing delay to respect Resend's 2 req/sec rate limit
+        await new Promise(r => setTimeout(r, 600));
       } catch (err) {
         console.error(`  ✗ Failed for ${u.email}:`, err.message);
         failed++;
