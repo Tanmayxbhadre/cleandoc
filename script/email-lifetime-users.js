@@ -57,178 +57,309 @@ function getSmtpTransporter() {
 }
 
 function generateEmailHtml(userName = "Student") {
-  const name = userName && userName !== "User" ? userName : "there";
+  const firstName = userName && userName !== "User" ? userName.trim().split(" ")[0] : "Friend";
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Your CleanDoc Pro Lifetime Upgrade is Live!</title>
+  <title>Your CleanDoc Pro Lifetime Access is Active!</title>
   <style>
     body {
       margin: 0;
       padding: 0;
-      background-color: #f7f9f7;
+      background-color: #f3f6f4;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       color: #172b26;
       -webkit-font-smoothing: antialiased;
     }
     .wrapper {
       width: 100%;
-      table-layout: fixed;
-      background-color: #f7f9f7;
-      padding: 40px 0;
+      background-color: #f3f6f4;
+      padding: 40px 16px;
     }
     .container {
-      max-width: 580px;
+      max-width: 600px;
       margin: 0 auto;
       background: #ffffff;
-      border: 1px solid #dbe5dc;
-      border-radius: 16px;
+      border: 1px solid #dce5df;
+      border-radius: 20px;
       overflow: hidden;
-      box-shadow: 0 4px 20px rgba(18, 48, 38, 0.05);
+      box-shadow: 0 10px 30px rgba(18, 48, 38, 0.08);
     }
-    .header {
-      background: linear-gradient(135deg, #1b4332 0%, #2d6a4f 100%);
-      padding: 36px 32px 32px;
+    .hero {
+      background: linear-gradient(145deg, #0f2b22 0%, #1c483a 60%, #285d4b 100%);
+      padding: 44px 32px 36px;
       text-align: center;
       color: #ffffff;
+      position: relative;
     }
-    .badge {
-      display: inline-block;
-      background: rgba(255, 255, 255, 0.18);
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      padding: 4px 14px;
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(245, 197, 24, 0.15);
+      border: 1px solid rgba(245, 197, 24, 0.4);
+      color: #ffd166;
+      padding: 6px 16px;
       border-radius: 50px;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      margin-bottom: 12px;
-    }
-    .header h1 {
-      margin: 0 0 8px;
-      font-size: 26px;
+      font-size: 11px;
       font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
       color: #ffffff;
     }
-    .header p {
-      margin: 0;
+    .hero p {
+      margin: 0 auto;
       font-size: 15px;
-      color: #d8f3dc;
+      color: #cce7db;
+      max-width: 440px;
+      line-height: 1.5;
     }
-    .body-content {
-      padding: 32px;
+    .value-banner {
+      background: rgba(255, 255, 255, 0.08);
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 12px 20px;
+      margin-top: 24px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #d1fae5;
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .content {
+      padding: 36px 36px 28px;
       font-size: 15px;
       line-height: 1.65;
       color: #2d3748;
     }
     .greeting {
-      font-size: 17px;
+      font-size: 18px;
       font-weight: 700;
-      color: #172b26;
-      margin-bottom: 16px;
+      color: #0f2b22;
+      margin-bottom: 14px;
     }
-    .features-card {
-      background: #f0f7f3;
-      border: 1px solid #c7e2d2;
-      border-radius: 12px;
-      padding: 20px 24px;
-      margin: 24px 0;
-    }
-    .feature-item {
-      display: flex;
-      margin-bottom: 12px;
-      font-size: 14px;
-      color: #1b4332;
-    }
-    .feature-item:last-child {
-      margin-bottom: 0;
-    }
-    .feature-icon {
-      margin-right: 10px;
-      font-weight: bold;
-      color: #2d6a4f;
-    }
-    .btn-container {
-      text-align: center;
-      margin: 32px 0 24px;
-    }
-    .btn {
-      display: inline-block;
-      background: #2d6a4f;
-      color: #ffffff !important;
+    .lead-text {
       font-size: 15px;
+      color: #3d4a46;
+      margin-bottom: 22px;
+    }
+    .pro-box {
+      background: #f4faf6;
+      border: 1.5px solid #b7dfc8;
+      border-radius: 16px;
+      padding: 24px;
+      margin: 28px 0;
+    }
+    .pro-box-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #1c483a;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .perk-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .perk-row td {
+      padding: 10px 0;
+      vertical-align: top;
+      border-bottom: 1px dashed #d7ece0;
+    }
+    .perk-row:last-child td {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .perk-icon {
+      width: 28px;
+      font-size: 18px;
+      line-height: 1;
+      padding-top: 2px;
+    }
+    .perk-title {
+      font-size: 14px;
       font-weight: 700;
+      color: #0f2b22;
+      margin-bottom: 2px;
+    }
+    .perk-desc {
+      font-size: 13px;
+      color: #556761;
+      line-height: 1.45;
+    }
+    .cta-container {
+      text-align: center;
+      margin: 34px 0 28px;
+    }
+    .cta-btn {
+      display: inline-block;
+      background: linear-gradient(135deg, #1b4332 0%, #2d6a4f 100%);
+      color: #ffffff !important;
+      font-size: 16px;
+      font-weight: 800;
       text-decoration: none;
-      padding: 14px 32px;
-      border-radius: 10px;
-      box-shadow: 0 4px 12px rgba(45, 106, 79, 0.25);
+      padding: 16px 36px;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(27, 67, 50, 0.3);
+      letter-spacing: 0.01em;
+    }
+    .note-card {
+      background: #fafbfa;
+      border-left: 3px solid #2d6a4f;
+      padding: 14px 18px;
+      border-radius: 0 10px 10px 0;
+      font-size: 13px;
+      color: #4a5568;
+      margin-top: 24px;
+      line-height: 1.5;
+    }
+    .founder-signoff {
+      margin-top: 32px;
+      padding-top: 20px;
+      border-top: 1px solid #e7ede8;
+    }
+    .founder-name {
+      font-weight: 800;
+      color: #0f2b22;
+      font-size: 15px;
+    }
+    .founder-title {
+      font-size: 13px;
+      color: #687973;
     }
     .footer {
-      background: #fafbfa;
-      border-top: 1px solid #e5ede7;
+      background: #0f231c;
+      color: #8da49b;
       padding: 24px 32px;
       font-size: 12px;
       line-height: 1.6;
-      color: #718096;
       text-align: center;
+    }
+    .footer a {
+      color: #52b788;
+      text-decoration: none;
+      font-weight: 600;
     }
   </style>
 </head>
 <body>
   <div class="wrapper">
     <div class="container">
-      <div class="header">
-        <span class="badge">🎁 Founder's Gift</span>
-        <h1>CleanDoc Pro Lifetime</h1>
-        <p>A special thank you for being an early CleanDoc user</p>
+      
+      <!-- HERO HEADER -->
+      <div class="hero">
+        <span class="pill">🌟 Lifetime Founder VIP</span>
+        <h1>You've Been Upgraded to CleanDoc Pro!</h1>
+        <p>A personal gift from us before subscriptions go live.</p>
+        <div class="value-banner">
+          <span>₹555 Value Granted Free</span> &bull; 
+          <span>100% Forever Free</span> &bull; 
+          <span>50 Documents</span>
+        </div>
       </div>
 
-      <div class="body-content">
-        <div class="greeting">Hey ${name},</div>
-        <p>As one of our first early supporters, we wanted to give you something special before our new subscription tier goes fully live.</p>
-        <p><strong>Your account has been officially upgraded to CleanDoc Pro Lifetime at no cost — forever.</strong></p>
-
-        <div class="features-card">
-          <div class="feature-item">
-            <span class="feature-icon">✓</span>
-            <div><strong>50 Document Uploads:</strong> More than triple the free 15-doc capacity for all your practicals, notes & assignments.</div>
-          </div>
-          <div style="height: 10px;"></div>
-          <div class="feature-item">
-            <span class="feature-icon">✓</span>
-            <div><strong>Zero Monthly Fees:</strong> Never pay ₹37/month or ₹370/year — your account remains unlocked forever.</div>
-          </div>
-          <div style="height: 10px;"></div>
-          <div class="feature-item">
-            <span class="feature-icon">✓</span>
-            <div><strong>Global Auto-Sort:</strong> Drop assignments and practicals anywhere and CleanDoc organizes them by subject automatically.</div>
-          </div>
-          <div style="height: 10px;"></div>
-          <div class="feature-item">
-            <span class="feature-icon">✓</span>
-            <div><strong>Ad-Free Experience:</strong> Clean, distraction-free document viewer and code extractor.</div>
-          </div>
-        </div>
-
-        <p>No action or credit card is required on your part. Your status is already active on your dashboard.</p>
-
-        <div class="btn-container">
-          <a href="https://cleandoc.tech/dashboard" class="btn" target="_blank">Open Your CleanDoc Dashboard →</a>
-        </div>
-
-        <p style="margin-top: 28px; font-size: 14px; color: #4a5568;">
-          Cheers,<br>
-          <strong>Tanmay Bhadre</strong><br>
-          Founder, CleanDoc
+      <!-- BODY -->
+      <div class="content">
+        <div class="greeting">Hey ${firstName}, 👋</div>
+        <p class="lead-text">
+          When I started building CleanDoc, my goal was simple: <strong>stop students from losing assignments, digging through cluttered WhatsApp groups, or scrambling for practical code before submissions.</strong>
         </p>
+        <p class="lead-text">
+          Because you joined CleanDoc early and trusted us from day one, you are part of our founding community. As our way of saying thank you, <strong>your account has been permanently upgraded to CleanDoc Pro Lifetime.</strong>
+        </p>
+
+        <!-- PERKS BREAKDOWN -->
+        <div class="pro-box">
+          <div class="pro-box-title">⚡ What's Unlocked On Your Account:</div>
+          <table class="perk-table">
+            <tr class="perk-row">
+              <td class="perk-icon">📁</td>
+              <td>
+                <div class="perk-title">50 Document Capacity</div>
+                <div class="perk-desc">More than triple the standard 15-file limit. Upload your full semester's worth of practicals, manuals, notes, and PDFs with plenty of room to spare.</div>
+              </td>
+            </tr>
+            <tr class="perk-row">
+              <td class="perk-icon">🤖</td>
+              <td>
+                <div class="perk-title">Zero-Click Intelligent Auto-Sort</div>
+                <div class="perk-desc">Drop any file with practical or assignment names into the global dropzone. CleanDoc instantly matches and files it into the right subject section automatically.</div>
+              </td>
+            </tr>
+            <tr class="perk-row">
+              <td class="perk-icon">💻</td>
+              <td>
+                <div class="perk-title">Clean Code Extractor & Viewer</div>
+                <div class="perk-desc">Open documents in our high-speed viewer with 1-click syntax-highlighted code extraction for C, C++, Java, Python, and web assignments.</div>
+              </td>
+            </tr>
+            <tr class="perk-row">
+              <td class="perk-icon">🛡️</td>
+              <td>
+                <div class="perk-title">100% Ad-Free Experience</div>
+                <div class="perk-desc">Pure focus and zero distractions during late-night exam prep and assignment submissions.</div>
+              </td>
+            </tr>
+            <tr class="perk-row">
+              <td class="perk-icon">♾️</td>
+              <td>
+                <div class="perk-title">₹0 Renewal Forever</div>
+                <div class="perk-desc">Never pay the ₹37/month or ₹370/year Pro subscription fee. Your status is perpetual and permanent.</div>
+              </td>
+            </tr>
+          </table>
+        </div>
+
+        <p style="font-size: 14.5px; color: #2d3748; line-height: 1.6;">
+          Your Pro status is <strong>already active right now</strong>. You don't need to enter payment details, redeem a promo code, or verify anything.
+        </p>
+
+        <!-- CTA BUTTON -->
+        <div class="cta-container">
+          <a href="https://cleandoc.tech/dashboard" class="cta-btn" target="_blank">
+            Open CleanDoc Pro Dashboard &rarr;
+          </a>
+        </div>
+
+        <div class="note-card">
+          💡 <strong>Tip:</strong> If you ever have feature suggestions, run into an issue, or want to request support for a specific subject, simply hit <strong>Reply</strong> to this email — it lands directly in my personal inbox!
+        </div>
+
+        <!-- SIGNOFF -->
+        <div class="founder-signoff">
+          <p style="margin: 0 0 6px; font-size: 14px; color: #4a5568;">Proud to have you with us,</p>
+          <div class="founder-name">Tanmay Bhadre</div>
+          <div class="founder-title">Founder &amp; CEO, CleanDoc &bull; <a href="mailto:ceo@cleandoc.tech" style="color: #2d6a4f; text-decoration: none;">ceo@cleandoc.tech</a></div>
+        </div>
+
       </div>
 
+      <!-- FOOTER -->
       <div class="footer">
-        CleanDoc &bull; The smart document organizer for engineering & college students.<br>
-        <a href="https://cleandoc.tech" style="color: #2d6a4f; text-decoration: none;">cleandoc.tech</a>
+        CleanDoc &bull; Built for students, by students.<br>
+        Organize practicals, assignments, and notes with zero friction.<br>
+        <div style="margin-top: 10px;">
+          <a href="https://cleandoc.tech">cleandoc.tech</a> &bull; 
+          <a href="https://cleandoc.tech/dashboard">Dashboard</a> &bull; 
+          <a href="https://cleandoc.tech/pricing">Pro Plans</a>
+        </div>
       </div>
+
     </div>
   </div>
 </body>
@@ -260,6 +391,9 @@ async function sendEmail({ to, subject, html }) {
       subject,
       html
     });
+    if (res.error) {
+      throw new Error(res.error.message);
+    }
     return { provider: "resend", result: res };
   }
 
