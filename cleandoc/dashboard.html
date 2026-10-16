@@ -2318,6 +2318,51 @@
       border-color: var(--indigo);
       transform: translateY(-1px);
     }
+    .section-header-actions .btn-icon:disabled {
+      opacity: 0.28;
+      cursor: not-allowed;
+      pointer-events: none;
+      transform: none;
+      border-color: var(--border);
+    }
+    .section-header-actions .btn-move-up-section:hover:not(:disabled),
+    .section-header-actions .btn-move-down-section:hover:not(:disabled) {
+      color: var(--indigo);
+      border-color: var(--indigo);
+      background: var(--indigo-bg);
+    }
+    .section-drag-handle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 24px;
+      color: var(--muted);
+      cursor: grab;
+      border-radius: 4px;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+      user-select: none;
+      margin-right: 0.2rem;
+    }
+    .section-drag-handle:hover {
+      color: var(--text);
+      background: var(--bg3);
+    }
+    .section-drag-handle:active {
+      cursor: grabbing;
+    }
+    .section-card.is-dragging {
+      opacity: 0.45;
+      border: 1.5px dashed var(--indigo) !important;
+      transform: scale(0.995);
+    }
+    .section-card.drag-over-top {
+      border-top: 3px solid var(--indigo) !important;
+    }
+    .section-card.drag-over-bottom {
+      border-bottom: 3px solid var(--indigo) !important;
+    }
     .section-header-actions .btn-delete-section {
       background: var(--red-bg);
       color: var(--red);
@@ -3559,12 +3604,76 @@
         }
       });
 
+      /* ── Section Ordering & Persistence ─────────────────────── */
+      function getLocalOrderKey() {
+        const u = JSON.parse(localStorage.getItem('cleanDocUser') || 'null');
+        const uid = (u && (u.id || u._id || u.email)) || 'default';
+        return `cleandoc_section_order_${uid}`;
+      }
+
+      function applySectionSort(sectionList) {
+        if (!Array.isArray(sectionList)) return [];
+        let localOrder = [];
+        try {
+          localOrder = JSON.parse(localStorage.getItem(getLocalOrderKey()) || '[]');
+        } catch (e) {}
+
+        const orderMap = new Map();
+        if (Array.isArray(localOrder) && localOrder.length > 0) {
+          localOrder.forEach((id, idx) => orderMap.set(String(id), idx));
+        }
+
+        return sectionList.slice().sort((a, b) => {
+          const idA = String(a._id || a.id);
+          const idB = String(b._id || b.id);
+          const hasA = orderMap.has(idA);
+          const hasB = orderMap.has(idB);
+
+          if (hasA && hasB) {
+            return orderMap.get(idA) - orderMap.get(idB);
+          }
+          if (hasA) return -1;
+          if (hasB) return 1;
+
+          if (typeof a.position === 'number' && typeof b.position === 'number' && a.position !== b.position) {
+            return a.position - b.position;
+          }
+          const tA = new Date(a.createdAt || a.created_at || 0).getTime();
+          const tB = new Date(b.createdAt || b.created_at || 0).getTime();
+          return tA - tB;
+        });
+      }
+
+      async function persistSectionOrder(newOrderList) {
+        localStorage.setItem(getLocalOrderKey(), JSON.stringify(newOrderList));
+        try {
+          await fetch('/api/sections/reorder', {
+            method: 'PUT',
+            headers: authJsonHeaders(),
+            body: JSON.stringify({ order: newOrderList })
+          });
+        } catch (e) {
+          console.warn('Could not sync section order to server:', e);
+        }
+      }
+
+      async function moveSectionIndex(fromIdx, toIdx) {
+        if (fromIdx < 0 || fromIdx >= sections.length || toIdx < 0 || toIdx >= sections.length || fromIdx === toIdx) return;
+        const [moved] = sections.splice(fromIdx, 1);
+        sections.splice(toIdx, 0, moved);
+        const newOrder = sections.map(s => String(s._id || s.id));
+        renderAll();
+        await persistSectionOrder(newOrder);
+      }
+
       /* ── API calls ─────────────────────────────────────────── */
       async function fetchSections() {
         const res = await fetch('/api/sections', { headers: authHeaders() });
         if (handle401(res)) return;
         const data = await res.json();
-        if (data.status === 'success') sections = data.sections || [];
+        if (data.status === 'success') {
+          sections = applySectionSort(data.sections || []);
+        }
         return sections;
       }
 
@@ -3731,15 +3840,34 @@
         const color = sectionColor(idx);
         const aliasHtml = (sec.aliases || []).map(a => `<span class="alias-chip">${esc(a)}</span>`).join('');
         const fileListHtml = renderSectionFileList(sec._id, secFiles);
+        const isFirst = idx === 0;
+        const isLast = idx === sections.length - 1;
 
         return `
       <div class="section-card" data-section-id="${esc(sec._id)}">
         <div class="section-card-header">
+          <div class="section-drag-handle" title="Drag to reorder section" aria-label="Drag to reorder" draggable="true" data-id="${esc(sec._id)}">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="9" cy="5" r="1.5"/><circle cx="15" cy="5" r="1.5"/>
+              <circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/>
+              <circle cx="9" cy="19" r="1.5"/><circle cx="15" cy="19" r="1.5"/>
+            </svg>
+          </div>
           <div class="section-color-dot" style="background:${color}"></div>
           <div class="section-name-text">${esc(sec.name)}</div>
           <div class="section-alias-chips">${aliasHtml}</div>
           <span class="section-count-badge">${secFiles.length} file${secFiles.length !== 1 ? 's' : ''}</span>
           <div class="section-header-actions">
+            <button class="btn-icon btn-move-up-section" title="Move section up" data-id="${esc(sec._id)}" ${isFirst ? 'disabled' : ''} aria-label="Move ${esc(sec.name)} up">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="18 15 12 9 6 15"></polyline>
+              </svg>
+            </button>
+            <button class="btn-icon btn-move-down-section" title="Move section down" data-id="${esc(sec._id)}" ${isLast ? 'disabled' : ''} aria-label="Move ${esc(sec.name)} down">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
             <button class="btn-icon btn-rename-section" title="Rename section / edit aliases" data-id="${esc(sec._id)}" data-name="${esc(sec.name)}" data-aliases="${esc((sec.aliases || []).join(', '))}">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
@@ -3758,17 +3886,23 @@
 
         <div class="section-edit-form" id="edit-form-${esc(sec._id)}">
           <div class="form-row">
-            <div class="form-group">
+            <div class="form-group" style="flex: 1.2;">
               <label class="form-label">Section Name</label>
               <input class="form-input edit-section-name" type="text" value="${esc(sec.name)}" maxlength="100">
             </div>
-            <div class="form-group">
+            <div class="form-group" style="flex: 1.5;">
               <label class="form-label">Aliases (for auto-sorting)</label>
               <input class="form-input edit-section-aliases" type="text" value="${esc((sec.aliases || []).join(', '))}" placeholder="e.g. DS, CS201, Python, OS">
             </div>
+            <div class="form-group" style="flex: 0.8; min-width: 140px;">
+              <label class="form-label">Position / Order</label>
+              <select class="form-input edit-section-position">
+                ${sections.map((_, pIdx) => `<option value="${pIdx}" ${pIdx === idx ? 'selected' : ''}>Position ${pIdx + 1}${pIdx === 0 ? ' (First)' : pIdx === sections.length - 1 ? ' (Last)' : ''}</option>`).join('')}
+              </select>
+            </div>
           </div>
           <div class="form-actions">
-            <button class="btn btn-primary btn-save-section" data-id="${esc(sec._id)}">Save Changes</button>
+            <button class="btn btn-primary btn-save-section" data-id="${esc(sec._id)}" data-current-index="${idx}">Save Changes</button>
             <button class="btn btn-ghost btn-cancel-edit" data-id="${esc(sec._id)}">Cancel</button>
           </div>
         </div>
@@ -3997,6 +4131,18 @@
               form.classList.remove('open');
             }
 
+            const posSelect = form.querySelector('.edit-section-position');
+            const targetPos = posSelect ? parseInt(posSelect.value, 10) : -1;
+            const currentIdx = sections.findIndex(s => s._id === id);
+            let orderChanged = false;
+            if (targetPos >= 0 && targetPos !== currentIdx && currentIdx !== -1) {
+              const [moved] = sections.splice(currentIdx, 1);
+              sections.splice(targetPos, 0, moved);
+              orderChanged = true;
+              renderAll();
+              persistSectionOrder(sections.map(s => String(s._id || s.id)));
+            }
+
             showStatus('success', `Section updated successfully.`);
             autoHideStatus();
 
@@ -4025,6 +4171,104 @@
                 renderAll();
               }
               showStatus('error', 'Network error — could not update section');
+            }
+          });
+        });
+
+        // Move Section Up (One-click)
+        container.querySelectorAll('.btn-move-up-section').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const id = btn.dataset.id;
+            const idx = sections.findIndex(s => s._id === id);
+            if (idx > 0) {
+              moveSectionIndex(idx, idx - 1);
+              showStatus('success', 'Section moved up');
+              autoHideStatus();
+            }
+          });
+        });
+
+        // Move Section Down (One-click)
+        container.querySelectorAll('.btn-move-down-section').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const id = btn.dataset.id;
+            const idx = sections.findIndex(s => s._id === id);
+            if (idx !== -1 && idx < sections.length - 1) {
+              moveSectionIndex(idx, idx + 1);
+              showStatus('success', 'Section moved down');
+              autoHideStatus();
+            }
+          });
+        });
+
+        // Section Drag & Drop reordering
+        let draggedSecId = null;
+
+        container.querySelectorAll('.section-drag-handle').forEach(handle => {
+          handle.addEventListener('dragstart', (e) => {
+            draggedSecId = handle.dataset.id;
+            const card = handle.closest('.section-card');
+            if (card) {
+              card.classList.add('is-dragging');
+              e.dataTransfer.effectAllowed = 'move';
+              e.dataTransfer.setData('text/plain', draggedSecId);
+            }
+          });
+
+          handle.addEventListener('dragend', () => {
+            container.querySelectorAll('.section-card').forEach(c => {
+              c.classList.remove('is-dragging', 'drag-over-top', 'drag-over-bottom');
+            });
+            draggedSecId = null;
+          });
+        });
+
+        container.querySelectorAll('.section-card:not(.unsorted)').forEach(card => {
+          card.addEventListener('dragover', (e) => {
+            if (!draggedSecId) return;
+            const targetSecId = card.dataset.sectionId;
+            if (targetSecId === draggedSecId || targetSecId === 'unsorted') return;
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+
+            const rect = card.getBoundingClientRect();
+            const offset = e.clientY - rect.top;
+            if (offset < rect.height / 2) {
+              card.classList.add('drag-over-top');
+              card.classList.remove('drag-over-bottom');
+            } else {
+              card.classList.add('drag-over-bottom');
+              card.classList.remove('drag-over-top');
+            }
+          });
+
+          card.addEventListener('dragleave', () => {
+            card.classList.remove('drag-over-top', 'drag-over-bottom');
+          });
+
+          card.addEventListener('drop', (e) => {
+            if (!draggedSecId) return;
+            const targetSecId = card.dataset.sectionId;
+            if (targetSecId === draggedSecId || targetSecId === 'unsorted') return;
+            e.preventDefault();
+
+            const rect = card.getBoundingClientRect();
+            const isBefore = (e.clientY - rect.top) < rect.height / 2;
+
+            const fromIdx = sections.findIndex(s => s._id === draggedSecId);
+            let toIdx = sections.findIndex(s => s._id === targetSecId);
+
+            if (fromIdx !== -1 && toIdx !== -1) {
+              if (fromIdx < toIdx && isBefore) {
+                toIdx = toIdx - 1;
+              } else if (fromIdx > toIdx && !isBefore) {
+                toIdx = toIdx + 1;
+              }
+              moveSectionIndex(fromIdx, toIdx);
+              showStatus('success', 'Section reordered');
+              autoHideStatus();
             }
           });
         });

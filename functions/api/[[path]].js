@@ -685,9 +685,15 @@ export async function onRequest(context) {
       const user = await getAuthenticatedUser(request, env);
       if (!user) return errorResponse("Unauthorized", 401);
 
-      const res = await fetch(`${supabaseUrl}/rest/v1/sections?user_id=eq.${user.id}&order=created_at.asc`, {
+      // Attempt ordered by position, falling back to created_at
+      let res = await fetch(`${supabaseUrl}/rest/v1/sections?user_id=eq.${user.id}&order=position.asc,created_at.asc`, {
         headers: { "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}` }
       });
+      if (!res.ok) {
+        res = await fetch(`${supabaseUrl}/rest/v1/sections?user_id=eq.${user.id}&order=created_at.asc`, {
+          headers: { "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}` }
+        });
+      }
       const data = await res.json();
       const sections = (Array.isArray(data) ? data : []).map(s => ({
         _id: String(s.id),
@@ -695,6 +701,7 @@ export async function onRequest(context) {
         userId: String(s.user_id),
         name: s.name,
         aliases: s.aliases || [],
+        position: typeof s.position === "number" ? s.position : 0,
         createdAt: s.created_at,
         updatedAt: s.updated_at
       }));
@@ -736,10 +743,40 @@ export async function onRequest(context) {
           userId: String(section.user_id),
           name: section.name,
           aliases: section.aliases || [],
+          position: typeof section.position === "number" ? section.position : 0,
           createdAt: section.created_at,
           updatedAt: section.updated_at
         }
       }, 201);
+    }
+
+    if (pathname === "/api/sections/reorder" && method === "PUT") {
+      const user = await getAuthenticatedUser(request, env);
+      if (!user) return errorResponse("Unauthorized", 401);
+
+      const body = await request.json().catch(() => ({}));
+      const order = Array.isArray(body.order) ? body.order : [];
+      if (!order.length) return errorResponse("Order array of section IDs is required", 400);
+
+      try {
+        await Promise.all(
+          order.map((secId, idx) =>
+            fetch(`${supabaseUrl}/rest/v1/sections?id=eq.${secId}&user_id=eq.${user.id}`, {
+              method: "PATCH",
+              headers: {
+                "Content-Type": "application/json",
+                "apikey": supabaseKey,
+                "Authorization": `Bearer ${supabaseKey}`
+              },
+              body: JSON.stringify({ position: idx, updated_at: new Date().toISOString() })
+            })
+          )
+        );
+      } catch (err) {
+        console.warn("Could not persist section position to DB:", err.message);
+      }
+
+      return jsonResponse({ status: "success", reordered: true });
     }
 
     if (pathname.startsWith("/api/sections/") && method === "PUT") {

@@ -9,15 +9,28 @@ router.use(requireAuthenticatedUser);
 /* ── GET /api/sections ─────────────────────────────────────────── */
 router.get("/", async (req, res) => {
   try {
-    const { data: sections, error } = await supabase
+    let sections;
+    let { data, error } = await supabase
       .from("sections")
       .select("*")
       .eq("user_id", req.user.id)
+      .order("position", { ascending: true })
       .order("created_at", { ascending: true });
 
     if (error) {
-      console.error("[SECTIONS ERROR]", error);
-      throw error;
+      // Fallback if position column does not exist yet
+      const fallback = await supabase
+        .from("sections")
+        .select("*")
+        .eq("user_id", req.user.id)
+        .order("created_at", { ascending: true });
+      if (fallback.error) {
+        console.error("[SECTIONS ERROR]", fallback.error);
+        throw fallback.error;
+      }
+      sections = fallback.data;
+    } else {
+      sections = data;
     }
 
     console.log(`[SECTIONS] User ID: ${req.user.id} -> Found ${sections?.length || 0} sections`);
@@ -28,6 +41,7 @@ router.get("/", async (req, res) => {
       userId: String(s.user_id),
       name: s.name,
       aliases: s.aliases || [],
+      position: typeof s.position === "number" ? s.position : 0,
       createdAt: s.created_at,
       updatedAt: s.updated_at
     }));
@@ -92,6 +106,36 @@ router.post("/", async (req, res) => {
   } catch (error) {
     console.error("Section create error:", error);
     return res.status(500).json({ status: "error", message: error?.message || "Failed to create section" });
+  }
+});
+
+/* ── PUT /api/sections/reorder ──────────────────────────────────── */
+router.put("/reorder", async (req, res) => {
+  try {
+    const order = Array.isArray(req.body?.order) ? req.body.order : [];
+    if (!order.length) {
+      return res.status(400).json({ status: "error", message: "Order array of section IDs is required" });
+    }
+
+    // Try updating position in Supabase for each section
+    try {
+      await Promise.all(
+        order.map((secId, idx) =>
+          supabase
+            .from("sections")
+            .update({ position: idx })
+            .eq("id", secId)
+            .eq("user_id", req.user.id)
+        )
+      );
+    } catch (e) {
+      console.warn("Could not persist section position to DB:", e?.message);
+    }
+
+    return res.json({ status: "success", reordered: true });
+  } catch (err) {
+    console.error("Sections reorder error:", err);
+    return res.status(500).json({ status: "error", message: "Failed to reorder sections" });
   }
 });
 
