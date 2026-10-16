@@ -2331,6 +2331,46 @@
       border-color: var(--indigo);
       background: var(--indigo-bg);
     }
+    .btn-collapse-section {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+      margin-right: 0.1rem;
+    }
+    .btn-collapse-section:hover {
+      background: var(--bg2);
+      color: var(--text);
+      border-color: var(--border2);
+    }
+    .section-card .collapse-chevron {
+      transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+      transform: rotate(0deg);
+    }
+    .section-card.collapsed .collapse-chevron {
+      transform: rotate(-90deg);
+    }
+    .section-card.collapsed .section-card-header {
+      border-bottom: none;
+    }
+    .section-card.collapsed .mini-dropzone,
+    .section-card.collapsed .section-files,
+    .section-card.collapsed .unsorted-helper-text {
+      display: none !important;
+    }
+    .section-card-header {
+      cursor: pointer;
+      user-select: none;
+    }
     .section-header-actions .btn-delete-section {
       background: var(--red-bg);
       color: var(--red);
@@ -3634,6 +3674,39 @@
         await persistSectionOrder(newOrder);
       }
 
+      /* ── Section Collapse & Expansion ─────────────────────── */
+      function getCollapsedKey() {
+        const u = JSON.parse(localStorage.getItem('cleanDocUser') || 'null');
+        const uid = (u && (u.id || u._id || u.email)) || 'default';
+        return `cleandoc_collapsed_sections_${uid}`;
+      }
+
+      function getCollapsedSections() {
+        try {
+          return new Set(JSON.parse(localStorage.getItem(getCollapsedKey()) || '[]'));
+        } catch (e) {
+          return new Set();
+        }
+      }
+
+      function toggleSectionCollapse(secId) {
+        if (!secId) return;
+        const collapsedSet = getCollapsedSections();
+        const card = container.querySelector(`.section-card[data-section-id="${secId}"]`);
+        if (!card) return;
+
+        if (collapsedSet.has(secId)) {
+          collapsedSet.delete(secId);
+          card.classList.remove('collapsed');
+        } else {
+          collapsedSet.add(secId);
+          card.classList.add('collapsed');
+        }
+        try {
+          localStorage.setItem(getCollapsedKey(), JSON.stringify(Array.from(collapsedSet)));
+        } catch (e) {}
+      }
+
       /* ── API calls ─────────────────────────────────────────── */
       async function fetchSections() {
         const res = await fetch('/api/sections', { headers: authHeaders() });
@@ -3810,10 +3883,16 @@
         const fileListHtml = renderSectionFileList(sec._id, secFiles);
         const isFirst = idx === 0;
         const isLast = idx === sections.length - 1;
+        const isCollapsed = getCollapsedSections().has(sec._id);
 
         return `
-      <div class="section-card" data-section-id="${esc(sec._id)}">
-        <div class="section-card-header">
+      <div class="section-card ${isCollapsed ? 'collapsed' : ''}" data-section-id="${esc(sec._id)}">
+        <div class="section-card-header" data-id="${esc(sec._id)}">
+          <button class="btn-collapse-section" title="Collapse / Expand section" data-id="${esc(sec._id)}" aria-label="Toggle section">
+            <svg class="collapse-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
           <div class="section-color-dot" style="background:${color}"></div>
           <div class="section-name-text">${esc(sec.name)}</div>
           <div class="section-alias-chips">${aliasHtml}</div>
@@ -3889,10 +3968,16 @@
 
       function renderUnsortedCard(unsortedFiles) {
         const fileListHtml = renderSectionFileList('unsorted', unsortedFiles);
+        const isCollapsed = getCollapsedSections().has('unsorted');
 
         return `
-      <div class="section-card unsorted" data-section-id="unsorted">
-        <div class="section-card-header">
+      <div class="section-card unsorted ${isCollapsed ? 'collapsed' : ''}" data-section-id="unsorted">
+        <div class="section-card-header" data-id="unsorted">
+          <button class="btn-collapse-section" title="Collapse / Expand Unsorted" data-id="unsorted" aria-label="Toggle Unsorted">
+            <svg class="collapse-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
           <div class="section-color-dot" style="background:#f59e0b"></div>
           <div class="section-name-text">Unsorted</div>
           <span class="section-count-badge">${unsortedFiles.length} file${unsortedFiles.length !== 1 ? 's' : ''}</span>
@@ -4161,6 +4246,23 @@
               showStatus('success', 'Section moved down');
               autoHideStatus();
             }
+          });
+        });
+
+        // Collapse / Expand Toggle
+        container.querySelectorAll('.btn-collapse-section').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleSectionCollapse(btn.dataset.id);
+          });
+        });
+
+        container.querySelectorAll('.section-card-header').forEach(hdr => {
+          hdr.addEventListener('click', (e) => {
+            if (e.target.closest('.section-header-actions, .section-edit-form, input, button, select, a')) {
+              return;
+            }
+            toggleSectionCollapse(hdr.dataset.id);
           });
         });
 
@@ -5100,6 +5202,9 @@
               const secName = (secNameEl ? secNameEl.textContent : '').toLowerCase();
               if (!query || hasVisibleFile || secName.includes(query)) {
                 card.style.display = '';
+                if (query && hasVisibleFile && card.classList.contains('collapsed')) {
+                  card.classList.remove('collapsed');
+                }
               } else {
                 card.style.display = 'none';
               }
