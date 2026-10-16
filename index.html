@@ -76,6 +76,115 @@
     <section class="section wrap"><div class="callout"><div><p class="eyebrow">Start with one subject</p><h2>Turn “I know I saved it somewhere” into a finished thought.</h2></div><a class="button" href="/signup">Create your free account</a></div></section>
     <section class="section wrap faq"><div class="section-intro"><p class="eyebrow">Questions students ask</p><h2>Before you move your files in.</h2></div><details><summary>What can I organize in CleanDoc?</summary><p>Practical files, assignments, lecture notes, PDFs, code files, and other study documents that belong to your courses.</p></details><details><summary>Do I need to rename everything first?</summary><p>No. Start with the files you have. Sections and aliases help you build a useful library without a large setup project.</p></details><details><summary>Is CleanDoc a public notes library?</summary><p>No. CleanDoc is a personal document workspace. The public resources section is separate and contains general student guides.</p></details></section>
   </main>
-  <footer class="site-footer"><div class="wrap footer-grid"><div><a class="brand" href="/"><img class="brand-logo" src="/assets/cleandoc-logo-v3.svg" alt="" width="36" height="36"><span>CleanDoc</span></a><p>A calmer workspace for organizing college practicals, assignments, notes, and study files.</p></div><div><b>Explore</b><a href="/pricing">Pricing Plans</a><a href="/resources/">Resources</a><a href="/tools/">Student tools</a><a href="/docs/">Product docs</a></div><div><b>Company</b><a href="/about.html">About CleanDoc</a><a href="/contact.html">Contact support</a><a href="/privacy.html">Privacy policy</a></div><div><b>Account</b><a href="/login">Log in</a><a href="/signup">Create account</a><a href="/terms.html">Terms of use</a></div></div><div class="wrap footer-bottom"><span>© 2026 CleanDoc. All rights reserved.</span><span><a href="/terms.html">Terms</a> · <a href="/privacy.html">Privacy</a> · <a href="/contact.html">Contact</a></span></div></footer>
+  <footer class="site-footer"><div class="wrap footer-grid"><div><a class="brand" href="/"><img class="brand-logo" src="/assets/cleandoc-logo-v3.svg" alt="" width="36" height="36"><span>CleanDoc</span></a><p>A calmer workspace for organizing college practicals, assignments, notes, and study files.</p></div><div><b>Explore</b><a href="/pricing">Pricing Plans</a><a href="/resources/">Resources</a><a href="/tools/">Student tools</a><a href="/docs/">Product docs</a></div><div><b>Company</b><a href="/about.html">About CleanDoc</a><a href="/contact.html">Contact support</a><a href="/privacy.html">Privacy policy</a></div><div><b>Account</b><a href="/login">Log in</a><a href="/signup">Create account</a><a href="/terms.html">Terms of use</a></div></div><div class="wrap footer-bottom"><span>© 2026 CleanDoc. All rights reserved.</span><span><a href="/terms.html">Terms</a> · <a href="/privacy.html">Privacy</a> · <button type="button" id="footer-integrity-link" style="background:none;border:none;color:inherit;font:inherit;cursor:pointer;text-decoration:underline;padding:0;">Academic Honesty</button> · <a href="/contact.html">Contact</a></span></div></footer>
+
+  <!-- ── Academic Integrity Entry Warning Modal ─────────────────── -->
+  <div id="integrity-modal" class="integrity-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="integrity-modal-title">
+    <div class="integrity-modal-card">
+      <div class="integrity-modal-top">
+        <div class="integrity-modal-badge">
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2L1 21h22L12 2zm0 3.5L20.3 19H3.7L12 5.5zM11 10v4h2v-4h-2zm0 6v2h2v-2h-2z"/></svg>
+          Important Notice · Academic Integrity
+        </div>
+        <button type="button" class="integrity-modal-close" id="integrity-modal-close-btn" aria-label="Close warning">&times;</button>
+      </div>
+
+      <div class="integrity-modal-icon-header">
+        <div class="integrity-modal-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+        </div>
+        <h2 id="integrity-modal-title">Notice Before You Begin: Do Not Use CleanDoc for Cheating</h2>
+      </div>
+
+      <p class="integrity-modal-lead">
+        CleanDoc is built strictly for personal study and organizing your own coursework. By entering, you agree to uphold academic honesty and institutional rules.
+      </p>
+
+      <div class="integrity-modal-box">
+        <div class="integrity-modal-row">
+          <span class="integrity-icon-danger">✕</span>
+          <div>
+            <strong>Strictly no cheating, exam leaks, or plagiarism</strong>
+            <span>Never upload, share, or store test banks, live assessment sheets, unauthorized solution keys, or copied work.</span>
+          </div>
+        </div>
+        <div class="integrity-modal-row">
+          <span class="integrity-icon-success">✓</span>
+          <div>
+            <strong>Authentic student coursework only</strong>
+            <span>Store only documents, practical files, notes, and lab files created by you or permitted by your course syllabus.</span>
+          </div>
+        </div>
+        <div class="integrity-modal-row">
+          <span class="integrity-icon-warning">⚖</span>
+          <div>
+            <strong>Strict college honor code compliance</strong>
+            <span>Any form of academic dishonesty will result in immediate account termination and permanent removal of files.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="integrity-modal-actions">
+        <button type="button" class="button button-agree" id="integrity-modal-agree-btn">
+          I Understand &amp; Agree to the Code
+        </button>
+        <a href="/terms.html#academic-integrity" class="integrity-modal-terms-link" target="_blank" rel="noopener">
+          Read full Academic Integrity Policy &rarr;
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      var modal = document.getElementById('integrity-modal');
+      var agreeBtn = document.getElementById('integrity-modal-agree-btn');
+      var closeBtn = document.getElementById('integrity-modal-close-btn');
+      var footerLink = document.getElementById('footer-integrity-link');
+
+      function openModal() {
+        if (!modal) return;
+        modal.classList.add('active');
+        document.body.classList.add('integrity-modal-open');
+      }
+
+      function closeModal() {
+        if (!modal) return;
+        modal.classList.remove('active');
+        document.body.classList.remove('integrity-modal-open');
+        try {
+          sessionStorage.setItem('cleandoc_warning_acknowledged', 'true');
+        } catch (e) {}
+      }
+
+      if (agreeBtn) agreeBtn.addEventListener('click', closeModal);
+      if (closeBtn) closeBtn.addEventListener('click', closeModal);
+      if (footerLink) footerLink.addEventListener('click', function(e) {
+        e.preventDefault();
+        openModal();
+      });
+
+      if (modal) {
+        modal.addEventListener('click', function(e) {
+          if (e.target === modal) closeModal();
+        });
+        document.addEventListener('keydown', function(e) {
+          if (e.key === 'Escape' && modal.classList.contains('active')) {
+            closeModal();
+          }
+        });
+      }
+
+      // Check if user already acknowledged in this session
+      try {
+        var acknowledged = sessionStorage.getItem('cleandoc_warning_acknowledged');
+        if (!acknowledged) {
+          setTimeout(openModal, 150);
+        }
+      } catch (e) {
+        openModal();
+      }
+    })();
+  </script>
 </body>
 </html>
