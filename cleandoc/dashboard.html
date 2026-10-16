@@ -2331,38 +2331,6 @@
       border-color: var(--indigo);
       background: var(--indigo-bg);
     }
-    .section-drag-handle {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 20px;
-      height: 24px;
-      color: var(--muted);
-      cursor: grab;
-      border-radius: 4px;
-      transition: all 0.15s ease;
-      flex-shrink: 0;
-      user-select: none;
-      margin-right: 0.2rem;
-    }
-    .section-drag-handle:hover {
-      color: var(--text);
-      background: var(--bg3);
-    }
-    .section-drag-handle:active {
-      cursor: grabbing;
-    }
-    .section-card.is-dragging {
-      opacity: 0.45;
-      border: 1.5px dashed var(--indigo) !important;
-      transform: scale(0.995);
-    }
-    .section-card.drag-over-top {
-      border-top: 3px solid var(--indigo) !important;
-    }
-    .section-card.drag-over-bottom {
-      border-bottom: 3px solid var(--indigo) !important;
-    }
     .section-header-actions .btn-delete-section {
       background: var(--red-bg);
       color: var(--red);
@@ -3846,13 +3814,6 @@
         return `
       <div class="section-card" data-section-id="${esc(sec._id)}">
         <div class="section-card-header">
-          <div class="section-drag-handle" title="Drag to reorder section" aria-label="Drag to reorder" draggable="true" data-id="${esc(sec._id)}">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-              <circle cx="9" cy="5" r="1.5"/><circle cx="15" cy="5" r="1.5"/>
-              <circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/>
-              <circle cx="9" cy="19" r="1.5"/><circle cx="15" cy="19" r="1.5"/>
-            </svg>
-          </div>
           <div class="section-color-dot" style="background:${color}"></div>
           <div class="section-name-text">${esc(sec.name)}</div>
           <div class="section-alias-chips">${aliasHtml}</div>
@@ -4198,76 +4159,6 @@
             if (idx !== -1 && idx < sections.length - 1) {
               moveSectionIndex(idx, idx + 1);
               showStatus('success', 'Section moved down');
-              autoHideStatus();
-            }
-          });
-        });
-
-        // Section Drag & Drop reordering
-        let draggedSecId = null;
-
-        container.querySelectorAll('.section-drag-handle').forEach(handle => {
-          handle.addEventListener('dragstart', (e) => {
-            draggedSecId = handle.dataset.id;
-            const card = handle.closest('.section-card');
-            if (card) {
-              card.classList.add('is-dragging');
-              e.dataTransfer.effectAllowed = 'move';
-              e.dataTransfer.setData('text/plain', draggedSecId);
-            }
-          });
-
-          handle.addEventListener('dragend', () => {
-            container.querySelectorAll('.section-card').forEach(c => {
-              c.classList.remove('is-dragging', 'drag-over-top', 'drag-over-bottom');
-            });
-            draggedSecId = null;
-          });
-        });
-
-        container.querySelectorAll('.section-card:not(.unsorted)').forEach(card => {
-          card.addEventListener('dragover', (e) => {
-            if (!draggedSecId) return;
-            const targetSecId = card.dataset.sectionId;
-            if (targetSecId === draggedSecId || targetSecId === 'unsorted') return;
-            e.preventDefault();
-            e.dataTransfer.dropEffect = 'move';
-
-            const rect = card.getBoundingClientRect();
-            const offset = e.clientY - rect.top;
-            if (offset < rect.height / 2) {
-              card.classList.add('drag-over-top');
-              card.classList.remove('drag-over-bottom');
-            } else {
-              card.classList.add('drag-over-bottom');
-              card.classList.remove('drag-over-top');
-            }
-          });
-
-          card.addEventListener('dragleave', () => {
-            card.classList.remove('drag-over-top', 'drag-over-bottom');
-          });
-
-          card.addEventListener('drop', (e) => {
-            if (!draggedSecId) return;
-            const targetSecId = card.dataset.sectionId;
-            if (targetSecId === draggedSecId || targetSecId === 'unsorted') return;
-            e.preventDefault();
-
-            const rect = card.getBoundingClientRect();
-            const isBefore = (e.clientY - rect.top) < rect.height / 2;
-
-            const fromIdx = sections.findIndex(s => s._id === draggedSecId);
-            let toIdx = sections.findIndex(s => s._id === targetSecId);
-
-            if (fromIdx !== -1 && toIdx !== -1) {
-              if (fromIdx < toIdx && isBefore) {
-                toIdx = toIdx - 1;
-              } else if (fromIdx > toIdx && !isBefore) {
-                toIdx = toIdx + 1;
-              }
-              moveSectionIndex(fromIdx, toIdx);
-              showStatus('success', 'Section reordered');
               autoHideStatus();
             }
           });
