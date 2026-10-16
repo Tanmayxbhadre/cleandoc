@@ -1449,57 +1449,68 @@ summary {
 
 /* ── Horizontal Scrolling Warning Ticker ─────────────────────── */
 .integrity-ticker {
-  background: #18110b;
-  color: #fed7aa;
-  border-bottom: 2px solid #d97736;
-  padding: 8px 0;
-  overflow: hidden;
+  background: #18110b !important;
+  color: #fed7aa !important;
+  border-bottom: 2px solid #d97736 !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  display: flex !important;
+  align-items: center !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
   user-select: none;
-  font-size: 0.76rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  line-height: 1.4;
+  font-size: 0.78rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
   position: relative;
   z-index: 50;
+  width: 100% !important;
+  box-sizing: border-box !important;
 }
 
 .integrity-ticker:hover .integrity-ticker-track {
-  animation-play-state: paused;
+  animation-play-state: paused !important;
 }
 
 .integrity-ticker-track {
-  display: flex;
-  width: max-content;
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  width: max-content !important;
+  white-space: nowrap !important;
   will-change: transform;
-  animation: ticker-scroll 28s linear infinite;
+  animation: ticker-scroll 26s linear infinite !important;
 }
 
 .integrity-ticker-content {
-  display: flex;
-  align-items: center;
-  white-space: nowrap;
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
 }
 
 .ticker-alert {
-  color: #ff9147;
-  font-weight: 900;
-  margin-right: 4px;
+  color: #ff9147 !important;
+  font-weight: 900 !important;
+  margin-right: 6px;
 }
 
 .ticker-dot {
-  color: #d97736;
-  margin: 0 18px;
-  font-weight: 900;
+  color: #d97736 !important;
+  margin: 0 18px !important;
+  font-weight: 900 !important;
   opacity: 0.85;
 }
 
 @keyframes ticker-scroll {
-  from {
-    transform: translateX(0);
+  0% {
+    transform: translate3d(0, 0, 0);
   }
-  to {
-    transform: translateX(-50%);
+  100% {
+    transform: translate3d(-50%, 0, 0);
   }
 }
 

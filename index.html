@@ -19,13 +19,71 @@
   <meta name="twitter:description" content="A calmer workspace for organizing college practical files, assignments, notes, and PDFs.">
   <meta name="twitter:image" content="https://cleandoc.tech/og-preview.png">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/public.css">
+  <link rel="stylesheet" href="/public.css?v=20261016b">
+  <style>
+    .integrity-ticker {
+      background: #18110b !important;
+      color: #fed7aa !important;
+      border-bottom: 2px solid #d97736 !important;
+      height: 38px !important;
+      min-height: 38px !important;
+      max-height: 38px !important;
+      display: flex !important;
+      align-items: center !important;
+      overflow: hidden !important;
+      white-space: nowrap !important;
+      user-select: none;
+      font-size: 0.78rem !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.08em !important;
+      text-transform: uppercase !important;
+      position: relative;
+      z-index: 50;
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+    .integrity-ticker:hover .integrity-ticker-track {
+      animation-play-state: paused !important;
+    }
+    .integrity-ticker-track {
+      display: flex !important;
+      flex-direction: row !important;
+      flex-wrap: nowrap !important;
+      width: max-content !important;
+      white-space: nowrap !important;
+      will-change: transform;
+      animation: ticker-scroll 26s linear infinite !important;
+    }
+    .integrity-ticker-content {
+      display: flex !important;
+      flex-direction: row !important;
+      flex-wrap: nowrap !important;
+      align-items: center !important;
+      white-space: nowrap !important;
+      flex-shrink: 0 !important;
+    }
+    .ticker-alert {
+      color: #ff9147 !important;
+      font-weight: 900 !important;
+      margin-right: 6px;
+    }
+    .ticker-dot {
+      color: #d97736 !important;
+      margin: 0 18px !important;
+      font-weight: 900 !important;
+      opacity: 0.85;
+    }
+    @keyframes ticker-scroll {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-50%, 0, 0); }
+    }
+  </style>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"CleanDoc","url":"https://cleandoc.tech/","applicationCategory":"ProductivityApplication","operatingSystem":"Web","description":"A student-focused workspace for organizing college documents.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 </head>
 <body>
-  <div class="integrity-ticker" role="region" aria-label="Academic Integrity Announcement">
-    <div class="integrity-ticker-track">
-      <div class="integrity-ticker-content">
+  <div class="integrity-ticker" role="region" aria-label="Academic Integrity Announcement" style="background:#18110b;color:#fed7aa;border-bottom:2px solid #d97736;height:38px;min-height:38px;max-height:38px;display:flex;align-items:center;overflow:hidden;white-space:nowrap;width:100%;box-sizing:border-box;">
+    <div class="integrity-ticker-track" style="display:flex;flex-direction:row;flex-wrap:nowrap;white-space:nowrap;width:max-content;">
+      <div class="integrity-ticker-content" style="display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;white-space:nowrap;flex-shrink:0;">
         <span><strong class="ticker-alert">⚠️ WARNING:</strong> DO NOT USE FOR CHEATING OR ACADEMIC DISHONESTY</span>
         <span class="ticker-dot">•</span>
         <span>CLEANDOC IS STRICTLY FOR PERSONAL STUDY &amp; ORGANIZATION</span>
