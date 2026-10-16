@@ -1447,6 +1447,62 @@ summary {
   }
 }
 
+/* ── Horizontal Scrolling Warning Ticker ─────────────────────── */
+.integrity-ticker {
+  background: #18110b;
+  color: #fed7aa;
+  border-bottom: 2px solid #d97736;
+  padding: 8px 0;
+  overflow: hidden;
+  user-select: none;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.4;
+  position: relative;
+  z-index: 50;
+}
+
+.integrity-ticker:hover .integrity-ticker-track {
+  animation-play-state: paused;
+}
+
+.integrity-ticker-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: ticker-scroll 28s linear infinite;
+}
+
+.integrity-ticker-content {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.ticker-alert {
+  color: #ff9147;
+  font-weight: 900;
+  margin-right: 4px;
+}
+
+.ticker-dot {
+  color: #d97736;
+  margin: 0 18px;
+  font-weight: 900;
+  opacity: 0.85;
+}
+
+@keyframes ticker-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
 /* ── Academic Integrity Entry Modal ───────────────────────────── */
 .integrity-modal-overlay {
   position: fixed;
