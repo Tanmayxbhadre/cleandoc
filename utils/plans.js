@@ -1,7 +1,7 @@
 /**
  * CleanDoc Centralized Plan Configuration
  * Clean & simple document-based pricing (15 docs for Free, 50 docs for Pro).
- * Non-recurring tiers (₹37/mo, ₹370/yr, ₹555 lifetime) with 5-day grace period.
+ * Non-recurring tiers (₹29/mo, ₹199/yr, ₹499 lifetime) with 5-day grace period.
  */
 
 const GRACE_PERIOD_DAYS = 5;
@@ -36,17 +36,17 @@ const PLANS = {
     id: "pro_monthly",
     tier: "pro",
     name: "CleanDoc Pro (1 Month)",
-    badge: "Pro",
-    price: 3700, // in paise (₹37.00)
-    priceAmount: 37,
+    badge: "Exam Pass",
+    price: 2900, // in paise (₹29.00)
+    priceAmount: 29,
     currency: "INR",
     interval: "monthly",
     durationDays: 30,
     gracePeriodDays: GRACE_PERIOD_DAYS,
-    priceDisplay: "₹37 / month",
-    description: "1 month access. Up to 50 documents. No automatic deductions.",
+    priceDisplay: "₹29 / month",
+    description: "1 month exam pass. Up to 50 active course documents. Zero auto-renewals.",
     documentLimit: 50,
-    documentLimitDisplay: "50 documents",
+    documentLimitDisplay: "50 active course documents",
     features: {
       ai_summary: true,
       ai_organization: true,
@@ -62,18 +62,18 @@ const PLANS = {
     id: "pro_yearly",
     tier: "pro",
     name: "CleanDoc Pro (1 Year)",
-    badge: "Pro Annual",
-    price: 37000, // in paise (₹370.00)
-    priceAmount: 370,
+    badge: "Annual Academic Pass",
+    price: 19900, // in paise (₹199.00)
+    priceAmount: 199,
     currency: "INR",
     interval: "yearly",
     durationDays: 365,
     gracePeriodDays: GRACE_PERIOD_DAYS,
-    priceDisplay: "₹370 / year",
-    savingsDisplay: "Save ₹74 (2 Months Free)",
-    description: "12 months access. Up to 50 documents. 2 months free.",
+    priceDisplay: "₹199 / year",
+    savingsDisplay: "Save 43% (Just ₹16/month)",
+    description: "12 months access. Up to 50 active documents across both semesters.",
     documentLimit: 50,
-    documentLimitDisplay: "50 documents",
+    documentLimitDisplay: "50 active course documents",
     features: {
       ai_summary: true,
       ai_organization: true,
@@ -89,18 +89,18 @@ const PLANS = {
     id: "pro_lifetime",
     tier: "pro",
     name: "CleanDoc Pro (Lifetime)",
-    badge: "Pro Lifetime",
-    price: 55500, // in paise (₹555.00)
-    priceAmount: 555,
+    badge: "4-Year Degree Pass",
+    price: 49900, // in paise (₹499.00)
+    priceAmount: 499,
     currency: "INR",
     interval: "lifetime",
     durationDays: 36500, // ~100 years
     gracePeriodDays: 0,
-    priceDisplay: "₹555 one-time",
-    savingsDisplay: "Never pay again",
-    description: "Lifetime access. Up to 50 documents for your entire college journey.",
+    priceDisplay: "₹499 one-time",
+    savingsDisplay: "Pay Once · Use Throughout Degree",
+    description: "One single payment for your entire college journey. Up to 50 active course documents.",
     documentLimit: 50,
-    documentLimitDisplay: "50 documents",
+    documentLimitDisplay: "50 active course documents",
     features: {
       ai_summary: true,
       ai_organization: true,

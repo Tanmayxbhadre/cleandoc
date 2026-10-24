@@ -30,28 +30,28 @@ const PLANS = {
   PRO_MONTHLY: {
     id: "pro_monthly",
     name: "CleanDoc Pro (1 Month)",
-    price: 3700,
-    priceDisplay: "₹37 / month",
+    price: 2900,
+    priceDisplay: "₹29 / month",
     documentLimit: 50,
-    documentLimitDisplay: "50 documents",
+    documentLimitDisplay: "50 active documents",
     features: { ai_summary: true, ai_organization: true, advanced_search: true, remove_ads: true }
   },
   PRO_YEARLY: {
     id: "pro_yearly",
     name: "CleanDoc Pro (1 Year)",
-    price: 37000,
-    priceDisplay: "₹370 / year",
+    price: 19900,
+    priceDisplay: "₹199 / year",
     documentLimit: 50,
-    documentLimitDisplay: "50 documents",
+    documentLimitDisplay: "50 active documents",
     features: { ai_summary: true, ai_organization: true, advanced_search: true, remove_ads: true }
   },
   PRO_LIFETIME: {
     id: "pro_lifetime",
     name: "CleanDoc Pro (Lifetime)",
-    price: 55500,
-    priceDisplay: "₹555 one-time",
+    price: 49900,
+    priceDisplay: "₹499 one-time",
     documentLimit: 50,
-    documentLimitDisplay: "50 documents",
+    documentLimitDisplay: "50 active documents",
     features: { ai_summary: true, ai_organization: true, advanced_search: true, remove_ads: true }
   }
 };
