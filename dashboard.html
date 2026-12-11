@@ -56,7 +56,6 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/app.css?v=2.3.0">
-  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <noscript>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
   </noscript>
@@ -3006,7 +3005,83 @@
         min-height: 38px;
       }
     }
+
+    /* Compact workspace: keep everyday file actions visible without crowding each row. */
+    .file-actions-row .file-more-toggle, .section-more-toggle, .upload-mobile-label { display: none; }
+    .file-secondary-actions { display: contents; }
+
+    @media (max-width: 640px) {
+      .page-wrap {
+        padding-inline: max(14px, env(safe-area-inset-left)) max(14px, env(safe-area-inset-right));
+        padding-bottom: max(24px, env(safe-area-inset-bottom));
+      }
+      .brand-sub, .upload-desktop-label, .dropzone-card .supported-types { display: none; }
+      .upload-mobile-label { display: inline; }
+      .site-header .user-profile-btn, .dropdown-item, .sections-toolbar .btn-new-section,
+      .dash-search-box, .section-header-actions .btn-icon, .section-order-pill .btn-order-arrow,
+      .btn-collapse-section, .btn-rename-trigger, .new-section-form .btn,
+      .section-edit-form .btn, .rename-inline button, .move-dropdown button {
+        min-height: 44px;
+      }
+      .section-header-actions .btn-icon, .section-order-pill .btn-order-arrow,
+      .btn-collapse-section, .btn-rename-trigger { min-width: 44px; }
+      .dropzone-card {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-rows: auto auto;
+        justify-items: start;
+        align-items: center;
+        gap: 3px 12px;
+        padding: 12px;
+        text-align: left;
+      }
+      .dropzone-icon-wrap { grid-row: span 2; margin: 0; }
+      .dropzone-sub { margin: 0; line-height: 1.45; }
+      .global-dropzone-wrap { margin-bottom: 1.15rem; }
+      .dash-search-box { min-width: 0; }
+      #dash-filter-input { min-width: 0; font-size: 16px !important; }
+      #grace-period-alert, #exam-countdown-banner, #soft-limit-banner {
+        flex-wrap: wrap;
+      }
+      .section-card-header { flex-wrap: wrap; gap: 4px; padding: 8px 10px; }
+      .section-header-title-wrap { flex: 1 1 0; }
+      .section-header-title-wrap .section-name-text { white-space: normal; overflow-wrap: anywhere; }
+      .section-more-toggle { display: inline-flex; min-width: 44px; min-height: 44px; justify-content: center; padding: 0; font-size: 1.2rem; }
+      .section-header-actions { display: none; flex: 0 0 100%; justify-content: flex-end; }
+      .section-more-toggle[aria-expanded="true"] + .section-header-actions { display: flex; }
+      .storage-widget-footer { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; }
+      .storage-widget-values { margin-top: 0; }
+      .storage-upgrade-link { display: inline-flex; min-height: 44px; align-items: center; }
+      .global-dropzone-wrap { padding-block: 14px; }
+      .file-card { padding: 10px; }
+      .file-card, .section-card { animation: none; }
+      .dropzone-title { margin: 0; }
+      .file-original-name, .file-display-name { overflow-wrap: anywhere; }
+      .file-actions-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+      .file-actions-row .btn-file-action {
+        min-width: 0;
+        min-height: 44px;
+        padding-inline: 3px;
+        gap: 4px;
+      }
+      .file-actions-row .file-more-toggle { display: inline-flex; }
+      .file-more-toggle [aria-hidden] { font-size: 16px; line-height: 1; }
+      .file-secondary-actions { display: none; grid-column: 1 / -1; }
+      .file-more-toggle[aria-expanded="true"] + .file-secondary-actions {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 5px;
+      }
+      .file-actions-row .btn-file-delete { grid-column: auto; }
+      .modal { max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain; }
+      .site-footer { margin-top: 2rem; }
+    }
+    @media (max-width: 360px) {
+      .file-actions-row .btn-file-action svg { display: none; }
+      .file-secondary-actions .btn-file-action { white-space: normal; }
+    }
   </style>
+  <script src="/script/plan-intent.js"></script>
 </head>
 
 <body>
@@ -3026,7 +3101,7 @@
       </div>
 
       <div class="user-menu-wrapper">
-        <button class="user-profile-btn" id="user-profile-btn" aria-haspopup="true" aria-expanded="false" title="Account settings">
+        <button class="user-profile-btn" id="user-profile-btn" aria-haspopup="true" aria-expanded="false" aria-label="Account settings" title="Account settings">
           <div class="user-avatar" id="user-avatar">S</div>
           <span class="user-name" id="user-display">Student</span>
           <span class="plan-badge plan-badge-free" id="header-plan-badge">Free</span>
@@ -3080,6 +3155,30 @@
       <a href="/pricing" class="btn btn-primary" style="padding: 0.4rem 0.85rem; font-size: 0.82rem; text-decoration: none; white-space: nowrap;">Renew (₹29) &rarr;</a>
     </div>
 
+    <!-- ── Exam Season Countdown Banner ───────────────────── -->
+    <div id="exam-countdown-banner" style="display: none; background: linear-gradient(135deg, #18322f 0%, #214e44 100%); color: #ffffff; border-radius: 12px; padding: 0.9rem 1.25rem; margin-bottom: 1.25rem; font-size: 0.88rem; align-items: center; justify-content: space-between; gap: 1rem; box-shadow: 0 4px 16px rgba(24, 50, 47, 0.12);">
+      <div style="display: flex; align-items: center; gap: 0.75rem;">
+        <span style="font-size: 1.35rem;">⚡</span>
+        <div>
+          <strong style="color: #6ee7b7;" id="exam-banner-headline">University Semester Exams starting soon:</strong>
+          <span style="color: #e5e7eb; margin-left: 0.25rem;" id="exam-banner-sub">Get your practical PDFs &amp; 2-minute viva cheat sheets organized.</span>
+        </div>
+      </div>
+      <a href="/pricing" class="btn btn-primary" style="padding: 0.42rem 0.9rem; font-size: 0.82rem; text-decoration: none; white-space: nowrap; background: #2d6658; color: #ffffff; border-color: #6ee7b7;">Get Exam Pass ₹29 &rarr;</a>
+    </div>
+
+    <!-- ── Soft Limit Alert Banner (12-14 docs) ─────────────── -->
+    <div id="soft-limit-banner" style="display: none; background: #fefce8; border: 1px solid #fef08a; border-radius: 12px; padding: 0.85rem 1.25rem; margin-bottom: 1.25rem; font-size: 0.88rem; color: #854d0e; align-items: center; justify-content: space-between; gap: 1rem;">
+      <div style="display: flex; align-items: center; gap: 0.6rem;">
+        <span style="font-size: 1.2rem;">📌</span>
+        <div>
+          <strong id="soft-limit-count-text">Almost at the Free plan limit:</strong>
+          <span style="margin-left: 0.2rem;">All your current files remain 100% safe. Upgrade anytime for 50 active documents &amp; unlimited AI cheat sheets.</span>
+        </div>
+      </div>
+      <a href="/pricing" class="btn btn-secondary" style="padding: 0.38rem 0.85rem; font-size: 0.82rem; text-decoration: none; white-space: nowrap; border-color: #ca8a04; color: #854d0e;">Upgrade (₹29) &rarr;</a>
+    </div>
+
     <!-- ── Document Quota & Plan Widget ───────────────────── -->
     <div class="storage-widget" id="storage-widget">
       <div class="storage-widget-header">
@@ -3101,7 +3200,7 @@
     <!-- ── Global Upload ──────────────────────────────────── -->
     <main id="main-content">
     <div class="global-dropzone-wrap">
-      <p class="section-heading">GLOBAL UPLOAD — AUTO SORT</p>
+      <p class="section-heading">Quick upload</p>
       <div class="dropzone-card" id="global-dropzone">
         <input type="file" id="global-file-input" multiple
           accept=".doc,.docx,.pdf,.png,.jpg,.jpeg,.gif,.webp,.c,.cpp,.h,.hpp,.java,.py,.js,.html,.css,.txt,.zip"
@@ -3113,8 +3212,8 @@
             <path d="m9 16 3-3 3 3"/>
           </svg>
         </div>
-        <div class="dropzone-title">Drop files here to auto-sort</div>
-        <div class="dropzone-sub">Files are matched to sections by name &amp; aliases. No match &rarr; Unsorted.</div>
+        <div class="dropzone-title"><span class="upload-desktop-label">Drop files here to auto-sort</span><span class="upload-mobile-label">Choose files</span></div>
+        <div class="dropzone-sub">CleanDoc sorts matching files by subject. Other files go to Unsorted.</div>
         <div class="supported-types">
           <span class="type-pill">DOC / DOCX</span>
           <span class="type-pill">PDF</span>
@@ -3138,7 +3237,7 @@
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
           </svg>
-          <input type="text" id="dash-filter-input" placeholder="Filter files or sections..." aria-label="Search and filter files in dashboard">
+          <input type="text" id="dash-filter-input" placeholder="Search your files" aria-label="Search and filter files in dashboard">
         </div>
         <button class="btn btn-primary btn-new-section" id="btn-new-section">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
@@ -3329,6 +3428,11 @@
 
         if (oauthToken) {
           localStorage.setItem('cleanDocToken', oauthToken);
+          const selectedPass = window.cleanDocPlanIntent.consumeGooglePlan();
+          if (selectedPass) {
+            window.location.replace(window.cleanDocPlanIntent.pricingUrl(selectedPass));
+            return;
+          }
           history.replaceState(null, '', window.location.pathname + window.location.search);
         }
       }
@@ -3435,6 +3539,7 @@
 
       function renderSubscriptionUI(sub) {
         if (!sub) return;
+        window.currentSub = sub;
         const isPro = Boolean(sub.isPro);
         const planName = sub.plan?.name || (isPro ? 'CleanDoc Pro' : 'CleanDoc Free');
         const badgeText = isPro ? '✨ Pro' : 'Free';
@@ -3513,6 +3618,51 @@
               e.preventDefault();
               window.location.href = '/pricing';
             };
+          }
+        }
+
+        // Soft Limit Banner (12-14 docs on Free tier)
+        const softLimitBanner = document.getElementById('soft-limit-banner');
+        if (softLimitBanner) {
+          if (!isPro && currentDocs >= 12 && currentDocs < 15) {
+            softLimitBanner.style.display = 'flex';
+            const countText = document.getElementById('soft-limit-count-text');
+            if (countText) {
+              const left = Math.max(1, 15 - currentDocs);
+              countText.textContent = `Only ${left} upload slot${left === 1 ? '' : 's'} remaining on Free tier:`;
+            }
+          } else {
+            softLimitBanner.style.display = 'none';
+          }
+        }
+
+        // Exam Season Countdown Banner (within 25 days - ONLY for Free users)
+        const examBanner = document.getElementById('exam-countdown-banner');
+        if (examBanner) {
+          const upcomingExams = [
+            { name: 'Semester Practical Submissions', date: '2026-11-10' },
+            { name: 'University Theory Exams', date: '2026-12-01' },
+            { name: 'Mid-term Syllabi Viva', date: '2027-05-15' }
+          ];
+          const now = new Date();
+          let nextExam = null;
+          let minDays = 999;
+          for (const ex of upcomingExams) {
+            const exDate = new Date(ex.date);
+            const diffDays = Math.ceil((exDate - now) / (1000 * 60 * 60 * 24));
+            if (diffDays >= 0 && diffDays < minDays) {
+              minDays = diffDays;
+              nextExam = ex;
+            }
+          }
+          if (!isPro && nextExam && minDays <= 25) {
+            examBanner.style.display = 'flex';
+            const hl = document.getElementById('exam-banner-headline');
+            if (hl) {
+              hl.textContent = `${nextExam.name} in ${minDays} day${minDays === 1 ? '' : 's'}:`;
+            }
+          } else {
+            examBanner.style.display = 'none';
           }
         }
 
@@ -3856,7 +4006,7 @@
               }
               if (xhr.status === 403 && (data.code === 'STORAGE_LIMIT_EXCEEDED' || data.code === 'DOCUMENT_LIMIT_EXCEEDED')) {
                 syncSubscriptionState();
-                showToast(data.message || 'Plan quota limit reached. Upgrade to CleanDoc Pro for 10 GB storage.', 'error', {
+                showToast(data.message || 'Free document limit reached (15/15). Upgrade to CleanDoc Pro (50 documents) to keep uploading.', 'error', {
                   actionText: 'Upgrade to Pro',
                   onAction: () => { window.location.href = '/pricing'; }
                 });
@@ -4140,6 +4290,25 @@
 
         // Render defined sections
         let html = '';
+
+        // Semester Sorted milestone card (10+ docs)
+        if (files.length >= 10 && !localStorage.getItem('cleandoc_milestone_10_dismissed')) {
+          html += `
+          <div class="milestone-banner" id="semester-sorted-card" style="background: linear-gradient(135deg, #e7f5ee 0%, #f0fdf4 100%); border: 1px solid #b7dfcf; border-radius: 14px; padding: 1.1rem 1.4rem; margin-bottom: 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+              <span style="font-size: 1.75rem;">🎉</span>
+              <div>
+                <div style="font-weight: 800; color: #18322f; font-size: 0.98rem;">Semester Sorted: ${files.length} Documents Organized!</div>
+                <div style="font-size: 0.84rem; color: #60716d;">You're fully prepped for submissions. Share with classmates who are still scrambling.</div>
+              </div>
+            </div>
+            <div style="display: flex; gap: 0.5rem; align-items: center;">
+              <button class="btn btn-primary btn-share-milestone" style="padding: 0.4rem 0.85rem; font-size: 0.82rem; background: #21634f; border-color: #21634f;">Share Status &rarr;</button>
+              <button class="btn btn-ghost btn-dismiss-milestone" style="padding: 0.4rem 0.6rem; font-size: 0.9rem;" title="Dismiss">&times;</button>
+            </div>
+          </div>`;
+        }
+
         sections.forEach((sec, idx) => {
           const secFiles = sectionFiles[sec._id] || [];
           html += renderSectionCard(sec, secFiles, idx);
@@ -4152,21 +4321,48 @@
         // Empty state handling
         if (files.length === 0) {
           if (sections.length === 0) {
-            html = `<div class="empty-global">
-          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-            <polyline points="14 2 14 8 20 8"/>
-          </svg>
-          <p>No files uploaded yet</p>
-        </div>`;
+            html = `<div class="empty-onboarding-card" style="background: #ffffff; border: 1px solid #dfe6df; border-radius: 16px; padding: 1.75rem; margin-bottom: 1.5rem; box-shadow: 0 4px 20px rgba(0,0,0,0.03);">
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.5rem;">
+                <div>
+                  <h3 style="font-size: 1.15rem; font-weight: 800; color: #18322f; margin-bottom: 0.25rem;">Get Semester-Ready in 2 Minutes</h3>
+                  <p style="font-size: 0.85rem; color: #60716d;">Set up your courses now so you never scramble for notes or practical code before submissions.</p>
+                </div>
+                <span style="font-size: 0.76rem; font-weight: 700; background: #e7f5ee; color: #21634f; padding: 4px 10px; border-radius: 999px;">Step 1 of 3</span>
+              </div>
+
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 0.5rem;">
+                <div style="background: #f7f8f4; border: 1px solid #dfe6df; border-radius: 12px; padding: 1rem;">
+                  <div style="font-size: 0.8rem; font-weight: 800; color: #2d6658; text-transform: uppercase; margin-bottom: 0.4rem;">1. ADD YOUR SUBJECTS</div>
+                  <p style="font-size: 0.84rem; color: #18322f; margin-bottom: 0.75rem;">Click to instantly add standard semester subjects:</p>
+                  <div style="display: flex; flex-wrap: wrap; gap: 0.4rem;">
+                    <button type="button" class="btn btn-secondary quick-add-btn" data-subject="DBMS" data-aliases="dbms,database,sql" style="padding: 0.25rem 0.6rem; font-size: 0.76rem;">+ DBMS</button>
+                    <button type="button" class="btn btn-secondary quick-add-btn" data-subject="Python Lab" data-aliases="python,py,coding" style="padding: 0.25rem 0.6rem; font-size: 0.76rem;">+ Python</button>
+                    <button type="button" class="btn btn-secondary quick-add-btn" data-subject="Operating Systems" data-aliases="os,linux,unix" style="padding: 0.25rem 0.6rem; font-size: 0.76rem;">+ OS</button>
+                    <button type="button" class="btn btn-secondary quick-add-btn" data-subject="Networks" data-aliases="cn,network,networking" style="padding: 0.25rem 0.6rem; font-size: 0.76rem;">+ CN</button>
+                  </div>
+                </div>
+
+                <div style="background: #f7f8f4; border: 1px solid #dfe6df; border-radius: 12px; padding: 1rem;">
+                  <div style="font-size: 0.8rem; font-weight: 800; color: #2d6658; text-transform: uppercase; margin-bottom: 0.4rem;">2. DROP ANY FILE</div>
+                  <p style="font-size: 0.84rem; color: #18322f; margin-bottom: 0.5rem;">Drop any PDF, DOCX, or code file into the dropzone above.</p>
+                  <div style="font-size: 0.76rem; color: #60716d;">Auto-sorts into matching subjects by file name.</div>
+                </div>
+
+                <div style="background: #f7f8f4; border: 1px solid #dfe6df; border-radius: 12px; padding: 1rem;">
+                  <div style="font-size: 0.8rem; font-weight: 800; color: #2d6658; text-transform: uppercase; margin-bottom: 0.4rem;">3. AI CHEAT SHEET</div>
+                  <p style="font-size: 0.84rem; color: #18322f; margin-bottom: 0.5rem;">Preview any practical and tap 'AI Summarize' for 2-min exam recaps.</p>
+                  <div style="font-size: 0.76rem; color: #21634f; font-weight: 700;">${window.currentSub?.isPro ? '⚡ Pro active: Unlimited AI revision sheets' : '⚡ 3 free AI summaries included'}</div>
+                </div>
+              </div>
+            </div>`;
           } else {
-            html = `<div class="empty-global" style="margin-bottom: 1.25rem; padding: 1.25rem;">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="vertical-align: middle; margin-right: 0.4rem;">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-            <polyline points="14 2 14 8 20 8"/>
-          </svg>
-          <span style="font-weight: 600;">No files uploaded yet</span>
-        </div>` + html;
+            html = `<div class="empty-global" style="margin-bottom: 1.25rem; padding: 1.25rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;">
+              <div>
+                <span style="font-weight: 700; color: #18322f;">Drop your practical PDFs or code above</span>
+                <span style="font-size: 0.84rem; color: #60716d; display: block;">CleanDoc automatically files them into your created subjects.</span>
+              </div>
+              <span style="font-size: 0.78rem; font-weight: 700; background: #e7f5ee; color: #21634f; padding: 4px 10px; border-radius: 999px;">Ready to auto-sort</span>
+            </div>` + html;
           }
         }
 
@@ -4199,7 +4395,10 @@
             <div class="section-alias-chips">${aliasHtml}</div>
             <span class="section-count-badge">${secFiles.length} file${secFiles.length !== 1 ? 's' : ''}</span>
           </div>
-          <div class="section-header-actions">
+          <button type="button" class="btn btn-secondary section-more-toggle" aria-expanded="false" aria-controls="section-actions-${esc(sec._id)}" aria-label="Manage ${esc(sec.name)}">
+            <span aria-hidden="true">···</span>
+          </button>
+          <div class="section-header-actions" id="section-actions-${esc(sec._id)}">
             <div class="section-order-pill" title="Reorder section">
               <button class="btn-order-arrow btn-move-up-section" title="Move section up" data-id="${esc(sec._id)}" ${isFirst ? 'disabled' : ''} aria-label="Move ${esc(sec.name)} up">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -4213,6 +4412,11 @@
                 </svg>
               </button>
             </div>
+            <button class="btn-icon btn-share-section-whatsapp" title="Share ${esc(sec.name)} bundle on WhatsApp" data-id="${esc(sec._id)}" data-name="${esc(sec.name)}" style="color: #128C7E;" aria-label="Share ${esc(sec.name)} on WhatsApp">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2z"/>
+              </svg>
+            </button>
             <button class="btn-icon btn-rename-section" title="Rename section / edit aliases" data-id="${esc(sec._id)}" data-name="${esc(sec.name)}" data-aliases="${esc((sec.aliases || []).join(', '))}">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
@@ -4261,7 +4465,7 @@
               <polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/>
               <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/>
             </svg>
-            Drop files into this section
+            Add files to this section
           </div>
         </div>
 
@@ -4304,7 +4508,7 @@
               <polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/>
               <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/>
             </svg>
-            Drop files into this section
+            Add files to this section
           </div>
         </div>
         <div class="section-files">
@@ -4398,6 +4602,10 @@
             </svg>
             <span class="btn-text">Download</span>
           </a>
+          <button type="button" class="btn-file-action file-more-toggle" aria-expanded="false" aria-controls="file-actions-${esc(f.id)}" aria-label="More actions for ${esc(f.displayName)}">
+            <span aria-hidden="true">···</span><span>More</span>
+          </button>
+          <div class="file-secondary-actions" id="file-actions-${esc(f.id)}">
           <button class="btn-file-action btn-file-move" data-id="${esc(f.id)}" aria-label="Move ${esc(f.displayName)}">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/>
@@ -4418,12 +4626,93 @@
             </svg>
             <span class="btn-text">Delete</span>
           </button>
+          </div>
         </div>
       </div>`;
       }
 
+      async function quickAddSubject(name, aliases = []) {
+        try {
+          const res = await fetch('/api/sections', {
+            method: 'POST',
+            headers: authJsonHeaders(),
+            body: JSON.stringify({ name, aliases })
+          });
+          if (handle401(res)) return;
+          const data = await res.json();
+          if (data.status === 'success') {
+            showToast(`Subject "${name}" added!`, 'success');
+            await refreshAll();
+          } else {
+            showToast(data.message || 'Failed to add subject', 'error');
+          }
+        } catch (err) {
+          showToast('Failed to add subject', 'error');
+        }
+      }
+
       /* ── Attach section listeners ──────────────────────────── */
       function attachSectionListeners() {
+        // Quick add subject buttons on onboarding empty state
+        container.querySelectorAll('.quick-add-btn').forEach(btn => {
+          btn.addEventListener('click', async (e) => {
+            e.preventDefault();
+            btn.disabled = true;
+            const subject = btn.dataset.subject;
+            const aliases = (btn.dataset.aliases || '').split(',').map(s => s.trim()).filter(Boolean);
+            await quickAddSubject(subject, aliases);
+          });
+        });
+
+        // WhatsApp Subject Bundle Share
+        container.querySelectorAll('.btn-share-section-whatsapp').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const secId = btn.dataset.id;
+            const secName = btn.dataset.name;
+            const secFiles = files.filter(f => f.sectionId === secId);
+            const count = secFiles.length;
+
+            const fileListSummary = secFiles.slice(0, 5).map((f, i) => `${i + 1}. ${f.displayName}`).join('\n');
+            const moreNote = count > 5 ? `\n...and ${count - 5} more files` : '';
+
+            const shareText = `📚 *${secName} Study & Practical Bundle* (${count} file${count === 1 ? '' : 's'})\n\n${fileListSummary}${moreNote}\n\nOrganized and ready for exam revision on CleanDoc:\nhttps://cleandoc.tech/dashboard`;
+
+            const encoded = encodeURIComponent(shareText);
+            const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+            if (isMobile) {
+              window.location.href = `whatsapp://send?text=${encoded}`;
+            } else {
+              window.open(`https://web.whatsapp.com/send?text=${encoded}`, '_blank', 'noopener,noreferrer');
+            }
+            showToast(`Opening WhatsApp to share ${secName} bundle!`, 'success');
+          });
+        });
+
+        // Semester Milestone Share & Dismiss
+        const milestoneBtn = container.querySelector('.btn-share-milestone');
+        if (milestoneBtn) {
+          milestoneBtn.addEventListener('click', () => {
+            const shareText = `🚀 Semester Sorted! I just organized all ${files.length} practicals & assignments on CleanDoc. Zero WhatsApp chaos before exams:\nhttps://cleandoc.tech`;
+            const encoded = encodeURIComponent(shareText);
+            const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+            if (isMobile) {
+              window.location.href = `whatsapp://send?text=${encoded}`;
+            } else {
+              window.open(`https://web.whatsapp.com/send?text=${encoded}`, '_blank', 'noopener,noreferrer');
+            }
+            showToast('Opening WhatsApp to share milestone!', 'success');
+          });
+        }
+        const dismissMilestoneBtn = container.querySelector('.btn-dismiss-milestone');
+        if (dismissMilestoneBtn) {
+          dismissMilestoneBtn.addEventListener('click', () => {
+            localStorage.setItem('cleandoc_milestone_10_dismissed', 'true');
+            const card = document.getElementById('semester-sorted-card');
+            if (card) card.remove();
+          });
+        }
+
         // Rename section — toggle edit form
         container.querySelectorAll('.btn-rename-section').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -4793,6 +5082,14 @@
       }
 
       /* ── Attach file action listeners ──────────────────────── */
+      // Delegate so newly rendered, filtered and paginated rows work without extra listeners.
+      container.addEventListener('click', event => {
+        const trigger = event.target.closest('.file-more-toggle, .section-more-toggle');
+        if (!trigger) return;
+        const open = trigger.getAttribute('aria-expanded') !== 'true';
+        trigger.setAttribute('aria-expanded', String(open));
+      });
+
       function attachFileListeners() {
         // Rename toggle via edit icon beside file name
         container.querySelectorAll('.btn-rename-trigger').forEach(btn => {

@@ -1,0 +1,116 @@
+/* Shared by login and signup; follows the forest-green Study Studio homepage. */
+body.auth-studio {
+  min-height: 100svh;
+  justify-content: flex-start;
+  padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  background: #f3f6ef;
+}
+.auth-studio .auth-wrapper { max-width: 1100px; margin: auto; }
+.studio-auth-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 2px 12px; }
+.studio-auth-brand, .studio-auth-home { color: #18372d; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; gap: 8px; }
+.studio-auth-brand { font-weight: 800; letter-spacing: -.035em; font-size: 1.06rem; }
+.studio-auth-home { border-radius: 7px; font-size: .83rem; font-weight: 650; padding-inline: 8px; }
+.studio-auth-home:hover { background: #e8efe6; }
+.auth-studio .auth-container {
+  max-width: none;
+  grid-template-columns: minmax(0, 1.07fr) minmax(0, .93fr);
+  align-items: stretch;
+  border-radius: 22px;
+  gap: 0;
+  background: white;
+  border: 1px solid #d7e4db;
+  box-shadow: 0 14px 45px #153c3011;
+  overflow: hidden;
+}
+.auth-studio .studio-auth-panel {
+  position: relative; isolation: isolate;
+  justify-content: space-between;
+  gap: 28px;
+  padding: clamp(28px, 5vw, 62px);
+  color: #f1f9ee;
+  background: #163d31;
+}
+.studio-auth-panel::before, .studio-auth-panel::after { content: ""; position: absolute; inset: 0; z-index: -1; }
+.studio-auth-panel::before { background: url("/assets/study/revision-desk-540.webp") center 53% / cover no-repeat; }
+.studio-auth-panel::after { background: linear-gradient(155deg, #102d25fa, #13382ddc 45%, #12382e8a 100%); }
+.studio-auth-kicker { display: flex; align-items: center; gap: 8px; margin: 0 0 16px; font: 750 .7rem/1.35 Inter, system-ui, sans-serif; letter-spacing: .13em; color: #cbe6b9; }
+.studio-auth-kicker span { width: 7px; height: 7px; border-radius: 50%; background: #d7eeae; }
+.studio-auth-copy h2 { font-size: clamp(2rem, 4.2vw, 4rem); line-height: 1.03; letter-spacing: -.06em; margin: 0 0 16px; }
+.studio-auth-copy > p:last-child { color: #e0efe4; max-width: 34ch; font-size: .95rem; line-height: 1.5; margin: 0; }
+.studio-auth-sample { max-width: 335px; width: 100%; padding: 12px; background: #f1f7ef; color: #17372d; border: 1px solid #bfd9c8; border-radius: 14px; }
+.studio-auth-sample-head { display: flex; justify-content: space-between; margin-bottom: 7px; color: #396657; font-size: .65rem; font-weight: 800; letter-spacing: .1em; }
+.studio-auth-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; font-size: .8rem; font-weight: 730; padding: 7px; background: white; border-radius: 8px; }
+.studio-auth-row + .studio-auth-row { margin-top: 6px; }
+.studio-auth-row small { display: block; font-size: .68rem; color: #516c63; font-weight: 500; }
+.studio-auth-icon { padding: 7px 6px; border-radius: 5px; font-size: .61rem; background: #e7f1e7; color: #2d5e49; }
+.studio-auth-icon.code { background: #e7eef3; color: #2c5269; }
+.studio-auth-row em { background: #edf2eb; border-radius: 4px; padding: 2px 4px; font-style: normal; font-size: .56rem; }
+.auth-studio .auth-card { max-width: none; min-width: 0; padding: clamp(23px, 3.6vw, 47px); align-self: center; background: white; border: 0; border-radius: 0; box-shadow: none; }
+.auth-studio .auth-header { text-align: left; margin: 0 0 16px; }
+.auth-mode-pill { display: inline-block; padding: 4px 8px; margin: 0 0 7px; background: #e8f2e4; color: #254f3e; border-radius: 5px; font-size: .66rem; letter-spacing: .09em; font-weight: 800; }
+.auth-studio .auth-header h1 { font-size: clamp(1.7rem, 3vw, 2.45rem); letter-spacing: -.045em; line-height: 1.12; margin: 0 0 6px; }
+.auth-studio .tagline { line-height: 1.5; color: #496258; }
+.auth-studio .form-group { margin-bottom: 12px; }
+.auth-studio .google-auth-btn, .auth-studio form > button[type="submit"] { min-height: 47px; border-radius: 8px; }
+.auth-studio .auth-divider { margin-block: 11px; }
+.auth-studio .auth-divider span { text-transform: none; letter-spacing: 0; font-size: .78rem; }
+.auth-studio .input-icon-wrapper input { min-height: 45px; font-size: 16px !important; }
+.auth-studio .toggle-password-btn { min-width: 44px; min-height: 44px; right: 0; display: grid; place-items: center; }
+.auth-studio .forgot-link { display: inline-flex; align-items: center; min-height: 24px; padding-left: 8px; }
+.auth-studio .terms-notice { line-height: 1.45; margin-top: 9px; }
+.auth-studio .terms-notice a { color: #285845; font-weight: 680; text-decoration: underline; text-underline-offset: 2px; }
+.auth-studio .auth-footer { padding-top: 10px; margin-top: 12px; border-top: 1px solid #e1eae1; }
+.auth-studio .auth-footer a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 4px; }
+.auth-studio #errorMsg:not(:empty) { margin: 0 0 10px; overflow-wrap: anywhere; }
+.studio-auth-footer { display: flex; justify-content: center; gap: 15px; }
+.studio-auth-footer a { display: inline-flex; align-items: center; color: #496258; min-height: 44px; padding-inline: 4px; text-decoration: none; font-size: .8rem; }
+.studio-auth-footer a:hover { text-decoration: underline; }
+@media (prefers-reduced-motion: no-preference) {
+  .studio-auth-sample { animation: auth-studio-in 420ms ease-out both; }
+  @keyframes auth-studio-in { from { opacity: .72; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+}
+@media (max-width: 760px) {
+  body.auth-studio { padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right)); }
+  .auth-studio .auth-wrapper { max-width: 510px; margin: 0 auto; }
+  .auth-studio .auth-container { grid-template-columns: minmax(0, 1fr); border-radius: 17px; }
+  .auth-studio .studio-auth-panel { display: none; }
+  .auth-studio .auth-card { padding: clamp(14px, 4.1vw, 26px); border-top: 5px solid #2e644e; }
+  .auth-studio .auth-header { margin-bottom: 12px; }
+}
+
+/* The shared application stylesheet prioritizes its generic auth defaults. */
+.auth-studio .auth-wrapper { padding: 0 !important; }
+.auth-studio .auth-container { gap: 0 !important; align-items: stretch !important; }
+.auth-studio .studio-auth-panel {
+  justify-content: space-between !important;
+  padding: clamp(26px, 4.6vw, 58px) !important;
+  background: #163d31 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.auth-studio .auth-card {
+  --auth-card-x: clamp(23px, 3.6vw, 47px);
+  padding: var(--auth-card-x) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.auth-studio .auth-header { text-align: left !important; margin: 0 0 16px !important; }
+.auth-studio .auth-header h1 { font-size: clamp(1.7rem, 3vw, 2.45rem) !important; letter-spacing: -.045em !important; }
+@media (min-width: 761px) {
+  .auth-studio .auth-container { grid-template-columns: minmax(0, 1.07fr) minmax(0, .93fr) !important; }
+}
+@media (max-width: 760px) {
+  .auth-studio .studio-auth-panel { display: none !important; }
+  .auth-studio .auth-card { --auth-card-x: clamp(15px, 4.5vw, 26px); }
+  .auth-studio .auth-header {
+    margin: calc(-1 * var(--auth-card-x)) calc(-1 * var(--auth-card-x)) 15px !important;
+    padding: 15px var(--auth-card-x);
+    color: #f3f8ef;
+    background: radial-gradient(ellipse at right top, #37654e, transparent 70%), #15382d;
+  }
+  .auth-studio .auth-header h1 { color: #f3f8ef !important; }
+  .auth-studio .auth-header .tagline { color: #e0eee3 !important; }
+  .auth-studio .auth-mode-pill { background: #d8eabb; color: #254636; }
+}

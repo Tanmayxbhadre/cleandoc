@@ -960,3 +960,51 @@ button[type="submit"]:disabled, .primary-btn:disabled, .btn-primary:disabled {
   border-color: var(--primary, #2d6658);
   color: var(--primary, #2d6658);
 }
+
+
+/* ── Dashboard & App Micro-Motions & Interactive Highlights ──────── */
+@keyframes dropzonePulse {
+  0%, 100% {
+    border-color: var(--border, #dfe6df);
+    box-shadow: 0 0 0 0 rgba(45, 102, 88, 0);
+  }
+  50% {
+    border-color: var(--indigo, #2d6658);
+    box-shadow: 0 0 0 6px rgba(45, 102, 88, 0.08);
+  }
+}
+
+@keyframes toastSlideIn {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.upload-zone:hover, .drop-area:hover, .dropbox-zone:hover {
+  animation: dropzonePulse 2.4s infinite ease-in-out;
+}
+
+.doc-item, .document-card, .section-card {
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, border-color 0.2s ease !important;
+}
+
+.doc-item:hover, .document-card:hover, .section-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(35, 65, 55, 0.09) !important;
+  border-color: var(--indigo-lt, #4b8b77) !important;
+}
+
+.btn-primary, .button, .action-btn-primary {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease !important;
+}
+
+.btn-primary:active, .button:active, .action-btn-primary:active {
+  transform: scale(0.98);
+}

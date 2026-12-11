@@ -623,57 +623,46 @@
         animation-duration: 0.01ms !important;
       }
     }
+    .selected-pass-note {
+      color: #214e43; background: #eaf5ee; border: 1px solid #a8cabb;
+      border-radius: 10px; padding: 10px 12px; margin: 0 0 14px; font-size: .9rem;
+    }
   </style>
   <meta name="google-site-verification" content="3WqPCjlpZMRFhUYcy8yfFsSl9TR6S83qkj__8qEUVC4">
+  <script src="/script/plan-intent.js"></script>
+  <link rel="stylesheet" href="/assets/auth-studio.css?v=20261211-1">
 </head>
-<body>
+<body class="auth-studio auth-studio-signup">
   <main id="main-content" style="display:contents">
   <div class="auth-wrapper">
-    <div class="top-nav-bar">
-      <a href="/" class="back-home-btn" aria-label="Back to CleanDoc Home">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-        <span>Back to home</span>
+    <header class="studio-auth-nav">
+      <a class="studio-auth-brand" href="/" aria-label="CleanDoc home">
+        <img src="/assets/cleandoc-logo-v3.svg" alt="" width="32" height="32">
+        <span>CleanDoc</span>
       </a>
-    </div>
+      <a class="studio-auth-home" href="/">Back to home <span aria-hidden="true">↗</span></a>
+    </header>
     <div class="auth-container">
-      <div class="brand-side-panel">
-        <a href="/" class="panel-brand" aria-label="Go to CleanDoc Home">
-          <img src="assets/cleandoc-logo-v3.svg" alt="CleanDoc Logo">
-          <span>CleanDoc</span>
-        </a>
-        <h1 class="panel-title">Your college documents, finally organized.</h1>
-        <p class="panel-subtitle">Keep practicals, assignments, notes and important college files in one clean workspace.</p>
-
-        <div class="feature-list">
-          <div class="feature-item">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            <span>Keep your practical files organized</span>
-          </div>
-          <div class="feature-item">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            <span>Find documents faster</span>
-          </div>
-          <div class="feature-item">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            <span>Access everything in one place</span>
-          </div>
-          <div class="feature-item">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            <span>Built specifically for college students</span>
-          </div>
+      <aside class="brand-side-panel studio-auth-panel">
+        <div class="studio-auth-copy">
+          <p class="studio-auth-kicker"><span aria-hidden="true"></span> THE COLLEGE WORKSPACE</p>
+          <h2>Make room for<br>better study days.</h2>
+          <p>Give every practical, assignment, and note a place of its own.</p>
         </div>
-      </div>
-
-      <div class="auth-card">
-        <a href="/" class="compact-brand" aria-label="Go to CleanDoc Home">
-          <img src="assets/cleandoc-logo-v3.svg" alt="CleanDoc Logo" class="card-logo">
-          <span class="card-brand-name">CleanDoc</span>
-        </a>
+        <div class="studio-auth-sample" aria-hidden="true">
+          <div class="studio-auth-sample-head"><span>YOUR SUBJECTS</span><span>✦</span></div>
+          <div class="studio-auth-row"><b class="studio-auth-icon">DB</b><span>Database Systems<small>Practicals</small></span><em>PDF</em></div>
+          <div class="studio-auth-row"><b class="studio-auth-icon code">PY</b><span>Python Lab<small>Assignments</small></span><em>CODE</em></div>
+        </div>
+      </aside>
+      <section class="auth-card" aria-labelledby="auth-page-title">
       <div class="auth-header">
-        <h2>Create your CleanDoc account</h2>
-        <p class="tagline">Keep your college documents organized in one place.</p>
+        <p class="auth-mode-pill">FREE PLAN</p>
+        <h1 id="auth-page-title">Create your account</h1>
+        <p class="tagline">Organize 15 college documents for free. No payment details needed.</p>
       </div>
 
+      <p class="selected-pass-note" data-selected-pass-note hidden></p>
       <a href="/api/auth/google" class="google-auth-btn">
         <svg class="google-icon" width="18" height="18" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
           <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -685,7 +674,7 @@
       </a>
 
       <div class="auth-divider">
-        <span>OR</span>
+        <span>or sign up with email</span>
       </div>
 
       <form id="signupForm">
@@ -704,7 +693,7 @@
             <span class="input-icon" aria-hidden="true">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
             </span>
-            <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+            <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" autocapitalize="none" spellcheck="false" required>
           </div>
         </div>
         <div class="form-group">
@@ -713,7 +702,7 @@
             <span class="input-icon" aria-hidden="true">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
             </span>
-            <input type="password" id="password" name="password" placeholder="Create a password" autocomplete="new-password" required>
+            <input type="password" id="password" name="password" placeholder="Create a password" autocomplete="new-password" aria-describedby="signup-password-hint" required>
             <button type="button" id="togglePassword" class="toggle-password-btn" aria-label="Show password" title="Show password">
               <svg class="eye-icon eye-open" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
@@ -727,43 +716,26 @@
               </svg>
             </button>
           </div>
-          <div class="password-strength" id="passwordStrength" style="display: none;">
-            <div class="strength-bar">
-              <span class="bar-segment"></span>
-              <span class="bar-segment"></span>
-              <span class="bar-segment"></span>
-              <span class="bar-segment"></span>
-            </div>
-            <span class="strength-text" id="strengthText">Weak</span>
-          </div>
-          <span class="field-hint">At least 6 characters</span>
+          <span class="field-hint" id="signup-password-hint">At least 6 characters.</span>
         </div>
 
-        <div class="form-group">
-          <label for="confirmPassword">Confirm password</label>
-          <div class="password-input-wrapper input-icon-wrapper">
-            <span class="input-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            </span>
-            <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Re-enter your password" autocomplete="new-password" required>
-          </div>
-        </div>
-        <button type="submit" id="signupButton">Create account</button>
-        <p class="terms-notice">By creating an account, you agree to our <span class="legal-text">Terms</span> and <span class="legal-text">Privacy Policy</span>.</p>
+        <div id="errorMsg" aria-live="polite"></div>
+        <button type="submit" id="signupButton">Create free account</button>
+        <p class="terms-notice">By creating an account, you agree to our <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy Policy</a>.</p>
       </form>
 
-      <div id="errorMsg" aria-live="polite"></div>
-
       <div class="auth-footer">
-        Already have an account? <a href="login.html">Log in</a>
+        Already have an account? <a href="/login" data-plan-auth-link>Log in</a>
       </div>
-    </div><!-- /.auth-card -->
+    </section><!-- /.auth-card -->
   </div><!-- /.auth-container -->
   </div><!-- /.auth-wrapper -->
   </main><!-- /#main-content -->
 
-  <footer class="page-footer">
-    Made with ❤️ by <a href="https://www.createwithtanmay.in/" target="_blank" rel="noopener noreferrer">Tanmay</a>
+  <footer class="studio-auth-footer">
+    <a href="/privacy.html">Privacy</a>
+    <a href="/terms.html">Terms</a>
+    <a href="/contact.html">Help</a>
   </footer>
 
   <script>
@@ -773,19 +745,14 @@
         const nameInput = document.getElementById("name");
         const emailInput = document.getElementById("email");
         const passwordInput = document.getElementById("password");
-        const confirmPasswordInput = document.getElementById("confirmPassword");
         const signupButton = document.getElementById("signupButton");
         const errorMsg = document.getElementById("errorMsg");
-
-        const passwordStrength = document.getElementById("passwordStrength");
-        const strengthText = document.getElementById("strengthText");
 
         const togglePasswordBtn = document.getElementById("togglePassword");
         if (togglePasswordBtn && passwordInput) {
           togglePasswordBtn.addEventListener("click", () => {
             const isPassword = passwordInput.type === "password";
             passwordInput.type = isPassword ? "text" : "password";
-            if (confirmPasswordInput) confirmPasswordInput.type = passwordInput.type;
 
             const eyeOpen = togglePasswordBtn.querySelector(".eye-open");
             const eyeClosed = togglePasswordBtn.querySelector(".eye-closed");
@@ -798,35 +765,7 @@
             const newLabel = isPassword ? "Hide password" : "Show password";
             togglePasswordBtn.setAttribute("aria-label", newLabel);
             togglePasswordBtn.setAttribute("title", newLabel);
-          });
-        }
-
-        if (passwordInput && passwordStrength && strengthText) {
-          passwordInput.addEventListener("input", () => {
-            const val = passwordInput.value;
-            if (!val) {
-              passwordStrength.style.display = "none";
-              passwordStrength.className = "password-strength";
-              return;
-            }
-            passwordStrength.style.display = "flex";
-
-            let score = 0;
-            if (val.length >= 6) score++;
-            if (val.length >= 10) score++;
-            if (/[0-9]/.test(val)) score++;
-            if (/[^A-Za-z0-9]/.test(val)) score++;
-
-            if (val.length < 6 || score <= 1) {
-              passwordStrength.className = "password-strength strength-weak";
-              strengthText.textContent = "Weak";
-            } else if (score === 2 || score === 3) {
-              passwordStrength.className = "password-strength strength-good";
-              strengthText.textContent = "Good";
-            } else {
-              passwordStrength.className = "password-strength strength-strong";
-              strengthText.textContent = "Strong";
-            }
+            togglePasswordBtn.setAttribute("aria-pressed", String(isPassword));
           });
         }
 
@@ -834,14 +773,14 @@
           if (!errorMsg) return;
           errorMsg.className = "error-box";
           errorMsg.setAttribute("role", "alert");
-          errorMsg.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>${msg}</span>`;
+          errorMsg.textContent = msg;
         }
 
         function showSuccess(msg) {
           if (!errorMsg) return;
           errorMsg.className = "success-box";
           errorMsg.removeAttribute("role");
-          errorMsg.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polyline points="20 6 9 17 4 12"/></svg><span>${msg}</span>`;
+          errorMsg.textContent = msg;
         }
 
         function clearErrors() {
@@ -853,13 +792,13 @@
 
         if (!form) return;
 
+        form.addEventListener("input", clearErrors);
         form.addEventListener("submit", async event => {
           event.preventDefault();
 
           const name = nameInput ? nameInput.value.trim() : "";
           const email = emailInput ? emailInput.value.trim().toLowerCase() : "";
           const password = passwordInput ? passwordInput.value : "";
-          const confirmPassword = confirmPasswordInput ? confirmPasswordInput.value : "";
 
           clearErrors();
 
@@ -876,11 +815,6 @@
 
           if (password.length < 6) {
             showError("Password must be at least 6 characters long.");
-            return;
-          }
-
-          if (confirmPasswordInput && password !== confirmPassword) {
-            showError("Passwords do not match. Please check and try again.");
             return;
           }
 
@@ -909,21 +843,23 @@
             const token = directData.token || null;
             const cleanUser = directData.user || { name, email };
 
+            const intent = window.cleanDocPlanIntent;
+            const selectedPass = intent.selected();
             if (token) {
               localStorage.setItem("cleanDocToken", token);
+              localStorage.setItem("cleanDocUser", JSON.stringify(cleanUser));
+              if (selectedPass) sessionStorage.setItem("cleandoc_just_signed_up", "true");
             }
-            localStorage.setItem("cleanDocUser", JSON.stringify(cleanUser));
-
-            showSuccess("Account created successfully! Redirecting...");
-
-            setTimeout(() => {
-              window.location.href = "pricing.html?onboarding=true";
-            }, 300);
+            showSuccess(token ? "Account created. Opening your workspace…" : "Account created. Sign in to continue.");
+            const destination = token
+              ? (selectedPass ? intent.pricingUrl(selectedPass, true) : "/dashboard.html")
+              : "/login" + (selectedPass ? "?" + new URLSearchParams({plan:selectedPass}) : "");
+            window.location.assign(destination);
+            return;
           } catch (error) {
             showError(error.message || "Unable to create account. Please try again.");
-          } finally {
             signupButton.disabled = false;
-            signupButton.textContent = "Create Account";
+            signupButton.textContent = "Create free account";
           }
         });
       }

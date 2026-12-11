@@ -571,57 +571,46 @@
         animation-duration: 0.01ms !important;
       }
     }
+    .selected-pass-note {
+      color: #214e43; background: #eaf5ee; border: 1px solid #a8cabb;
+      border-radius: 10px; padding: 10px 12px; margin: 0 0 14px; font-size: .9rem;
+    }
   </style>
   <meta name="google-site-verification" content="3WqPCjlpZMRFhUYcy8yfFsSl9TR6S83qkj__8qEUVC4">
+  <script src="/script/plan-intent.js"></script>
+  <link rel="stylesheet" href="/assets/auth-studio.css?v=20261211-1">
 </head>
-<body>
+<body class="auth-studio auth-studio-login">
   <main id="main-content" style="display:contents">
   <div class="auth-wrapper">
-    <div class="top-nav-bar">
-      <a href="/" class="back-home-btn" aria-label="Back to CleanDoc Home">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-        <span>Back to home</span>
+    <header class="studio-auth-nav">
+      <a class="studio-auth-brand" href="/" aria-label="CleanDoc home">
+        <img src="/assets/cleandoc-logo-v3.svg" alt="" width="32" height="32">
+        <span>CleanDoc</span>
       </a>
-    </div>
+      <a class="studio-auth-home" href="/">Back to home <span aria-hidden="true">↗</span></a>
+    </header>
     <div class="auth-container">
-      <div class="brand-side-panel">
-        <a href="/" class="panel-brand" aria-label="Go to CleanDoc Home">
-          <img src="assets/cleandoc-logo-v3.svg" alt="CleanDoc Logo">
-          <span>CleanDoc</span>
-        </a>
-        <h1 class="panel-title">Your college documents, finally organized.</h1>
-        <p class="panel-subtitle">Keep practicals, assignments, notes and important college files in one clean workspace.</p>
-
-        <div class="feature-list">
-          <div class="feature-item">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            <span>Keep your practical files organized</span>
-          </div>
-          <div class="feature-item">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            <span>Find documents faster</span>
-          </div>
-          <div class="feature-item">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            <span>Access everything in one place</span>
-          </div>
-          <div class="feature-item">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            <span>Built specifically for college students</span>
-          </div>
+      <aside class="brand-side-panel studio-auth-panel">
+        <div class="studio-auth-copy">
+          <p class="studio-auth-kicker"><span aria-hidden="true"></span> THE COLLEGE WORKSPACE</p>
+          <h2>Pick up right<br>where you left off.</h2>
+          <p>Your subjects and notes, organized and ready for your next study session.</p>
         </div>
-      </div>
-
-      <div class="auth-card">
-        <a href="/" class="compact-brand" aria-label="Go to CleanDoc Home">
-          <img src="assets/cleandoc-logo-v3.svg" alt="CleanDoc Logo" class="card-logo">
-          <span class="card-brand-name">CleanDoc</span>
-        </a>
+        <div class="studio-auth-sample" aria-hidden="true">
+          <div class="studio-auth-sample-head"><span>YOUR SUBJECTS</span><span>✦</span></div>
+          <div class="studio-auth-row"><b class="studio-auth-icon">DB</b><span>Database Systems<small>Practicals</small></span><em>PDF</em></div>
+          <div class="studio-auth-row"><b class="studio-auth-icon code">PY</b><span>Python Lab<small>Assignments</small></span><em>CODE</em></div>
+        </div>
+      </aside>
+      <section class="auth-card" aria-labelledby="auth-page-title">
       <div class="auth-header">
-        <h2>Welcome back</h2>
-        <p class="tagline">Log in to access your documents.</p>
+        <p class="auth-mode-pill">YOUR WORKSPACE</p>
+        <h1 id="auth-page-title">Welcome back</h1>
+        <p class="tagline">Sign in to get back to your practicals and notes.</p>
       </div>
 
+      <p class="selected-pass-note" data-selected-pass-note hidden></p>
       <a href="/api/auth/google" class="google-auth-btn">
         <svg class="google-icon" width="18" height="18" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
           <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -633,7 +622,7 @@
       </a>
 
       <div class="auth-divider">
-        <span>OR</span>
+        <span>or sign in with email</span>
       </div>
 
       <form id="loginForm">
@@ -643,7 +632,7 @@
             <span class="input-icon" aria-hidden="true">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
             </span>
-            <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+            <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" autocapitalize="none" spellcheck="false" required>
           </div>
         </div>
         <div class="form-group">
@@ -670,21 +659,22 @@
             </button>
           </div>
         </div>
+        <div id="errorMsg" aria-live="polite"></div>
         <button type="submit" id="loginButton">Sign In</button>
       </form>
 
-      <div id="errorMsg" aria-live="polite"></div>
-
       <div class="auth-footer">
-        Don't have an account? <a href="signup.html">Create account</a>
+        Don't have an account? <a href="/signup" data-plan-auth-link>Create account</a>
       </div>
-    </div><!-- /.auth-card -->
+    </section><!-- /.auth-card -->
   </div><!-- /.auth-container -->
   </div><!-- /.auth-wrapper -->
   </main><!-- /#main-content -->
 
-  <footer class="page-footer">
-    Made with ❤️ by <a href="https://www.createwithtanmay.in/" target="_blank" rel="noopener noreferrer">Tanmay</a>
+  <footer class="studio-auth-footer">
+    <a href="/privacy.html">Privacy</a>
+    <a href="/terms.html">Terms</a>
+    <a href="/contact.html">Help</a>
   </footer>
 
   <script>
@@ -734,6 +724,7 @@
             const newLabel = isPassword ? "Hide password" : "Show password";
             togglePasswordBtn.setAttribute("aria-label", newLabel);
             togglePasswordBtn.setAttribute("title", newLabel);
+            togglePasswordBtn.setAttribute("aria-pressed", String(isPassword));
           });
         }
 
@@ -744,7 +735,7 @@
           const formattedMsg = (msg === "Invalid email or password" || msg === "Login failed. Please check your credentials.")
             ? "Invalid email or password. Please try again."
             : msg;
-          errorMsg.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>${formattedMsg}</span>`;
+          errorMsg.textContent = formattedMsg;
           if (emailInput && (!emailInput.value.trim() || formattedMsg.toLowerCase().includes("email"))) emailInput.classList.add("input-error");
           if (passwordInput && (!passwordInput.value || formattedMsg.toLowerCase().includes("password") || formattedMsg.toLowerCase().includes("credentials"))) passwordInput.classList.add("input-error");
         }
@@ -753,7 +744,7 @@
           if (!errorMsg) return;
           errorMsg.className = "success-box";
           errorMsg.removeAttribute("role");
-          errorMsg.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polyline points="20 6 9 17 4 12"/></svg><span>${msg}</span>`;
+          errorMsg.textContent = msg;
         }
 
         function clearErrors() {
@@ -814,8 +805,19 @@
 
             showSuccess("Login successful! Redirecting...");
 
+            const urlParams = new URLSearchParams(window.location.search);
+            const redirectUrl = urlParams.get("redirect");
+            let safeRedirect = "/dashboard.html";
+            const chosenPlan = window.cleanDocPlanIntent.selected();
+            if (chosenPlan) {
+              safeRedirect = window.cleanDocPlanIntent.pricingUrl(chosenPlan);
+            } else if (redirectUrl?.startsWith("/") && !redirectUrl.startsWith("//")) {
+              const target = new URL(redirectUrl, window.location.origin);
+              if (target.origin === window.location.origin) safeRedirect = target.pathname + target.search + target.hash;
+            }
+
             setTimeout(() => {
-              window.location.href = "dashboard.html";
+              window.location.href = safeRedirect;
             }, 300);
           } catch (error) {
             showError(error.message || "Unable to log in. Please try again.");
