@@ -41,9 +41,9 @@ class RazorpayProvider extends BasePaymentProvider {
   constructor(config) {
     super(config);
     this.providerName = "razorpay";
-    this.keyId = config.keyId || process.env.PAYMENT_KEY_ID || process.env.RAZORPAY_KEY_ID || "";
-    this.keySecret = config.keySecret || process.env.PAYMENT_KEY_SECRET || process.env.RAZORPAY_KEY_SECRET || "";
-    this.webhookSecret = config.webhookSecret || process.env.PAYMENT_WEBHOOK_SECRET || process.env.RAZORPAY_WEBHOOK_SECRET || "";
+    this.keyId = config.keyId || process.env.RAZORPAY_KEY_ID || process.env.PAYMENT_KEY_ID || "";
+    this.keySecret = config.keySecret || process.env.RAZORPAY_KEY_SECRET || process.env.PAYMENT_KEY_SECRET || "";
+    this.webhookSecret = config.webhookSecret || process.env.RAZORPAY_WEBHOOK_SECRET || process.env.PAYMENT_WEBHOOK_SECRET || "";
   }
 
   getAuthHeader() {
@@ -100,29 +100,16 @@ class RazorpayProvider extends BasePaymentProvider {
       }
     }
 
-    // Fallback: Test order if keys aren't configured during local dev
-    return {
-      provider: "razorpay",
-      orderId: `order_dev_${Date.now()}`,
-      amount: amount,
-      currency: currency,
-      keyId: this.keyId || "rzp_test_placeholder",
-      plan: plan,
-      isTestMode: true,
-      customer: {
-        name: user.name,
-        email: user.email
-      }
-    };
+    throw new Error("Payment checkout temporarily unavailable");
   }
 
   async verifyPayment({ orderId, paymentId, signature }) {
-    if (!this.keySecret) {
-      // In development mode without keys, permit verification if in test mode
-      if (process.env.PAYMENT_MODE === "test" || process.env.NODE_ENV !== "production") {
-        return { success: true, isTest: true };
-      }
-      throw new Error("Razorpay secret key not configured on server");
+    if (!this.keyId || !this.keySecret) {
+      throw new Error("Payment verification temporarily unavailable");
+    }
+
+    if (!orderId || !paymentId || !/^[a-f0-9]{64}$/i.test(signature || "")) {
+      return { success: false };
     }
 
     const expectedSignature = crypto
@@ -131,8 +118,8 @@ class RazorpayProvider extends BasePaymentProvider {
       .digest("hex");
 
     const isValid = crypto.timingSafeEqual(
-      Buffer.from(expectedSignature),
-      Buffer.from(signature)
+      Buffer.from(expectedSignature, "hex"),
+      Buffer.from(signature.toLowerCase(), "hex")
     );
 
     return {
@@ -243,20 +230,20 @@ class PaymentService {
   }
 
   initProvider(providerName) {
-    if (this.mode === "test" && !process.env.PAYMENT_KEY_ID && !process.env.RAZORPAY_KEY_ID) {
-      console.log("[PAYMENT SERVICE] Initializing in Test Mock Mode");
+    if (providerName === "test") {
+      if (this.mode !== "test" || process.env.NODE_ENV === "production") {
+        throw new Error("Mock payment provider requires explicit local test configuration");
+      }
       return new TestPaymentProvider();
     }
 
     switch (providerName) {
       case "razorpay":
         return new RazorpayProvider({
-          keyId: process.env.PAYMENT_KEY_ID || process.env.RAZORPAY_KEY_ID,
-          keySecret: process.env.PAYMENT_KEY_SECRET || process.env.RAZORPAY_KEY_SECRET,
-          webhookSecret: process.env.PAYMENT_WEBHOOK_SECRET || process.env.RAZORPAY_WEBHOOK_SECRET
+          keyId: process.env.RAZORPAY_KEY_ID || process.env.PAYMENT_KEY_ID,
+          keySecret: process.env.RAZORPAY_KEY_SECRET || process.env.PAYMENT_KEY_SECRET,
+          webhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET || process.env.PAYMENT_WEBHOOK_SECRET
         });
-      case "test":
-        return new TestPaymentProvider();
       default:
         console.warn(`[PAYMENT SERVICE] Unknown provider '${providerName}', falling back to Razorpay`);
         return new RazorpayProvider({});

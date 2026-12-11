@@ -96,22 +96,18 @@ window.addEventListener("DOMContentLoaded", () => {
     loginButton.innerHTML = `<span class="btn-spinner" aria-hidden="true"></span> Signing in...`;
 
     try {
-      const SUPABASE_URL = "https://xzhpduhbcbujziblbyhu.supabase.co";
-      const SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh6aHBkdWhiY2J1anppYmxieWh1Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4NTMzNjQxMCwiZXhwIjoyMTAwOTEyNDEwfQ.akraROI9_WAZdXpfqauwImIZYkAB8Fq9D9aupegYXis";
-
-      const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+      const res = await fetch("/api/login", {
         method: "POST",
         headers: {
-          "Content-Type": "application/json",
-          "apikey": SUPABASE_ANON
+          "Content-Type": "application/json"
         },
         body: JSON.stringify({ email, password })
       });
 
       const data = await res.json().catch(() => ({}));
 
-      if (!res.ok || !data.access_token) {
-        const errorText = data.error_description || data.msg || data.message || "";
+      if (!res.ok || !data.token) {
+        const errorText = data.message || "";
         if (errorText.toLowerCase().includes("invalid") || errorText.toLowerCase().includes("credentials") || errorText.toLowerCase().includes("grant")) {
           throw new Error("Invalid email or password. Please try again.");
         } else if (errorText.toLowerCase().includes("confirm")) {
@@ -122,7 +118,7 @@ window.addEventListener("DOMContentLoaded", () => {
       }
 
       const userObj = data.user || {};
-      const userName = userObj.user_metadata?.name || userObj.user_metadata?.full_name || email.split("@")[0];
+      const userName = userObj.name || userObj.user_metadata?.name || userObj.user_metadata?.full_name || email.split("@")[0];
 
       const cleanUser = {
         id: userObj.id,
@@ -130,7 +126,7 @@ window.addEventListener("DOMContentLoaded", () => {
         email: userObj.email || email
       };
 
-      localStorage.setItem("cleanDocToken", data.access_token);
+      localStorage.setItem("cleanDocToken", data.token);
       localStorage.setItem("cleanDocUser", JSON.stringify(cleanUser));
 
       showSuccess("Login successful! Redirecting...");

@@ -5,9 +5,6 @@
  */
 
 const SUPABASE_URL = "https://xzhpduhbcbujziblbyhu.supabase.co";
-// ⚠️  Set SUPABASE_SERVICE_ROLE_KEY in Cloudflare Pages > Settings > Environment Variables
-// This fallback is temporary — rotate this key in Supabase dashboard after adding the env var
-const SUPABASE_SERVICE_ROLE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh6aHBkdWhiY2J1anppYmxieWh1Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4NTMzNjQxMCwiZXhwIjoyMTAwOTEyNDEwfQ.akraROI9_WAZdXpfqauwImIZYkAB8Fq9D9aupegYXis";
 const SUPABASE_BUCKET = "cleandoc-files";
 
 const CORS_HEADERS = {
@@ -173,19 +170,16 @@ function getSupabaseUrl(env) {
 }
 
 function getSupabaseKey(env) {
-  return env?.SUPABASE_SERVICE_ROLE_KEY || env?.SUPABASE_KEY || SUPABASE_SERVICE_ROLE_KEY;
+  return env?.SUPABASE_SECRET_KEY?.trim() || env?.SUPABASE_SERVICE_ROLE_KEY?.trim() || "";
 }
 
-const RAZORPAY_KEY_ID = "rzp_live_Tl3qEXXIwhGFjO";
-const RAZORPAY_KEY_SECRET = "2981y131R5EMweO5t4yGwDqW";
-const RAZORPAY_WEBHOOK_SECRET = "cd_sec_live_938102";
 
 function getRazorpayKeyId(env) {
-  return env?.RAZORPAY_KEY_ID || env?.PAYMENT_KEY_ID || RAZORPAY_KEY_ID;
+  return env?.RAZORPAY_KEY_ID?.trim() || env?.PAYMENT_KEY_ID?.trim() || "";
 }
 
 function getRazorpayKeySecret(env) {
-  return env?.RAZORPAY_KEY_SECRET || env?.PAYMENT_KEY_SECRET || RAZORPAY_KEY_SECRET;
+  return env?.RAZORPAY_KEY_SECRET?.trim() || env?.PAYMENT_KEY_SECRET?.trim() || "";
 }
 
 async function verifyRazorpaySignature(orderId, paymentId, signature, secret) {
@@ -218,7 +212,7 @@ async function ensureUserInPublicUsers(user, supabaseUrl, supabaseKey) {
   if (!user || !user.id) return null;
   try {
     const res = await fetch(`${supabaseUrl}/rest/v1/users?id=eq.${encodeURIComponent(user.id)}&select=id,plan,subscription_status,subscription_end,document_limit`, {
-      headers: { "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}` }
+      headers: { "apikey": supabaseKey }
     });
     const users = await res.json().catch(() => []);
     if (Array.isArray(users) && users.length > 0) {
@@ -231,7 +225,6 @@ async function ensureUserInPublicUsers(user, supabaseUrl, supabaseKey) {
       headers: {
         "Content-Type": "application/json",
         "apikey": supabaseKey,
-        "Authorization": `Bearer ${supabaseKey}`,
         "Prefer": "return=representation"
       },
       body: JSON.stringify({
@@ -255,14 +248,14 @@ async function ensureUserInPublicUsers(user, supabaseUrl, supabaseKey) {
 async function getUserQuotaInfo(userId, supabaseUrl, supabaseKey) {
   // 1. Fetch user record
   const userRes = await fetch(`${supabaseUrl}/rest/v1/users?id=eq.${encodeURIComponent(userId)}&select=plan,subscription_status,subscription_start,subscription_end,document_limit`, {
-    headers: { "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}` }
+    headers: { "apikey": supabaseKey }
   });
   const userDataArr = await userRes.json().catch(() => []);
   const userRecord = Array.isArray(userDataArr) ? userDataArr[0] : null;
 
   // 2. Fetch latest subscription record
   const subRes = await fetch(`${supabaseUrl}/rest/v1/subscriptions?user_id=eq.${encodeURIComponent(userId)}&order=created_at.desc&limit=1`, {
-    headers: { "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}` }
+    headers: { "apikey": supabaseKey }
   });
   const subDataArr = await subRes.json().catch(() => []);
   const latestSub = Array.isArray(subDataArr) ? subDataArr[0] : null;
@@ -303,7 +296,7 @@ async function getUserQuotaInfo(userId, supabaseUrl, supabaseKey) {
 
   // 3. Exact count of current documents
   const countRes = await fetch(`${supabaseUrl}/rest/v1/uploaded_documents?user_id=eq.${encodeURIComponent(userId)}&select=id`, {
-    headers: { "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}`, "Prefer": "count=exact" }
+    headers: { "apikey": supabaseKey, "Prefer": "count=exact" }
   });
   const countHeader = countRes.headers.get("content-range") || "";
   let existingCount = 0;
@@ -384,6 +377,19 @@ export async function onRequest(context) {
       });
     }
 
+    if (pathname === "/api/subscription/plans" && method === "GET") {
+      const ready = Boolean(getRazorpayKeyId(env) && getRazorpayKeySecret(env) && supabaseKey);
+      return jsonResponse({
+        status: "success",
+        plans: PLANS,
+        paymentConfig: { provider: "razorpay", ready }
+      });
+    }
+
+    if (!supabaseKey && pathname.startsWith("/api/")) {
+      return errorResponse("Service temporarily unavailable", 503);
+    }
+
     /* ── 2. POST /api/signup ─────────────────────────────────────── */
     if (pathname === "/api/signup" && method === "POST") {
       const body = await request.json().catch(() => ({}));
@@ -404,8 +410,7 @@ export async function onRequest(context) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "apikey": supabaseKey,
-          "Authorization": `Bearer ${supabaseKey}`
+          "apikey": supabaseKey
         },
         body: JSON.stringify({
           email,
@@ -432,7 +437,6 @@ export async function onRequest(context) {
         headers: {
           "Content-Type": "application/json",
           "apikey": supabaseKey,
-          "Authorization": `Bearer ${supabaseKey}`,
           "Prefer": "resolution=merge-duplicates"
         },
         body: JSON.stringify({
@@ -493,7 +497,7 @@ export async function onRequest(context) {
       if (!tokenRes.ok && tokenData?.error_description?.toLowerCase().includes("email not confirmed")) {
         // Find user and auto-confirm
         const listRes = await fetch(`${supabaseUrl}/auth/v1/admin/users`, {
-          headers: { "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}` }
+          headers: { "apikey": supabaseKey }
         });
         const listData = await listRes.json();
         const unconfirmed = listData?.users?.find(u => u.email === email);
@@ -502,8 +506,7 @@ export async function onRequest(context) {
             method: "PUT",
             headers: {
               "Content-Type": "application/json",
-              "apikey": supabaseKey,
-              "Authorization": `Bearer ${supabaseKey}`
+              "apikey": supabaseKey
             },
             body: JSON.stringify({ email_confirm: true })
           });
@@ -530,7 +533,6 @@ export async function onRequest(context) {
         headers: {
           "Content-Type": "application/json",
           "apikey": supabaseKey,
-          "Authorization": `Bearer ${supabaseKey}`,
           "Prefer": "resolution=merge-duplicates"
         },
         body: JSON.stringify({
@@ -629,8 +631,7 @@ export async function onRequest(context) {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
-          "apikey": supabaseKey,
-          "Authorization": `Bearer ${supabaseKey}`
+          "apikey": supabaseKey
         },
         body: JSON.stringify({ password })
       });
@@ -661,8 +662,7 @@ export async function onRequest(context) {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
-          "apikey": supabaseKey,
-          "Authorization": `Bearer ${supabaseKey}`
+          "apikey": supabaseKey
         },
         body: JSON.stringify({ password })
       });
@@ -687,11 +687,11 @@ export async function onRequest(context) {
 
       // Attempt ordered by position, falling back to created_at
       let res = await fetch(`${supabaseUrl}/rest/v1/sections?user_id=eq.${user.id}&order=position.asc,created_at.asc`, {
-        headers: { "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}` }
+        headers: { "apikey": supabaseKey }
       });
       if (!res.ok) {
         res = await fetch(`${supabaseUrl}/rest/v1/sections?user_id=eq.${user.id}&order=created_at.asc`, {
-          headers: { "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}` }
+          headers: { "apikey": supabaseKey }
         });
       }
       const data = await res.json();
@@ -725,7 +725,6 @@ export async function onRequest(context) {
         headers: {
           "Content-Type": "application/json",
           "apikey": supabaseKey,
-          "Authorization": `Bearer ${supabaseKey}`,
           "Prefer": "return=representation"
         },
         body: JSON.stringify({ user_id: user.id, name, aliases })
@@ -765,8 +764,7 @@ export async function onRequest(context) {
               method: "PATCH",
               headers: {
                 "Content-Type": "application/json",
-                "apikey": supabaseKey,
-                "Authorization": `Bearer ${supabaseKey}`
+                "apikey": supabaseKey
               },
               body: JSON.stringify({ position: idx, updated_at: new Date().toISOString() })
             })
@@ -798,7 +796,6 @@ export async function onRequest(context) {
         headers: {
           "Content-Type": "application/json",
           "apikey": supabaseKey,
-          "Authorization": `Bearer ${supabaseKey}`,
           "Prefer": "return=representation"
         },
         body: JSON.stringify(updatePayload)
@@ -820,8 +817,7 @@ export async function onRequest(context) {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
-          "apikey": supabaseKey,
-          "Authorization": `Bearer ${supabaseKey}`
+          "apikey": supabaseKey
         },
         body: JSON.stringify({ section_id: null, section_name: "Unsorted" })
       }).catch(() => {});
@@ -829,7 +825,7 @@ export async function onRequest(context) {
       // Delete section
       await fetch(`${supabaseUrl}/rest/v1/sections?id=eq.${sectionId}&user_id=eq.${user.id}`, {
         method: "DELETE",
-        headers: { "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}` }
+        headers: { "apikey": supabaseKey }
       });
 
       return jsonResponse({ status: "success", message: "Section deleted successfully" });
@@ -854,7 +850,6 @@ export async function onRequest(context) {
       const res = await fetch(queryUrl, {
         headers: {
           "apikey": supabaseKey,
-          "Authorization": `Bearer ${supabaseKey}`,
           "Prefer": "count=exact"
         }
       });
@@ -884,7 +879,7 @@ export async function onRequest(context) {
 
       // Get user plan
       const userPlanRes = await fetch(`${supabaseUrl}/rest/v1/users?id=eq.${user.id}&select=plan,subscription_status,subscription_end`, {
-        headers: { "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}` }
+        headers: { "apikey": supabaseKey }
       });
       const userPlanArr = await userPlanRes.json().catch(() => []);
       const userPlanRecord = Array.isArray(userPlanArr) ? userPlanArr[0] : null;
@@ -898,7 +893,7 @@ export async function onRequest(context) {
 
       // Get count of uploaded docs
       const countRes = await fetch(`${supabaseUrl}/rest/v1/uploaded_documents?user_id=eq.${user.id}&select=id`, {
-        headers: { "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}`, "Prefer": "count=exact" }
+        headers: { "apikey": supabaseKey, "Prefer": "count=exact" }
       });
       const countHeader = countRes.headers.get("content-range") || "";
       let count = 0;
@@ -935,7 +930,7 @@ export async function onRequest(context) {
       if (!fileId) return errorResponse("File ID required", 400);
 
       const res = await fetch(`${supabaseUrl}/rest/v1/uploaded_documents?id=eq.${encodeURIComponent(fileId)}&select=*`, {
-        headers: { "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}` }
+        headers: { "apikey": supabaseKey }
       });
       const data = await res.json().catch(() => null);
       const doc = Array.isArray(data) ? data[0] : data;
@@ -965,8 +960,7 @@ export async function onRequest(context) {
       try {
         const storageFetchRes = await fetch(`${supabaseUrl}/storage/v1/object/${bucket}/${doc.storage_path}`, {
           headers: {
-            "apikey": supabaseKey,
-            "Authorization": `Bearer ${supabaseKey}`
+            "apikey": supabaseKey
           }
         });
 
@@ -990,8 +984,7 @@ export async function onRequest(context) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "apikey": supabaseKey,
-          "Authorization": `Bearer ${supabaseKey}`
+          "apikey": supabaseKey
         },
         body: JSON.stringify({ expiresIn: 3600 })
       });
@@ -1020,7 +1013,7 @@ export async function onRequest(context) {
       if (!fileId) return errorResponse("File ID required", 400);
 
       const res = await fetch(`${supabaseUrl}/rest/v1/uploaded_documents?id=eq.${encodeURIComponent(fileId)}&select=*`, {
-        headers: { "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}` }
+        headers: { "apikey": supabaseKey }
       });
       const data = await res.json().catch(() => null);
       const doc = Array.isArray(data) ? data[0] : data;
@@ -1037,8 +1030,7 @@ export async function onRequest(context) {
       try {
         const storageFetchRes = await fetch(`${supabaseUrl}/storage/v1/object/${bucket}/${doc.storage_path}`, {
           headers: {
-            "apikey": supabaseKey,
-            "Authorization": `Bearer ${supabaseKey}`
+            "apikey": supabaseKey
           }
         });
 
@@ -1062,8 +1054,7 @@ export async function onRequest(context) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "apikey": supabaseKey,
-          "Authorization": `Bearer ${supabaseKey}`
+          "apikey": supabaseKey
         },
         body: JSON.stringify({ expiresIn: 3600 })
       });
@@ -1092,7 +1083,7 @@ export async function onRequest(context) {
       if (!fileId) return errorResponse("File ID required", 400);
 
       const res = await fetch(`${supabaseUrl}/rest/v1/uploaded_documents?id=eq.${encodeURIComponent(fileId)}&select=*`, {
-        headers: { "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}` }
+        headers: { "apikey": supabaseKey }
       });
       const data = await res.json().catch(() => null);
       const doc = Array.isArray(data) ? data[0] : data;
@@ -1130,7 +1121,7 @@ export async function onRequest(context) {
       const bucket = env?.SUPABASE_BUCKET || SUPABASE_BUCKET;
       // Get document storage path
       const res = await fetch(`${supabaseUrl}/rest/v1/uploaded_documents?id=eq.${encodeURIComponent(fileId)}&user_id=eq.${user.id}`, {
-        headers: { "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}` }
+        headers: { "apikey": supabaseKey }
       });
       const data = await res.json().catch(() => null);
       const doc = Array.isArray(data) ? data[0] : data;
@@ -1140,8 +1131,7 @@ export async function onRequest(context) {
           method: "DELETE",
           headers: {
             "Content-Type": "application/json",
-            "apikey": supabaseKey,
-            "Authorization": `Bearer ${supabaseKey}`
+            "apikey": supabaseKey
           },
           body: JSON.stringify({ prefixes: [doc.storage_path] })
         }).catch(() => {});
@@ -1149,7 +1139,7 @@ export async function onRequest(context) {
 
       await fetch(`${supabaseUrl}/rest/v1/uploaded_documents?id=eq.${encodeURIComponent(fileId)}&user_id=eq.${user.id}`, {
         method: "DELETE",
-        headers: { "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}` }
+        headers: { "apikey": supabaseKey }
       });
 
       return jsonResponse({ status: "success", message: "File deleted successfully" });
@@ -1172,7 +1162,6 @@ export async function onRequest(context) {
         headers: {
           "Content-Type": "application/json",
           "apikey": supabaseKey,
-          "Authorization": `Bearer ${supabaseKey}`,
           "Prefer": "return=representation"
         },
         body: JSON.stringify(updateData)
@@ -1183,32 +1172,20 @@ export async function onRequest(context) {
     }
 
     /* ── 11. Subscription Routes ─────────────────────────────────── */
-    if (pathname === "/api/subscription/plans" && method === "GET") {
-      return jsonResponse({
-        status: "success",
-        plans: PLANS,
-        paymentConfig: {
-          provider: "razorpay",
-          keyId: getRazorpayKeyId(env),
-          isTestMode: false
-        }
-      });
-    }
-
     if (pathname === "/api/subscription/me" && method === "GET") {
       const user = await getAuthenticatedUser(request, env);
       if (!user) return errorResponse("Unauthorized", 401);
 
       // Fetch user's plan from DB
       const userRes = await fetch(`${supabaseUrl}/rest/v1/users?id=eq.${user.id}&select=plan,subscription_status,subscription_start,subscription_end,document_limit`, {
-        headers: { "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}` }
+        headers: { "apikey": supabaseKey }
       });
       const userDataArr = await userRes.json().catch(() => []);
       const userRecord = Array.isArray(userDataArr) ? userDataArr[0] : null;
 
       // Fetch latest subscription record
       const subRes = await fetch(`${supabaseUrl}/rest/v1/subscriptions?user_id=eq.${user.id}&order=created_at.desc&limit=1`, {
-        headers: { "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}` }
+        headers: { "apikey": supabaseKey }
       });
       const subDataArr = await subRes.json().catch(() => []);
       const latestSub = Array.isArray(subDataArr) ? subDataArr[0] : null;
@@ -1256,7 +1233,7 @@ export async function onRequest(context) {
 
       // Count docs
       const countRes = await fetch(`${supabaseUrl}/rest/v1/uploaded_documents?user_id=eq.${user.id}&select=id`, {
-        headers: { "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}`, "Prefer": "count=exact" }
+        headers: { "apikey": supabaseKey, "Prefer": "count=exact" }
       });
       const countHeader = countRes.headers.get("content-range") || "";
       let count = 0;
@@ -1302,74 +1279,58 @@ export async function onRequest(context) {
       const keyId = getRazorpayKeyId(env);
       const keySecret = getRazorpayKeySecret(env);
 
-      if (keyId && keySecret) {
-        try {
-          const authHeader = "Basic " + btoa(`${keyId}:${keySecret}`);
-          const receipt = `cd_rcpt_${user.id.slice(0, 8)}_${Date.now()}`.slice(0, 40);
-
-          const orderRes = await fetch("https://api.razorpay.com/v1/orders", {
-            method: "POST",
-            headers: {
-              "Authorization": authHeader,
-              "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-              amount: plan.price,
-              currency: "INR",
-              receipt: receipt,
-              notes: {
-                userId: user.id,
-                userEmail: user.email || "",
-                planId: plan.id
-              }
-            })
-          });
-
-          const orderData = await orderRes.json().catch(() => ({}));
-
-          if (!orderRes.ok) {
-            console.error("Razorpay order creation error:", orderData);
-            return errorResponse(orderData.error?.description || "Failed to create Razorpay checkout order", 500);
-          }
-
-          return jsonResponse({
-            status: "success",
-            checkout: {
-              provider: "razorpay",
-              orderId: orderData.id,
-              amount: orderData.amount,
-              currency: orderData.currency || "INR",
-              keyId: keyId,
-              plan: plan,
-              customer: {
-                name: user.name || "Student",
-                email: user.email || ""
-              }
-            }
-          });
-        } catch (err) {
-          console.error("Razorpay order API call failed:", err);
-          return errorResponse(err.message || "Failed to connect to payment gateway", 500);
-        }
+      if (!keyId || !keySecret) {
+        return errorResponse("Payment checkout temporarily unavailable", 503);
       }
 
-      // Dev / Test fallback mode
-      return jsonResponse({
-        status: "success",
-        checkout: {
-          provider: "razorpay",
-          orderId: `order_dev_${Date.now()}`,
-          amount: plan.price,
-          currency: "INR",
-          keyId: keyId || "rzp_test_placeholder",
-          plan: plan,
-          isTestMode: true,
-          customer: {
-            name: user.name || "Student",
-            email: user.email || ""
-          }
+      try {
+        const authHeader = "Basic " + btoa(`${keyId}:${keySecret}`);
+        const receipt = `cd_rcpt_${user.id.slice(0, 8)}_${Date.now()}`.slice(0, 40);
+
+        const orderRes = await fetch("https://api.razorpay.com/v1/orders", {
+          method: "POST",
+          headers: {
+            "Authorization": authHeader,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            amount: plan.price,
+            currency: "INR",
+            receipt: receipt,
+            notes: {
+              userId: user.id,
+              userEmail: user.email || "",
+              planId: plan.id
+            }
+          })
+        });
+
+        const orderData = await orderRes.json().catch(() => ({}));
+
+        if (!orderRes.ok) {
+          console.error("Razorpay order creation error:", orderData);
+          return errorResponse(orderData.error?.description || "Failed to create Razorpay checkout order", 500);
         }
-      });
+
+        return jsonResponse({
+          status: "success",
+          checkout: {
+            provider: "razorpay",
+            orderId: orderData.id,
+            amount: orderData.amount,
+            currency: orderData.currency || "INR",
+            keyId: keyId,
+            plan: plan,
+            customer: {
+              name: user.name || "Student",
+              email: user.email || ""
+            }
+          }
+        });
+      } catch (err) {
+        console.error("Razorpay order API call failed:", err);
+        return errorResponse(err.message || "Failed to connect to payment gateway", 500);
+      }
     }
 
     /* ── 13. POST /api/subscription/verify ───────────────────────── */
@@ -1385,13 +1346,10 @@ export async function onRequest(context) {
       }
 
       const keySecret = getRazorpayKeySecret(env);
-      let isValid = false;
-
-      if (signature === "test_verified" && String(orderId).startsWith("order_dev_")) {
-        isValid = true;
-      } else {
-        isValid = await verifyRazorpaySignature(orderId, paymentId, signature, keySecret);
+      if (!getRazorpayKeyId(env) || !keySecret) {
+        return errorResponse("Payment verification temporarily unavailable", 503);
       }
+      const isValid = await verifyRazorpaySignature(orderId, paymentId, signature, keySecret);
 
       if (!isValid) {
         return errorResponse("Invalid payment verification signature", 400);
@@ -1423,7 +1381,6 @@ export async function onRequest(context) {
         headers: {
           "Content-Type": "application/json",
           "apikey": supabaseKey,
-          "Authorization": `Bearer ${supabaseKey}`,
           "Prefer": "resolution=merge-duplicates"
         },
         body: JSON.stringify({
@@ -1446,7 +1403,6 @@ export async function onRequest(context) {
         headers: {
           "Content-Type": "application/json",
           "apikey": supabaseKey,
-          "Authorization": `Bearer ${supabaseKey}`,
           "Prefer": "return=minimal"
         },
         body: JSON.stringify({
@@ -1490,8 +1446,7 @@ export async function onRequest(context) {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
-          "apikey": supabaseKey,
-          "Authorization": `Bearer ${supabaseKey}`
+          "apikey": supabaseKey
         },
         body: JSON.stringify({ status: "cancelled", cancelled_at: now, updated_at: now })
       }).catch(() => {});
@@ -1501,8 +1456,7 @@ export async function onRequest(context) {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
-          "apikey": supabaseKey,
-          "Authorization": `Bearer ${supabaseKey}`
+          "apikey": supabaseKey
         },
         body: JSON.stringify({ subscription_status: "cancelled", updated_at: now })
       }).catch(() => {});
@@ -1545,7 +1499,7 @@ export async function onRequest(context) {
 
       // Fetch user sections for auto-sort
       const sectionsRes = await fetch(`${supabaseUrl}/rest/v1/sections?user_id=eq.${user.id}&order=created_at.asc`, {
-        headers: { "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}` }
+        headers: { "apikey": supabaseKey }
       });
       const userSections = await sectionsRes.json().catch(() => []);
 
@@ -1583,7 +1537,6 @@ export async function onRequest(context) {
             headers: {
               "Content-Type": fileEntry.type || "application/octet-stream",
               "apikey": supabaseKey,
-              "Authorization": `Bearer ${supabaseKey}`,
               "x-upsert": "true"
             },
             body: fileBuffer
@@ -1605,7 +1558,6 @@ export async function onRequest(context) {
           headers: {
             "Content-Type": "application/json",
             "apikey": supabaseKey,
-            "Authorization": `Bearer ${supabaseKey}`,
             "Prefer": "return=representation"
           },
           body: JSON.stringify({
@@ -1670,7 +1622,7 @@ export async function onRequest(context) {
 
       if (rawSectionId && rawSectionId !== "unsorted") {
         const secRes = await fetch(`${supabaseUrl}/rest/v1/sections?id=eq.${encodeURIComponent(rawSectionId)}&user_id=eq.${encodeURIComponent(user.id)}&select=id,name`, {
-          headers: { "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}` }
+          headers: { "apikey": supabaseKey }
         });
         const secData = await secRes.json().catch(() => []);
         const foundSec = Array.isArray(secData) ? secData[0] : null;
@@ -1737,7 +1689,6 @@ export async function onRequest(context) {
             headers: {
               "Content-Type": fileEntry.type || "application/octet-stream",
               "apikey": supabaseKey,
-              "Authorization": `Bearer ${supabaseKey}`,
               "x-upsert": "true"
             },
             body: fileBuffer
@@ -1755,7 +1706,6 @@ export async function onRequest(context) {
           headers: {
             "Content-Type": "application/json",
             "apikey": supabaseKey,
-            "Authorization": `Bearer ${supabaseKey}`,
             "Prefer": "return=representation"
           },
           body: JSON.stringify({
@@ -1816,7 +1766,7 @@ export async function onRequest(context) {
 
       // Get all doc storage paths
       const listRes = await fetch(`${supabaseUrl}/rest/v1/uploaded_documents?user_id=eq.${user.id}&select=id,storage_path`, {
-        headers: { "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}` }
+        headers: { "apikey": supabaseKey }
       });
       const docs = await listRes.json().catch(() => []);
       const storagePaths = (Array.isArray(docs) ? docs : [])
@@ -1829,8 +1779,7 @@ export async function onRequest(context) {
           method: "DELETE",
           headers: {
             "Content-Type": "application/json",
-            "apikey": supabaseKey,
-            "Authorization": `Bearer ${supabaseKey}`
+            "apikey": supabaseKey
           },
           body: JSON.stringify({ prefixes: storagePaths })
         }).catch(() => {});
@@ -1839,7 +1788,7 @@ export async function onRequest(context) {
       // Delete all DB records
       await fetch(`${supabaseUrl}/rest/v1/uploaded_documents?user_id=eq.${user.id}`, {
         method: "DELETE",
-        headers: { "apikey": supabaseKey, "Authorization": `Bearer ${supabaseKey}` }
+        headers: { "apikey": supabaseKey }
       });
 
       return jsonResponse({

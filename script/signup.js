@@ -118,26 +118,22 @@ window.addEventListener("DOMContentLoaded", () => {
     signupButton.innerHTML = `<span class="btn-spinner" aria-hidden="true"></span> Creating account...`;
 
     try {
-      const SUPABASE_URL = "https://xzhpduhbcbujziblbyhu.supabase.co";
-      const SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh6aHBkdWhiY2J1anppYmxieWh1Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4NTMzNjQxMCwiZXhwIjoyMTAwOTEyNDEwfQ.akraROI9_WAZdXpfqauwImIZYkAB8Fq9D9aupegYXis";
-
-      const directRes = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
+      const directRes = await fetch("/api/signup", {
         method: "POST",
         headers: {
-          "Content-Type": "application/json",
-          "apikey": SUPABASE_ANON
+          "Content-Type": "application/json"
         },
         body: JSON.stringify({
           email,
           password,
-          data: { name, full_name: name }
+          name
         })
       });
 
       const directData = await directRes.json().catch(() => ({}));
 
       if (!directRes.ok) {
-        const errMsg = directData.error_description || directData.msg || directData.message || "";
+        const errMsg = directData.message || "";
         if (errMsg.toLowerCase().includes("already") || errMsg.toLowerCase().includes("exists")) {
           throw new Error("An account with this email already exists. Please log in.");
         } else {
@@ -150,7 +146,7 @@ window.addEventListener("DOMContentLoaded", () => {
         throw new Error("An account with this email already exists. Please log in.");
       }
 
-      const token = directData.access_token || (directData.session && directData.session.access_token) || null;
+      const token = directData.token || null;
       const userObj = directData.user || directData;
 
       const cleanUser = {

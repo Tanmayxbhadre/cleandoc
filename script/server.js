@@ -9,8 +9,8 @@ require("dotenv").config();
 if (!process.env.SUPABASE_URL) {
   console.warn("[CLEANDOC WARNING] Missing SUPABASE_URL environment variable.");
 }
-if (!process.env.SUPABASE_KEY && !process.env.SUPABASE_SERVICE_ROLE_KEY && !process.env.SUPABASE_ANON_KEY) {
-  console.warn("[CLEANDOC WARNING] Missing SUPABASE_KEY environment variable.");
+if (!process.env.SUPABASE_SECRET_KEY && !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  console.warn("[CLEANDOC WARNING] Missing server-side SUPABASE_SECRET_KEY environment variable.");
 }
 
 const { supabase, createClient, supabaseUrl, supabaseKey } = require("../utils/supabase");
