@@ -80,14 +80,19 @@ for (const configuration of [
 ]) {
   test(`Pages loads the paid plan and files with ${configuration.name}`, async (t) => {
     const { onRequest } = await loadPages();
-    const mockEnv = { SUPABASE_URL: "https://database.invalid", [configuration.binding]: configuration.value };
+    const mockEnv = {
+      SUPABASE_URL: "https://database.invalid",
+      [configuration.binding]: configuration.value,
+      ...(configuration.legacy ? {} : { SUPABASE_PUBLISHABLE_KEY: "sb_publishable_mock_fixture" })
+    };
     t.mock.method(globalThis, "fetch", async (url, init) => {
       const path = new URL(url).pathname;
-      assert.equal(init.headers.apikey, configuration.value);
       if (path === "/auth/v1/user") {
+        assert.equal(init.headers.apikey, mockEnv.SUPABASE_PUBLISHABLE_KEY || configuration.value);
         assert.equal(init.headers.Authorization, "Bearer fixture-token");
         return Response.json({ id: "mock-user", email: "student@example.invalid" });
       }
+      assert.equal(init.headers.apikey, configuration.value);
       assert.equal(init.headers.Authorization, configuration.legacy ? `Bearer ${configuration.value}` : undefined);
       if (path === "/rest/v1/users") {
         return Response.json([{ id: "mock-user", plan: "pro_lifetime", subscription_status: "active" }]);

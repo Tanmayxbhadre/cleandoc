@@ -174,6 +174,12 @@ function getSupabaseKey(env) {
 }
 
 
+// Browser-auth operations must use the public app key when the database uses an opaque server secret.
+function getSupabaseAuthKey(env) {
+  return env?.SUPABASE_PUBLISHABLE_KEY?.trim() || env?.SUPABASE_ANON_KEY?.trim() ||
+    env?.SUPABASE_SERVICE_ROLE_KEY?.trim() || getSupabaseKey(env);
+}
+
 // Legacy service-role JWTs must also be sent as Bearer tokens for REST/storage.
 // Opaque Supabase secret keys belong only in apikey. User-session auth is separate.
 function getSupabaseServerHeaders(key) {
@@ -332,7 +338,7 @@ async function getAuthenticatedUser(request, env) {
   try {
     const res = await fetch(`${supabaseUrl}/auth/v1/user`, {
       headers: {
-        "apikey": supabaseKey,
+        "apikey": getSupabaseAuthKey(env),
         "Authorization": `Bearer ${token}`
       }
     });
@@ -456,7 +462,7 @@ export async function onRequest(context) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "apikey": supabaseKey
+          "apikey": getSupabaseAuthKey(env)
         },
         body: JSON.stringify({ email, password })
       });
@@ -490,7 +496,7 @@ export async function onRequest(context) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "apikey": supabaseKey
+          "apikey": getSupabaseAuthKey(env)
         },
         body: JSON.stringify({ email, password })
       });
@@ -517,7 +523,7 @@ export async function onRequest(context) {
           // Retry login
           tokenRes = await fetch(`${supabaseUrl}/auth/v1/token?grant_type=password`, {
             method: "POST",
-            headers: { "Content-Type": "application/json", "apikey": supabaseKey },
+            headers: { "Content-Type": "application/json", "apikey": getSupabaseAuthKey(env) },
             body: JSON.stringify({ email, password })
           });
           tokenData = await tokenRes.json();
@@ -592,7 +598,7 @@ export async function onRequest(context) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "apikey": supabaseKey
+          "apikey": getSupabaseAuthKey(env)
         },
         body: JSON.stringify({ email, redirect_to: redirectTo })
       }).catch(() => {});
@@ -620,7 +626,7 @@ export async function onRequest(context) {
       // Verify token
       let userId = null;
       const userRes = await fetch(`${supabaseUrl}/auth/v1/user`, {
-        headers: { "apikey": supabaseKey, "Authorization": `Bearer ${token}` }
+        headers: { "apikey": getSupabaseAuthKey(env), "Authorization": `Bearer ${token}` }
       });
       if (userRes.ok) {
         const u = await userRes.json();
