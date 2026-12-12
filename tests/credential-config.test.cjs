@@ -113,3 +113,35 @@ for (const configuration of [
     assert.equal((await files.json()).files.length, 3);
   });
 }
+
+test("Pages returns a private document stream on its own origin when storage needs the signed fallback", async (t) => {
+  const { onRequest } = await loadPages();
+  const paths = [];
+  t.mock.method(globalThis, "fetch", async (url, init) => {
+    const path = new URL(url).pathname;
+    paths.push(path);
+    if (path === "/auth/v1/user") return Response.json({ id: "mock-user", email: "fixture@example.invalid" });
+    if (path === "/rest/v1/users") return Response.json([{ id: "mock-user" }]);
+    if (path === "/rest/v1/uploaded_documents") {
+      return Response.json([{ id: "sample", user_id: "mock-user", storage_path: "sample.pdf", original_name: "Sample.pdf" }]);
+    }
+    if (path === "/storage/v1/object/cleandoc-files/sample.pdf") return new Response(null, { status: 503 });
+    if (path === "/storage/v1/object/sign/cleandoc-files/sample.pdf") {
+      return Response.json({ signedURL: "/object/fixture-signed/sample.pdf" });
+    }
+    if (path === "/storage/v1/object/fixture-signed/sample.pdf") {
+      assert.deepEqual(init, { redirect: "error" });
+      return new Response("synthetic fixture");
+    }
+    throw new Error("Unexpected fixture request");
+  });
+  const result = await onRequest({ request: request("/api/dropbox/files/sample/view", {
+    headers: { Authorization: "Bearer local-fixture" }
+  }), env });
+  assert.equal(result.status, 200);
+  assert.equal(result.headers.get("location"), null);
+  assert.equal(result.headers.get("content-type"), "application/pdf");
+  assert.equal(result.headers.get("cache-control"), "private, no-store");
+  assert.equal(await result.text(), "synthetic fixture");
+  assert.equal(paths.length, 6);
+});
