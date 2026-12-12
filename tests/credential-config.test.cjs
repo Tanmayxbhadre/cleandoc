@@ -73,3 +73,43 @@ test("Express Razorpay does not simulate payments when credentials are missing",
   const provider = new RazorpayProvider({});
   await assert.rejects(provider.createCheckout({ user: { id: "test-student" }, planId: "pro_monthly" }), /temporarily unavailable/);
 });
+
+for (const configuration of [
+  { name: "legacy JWT", binding: "SUPABASE_SERVICE_ROLE_KEY", value: "eyJmaXh0dXJl.Zml4dHVyZQ.Zml4dHVyZQ", legacy: true },
+  { name: "opaque secret", binding: "SUPABASE_SECRET_KEY", value: "sb_secret_mock_fixture", legacy: false }
+]) {
+  test(`Pages loads the paid plan and files with ${configuration.name}`, async (t) => {
+    const { onRequest } = await loadPages();
+    const mockEnv = { SUPABASE_URL: "https://database.invalid", [configuration.binding]: configuration.value };
+    t.mock.method(globalThis, "fetch", async (url, init) => {
+      const path = new URL(url).pathname;
+      assert.equal(init.headers.apikey, configuration.value);
+      if (path === "/auth/v1/user") {
+        assert.equal(init.headers.Authorization, "Bearer fixture-token");
+        return Response.json({ id: "mock-user", email: "student@example.invalid" });
+      }
+      assert.equal(init.headers.Authorization, configuration.legacy ? `Bearer ${configuration.value}` : undefined);
+      if (path === "/rest/v1/users") {
+        return Response.json([{ id: "mock-user", plan: "pro_lifetime", subscription_status: "active" }]);
+      }
+      if (path === "/rest/v1/subscriptions") return Response.json([]);
+      if (path === "/rest/v1/uploaded_documents") {
+        const rows = [1, 2, 3].map(id => ({ id, display_name: "Practice file " + id }));
+        return Response.json(rows);
+      }
+      throw new Error("Unexpected fixture request");
+    });
+    const options = { headers: { Authorization: "Bearer fixture-token" } };
+    const plan = await onRequest({ request: request("/api/subscription/me", options), env: mockEnv });
+    assert.equal(plan.status, 200);
+    const { subscription } = await plan.json();
+    assert.equal(subscription.planId, "pro_lifetime");
+    assert.equal(subscription.isPro, true);
+    assert.equal(subscription.documentLimit, 50);
+    assert.equal(subscription.documentCount, 3);
+
+    const files = await onRequest({ request: request("/api/dropbox/files", options), env: mockEnv });
+    assert.equal(files.status, 200);
+    assert.equal((await files.json()).files.length, 3);
+  });
+}

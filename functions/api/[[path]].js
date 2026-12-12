@@ -174,6 +174,16 @@ function getSupabaseKey(env) {
 }
 
 
+// Legacy service-role JWTs must also be sent as Bearer tokens for REST/storage.
+// Opaque Supabase secret keys belong only in apikey. User-session auth is separate.
+function getSupabaseServerHeaders(key) {
+  const headers = { apikey: key };
+  if (/^eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(key)) {
+    headers.Authorization = `Bearer ${key}`;
+  }
+  return headers;
+}
+
 function getRazorpayKeyId(env) {
   return env?.RAZORPAY_KEY_ID?.trim() || env?.PAYMENT_KEY_ID?.trim() || "";
 }
@@ -212,7 +222,7 @@ async function ensureUserInPublicUsers(user, supabaseUrl, supabaseKey) {
   if (!user || !user.id) return null;
   try {
     const res = await fetch(`${supabaseUrl}/rest/v1/users?id=eq.${encodeURIComponent(user.id)}&select=id,plan,subscription_status,subscription_end,document_limit`, {
-      headers: { "apikey": supabaseKey }
+      headers: { ...getSupabaseServerHeaders(supabaseKey) }
     });
     const users = await res.json().catch(() => []);
     if (Array.isArray(users) && users.length > 0) {
@@ -224,7 +234,7 @@ async function ensureUserInPublicUsers(user, supabaseUrl, supabaseKey) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "apikey": supabaseKey,
+        ...getSupabaseServerHeaders(supabaseKey),
         "Prefer": "return=representation"
       },
       body: JSON.stringify({
@@ -248,14 +258,14 @@ async function ensureUserInPublicUsers(user, supabaseUrl, supabaseKey) {
 async function getUserQuotaInfo(userId, supabaseUrl, supabaseKey) {
   // 1. Fetch user record
   const userRes = await fetch(`${supabaseUrl}/rest/v1/users?id=eq.${encodeURIComponent(userId)}&select=plan,subscription_status,subscription_start,subscription_end,document_limit`, {
-    headers: { "apikey": supabaseKey }
+    headers: { ...getSupabaseServerHeaders(supabaseKey) }
   });
   const userDataArr = await userRes.json().catch(() => []);
   const userRecord = Array.isArray(userDataArr) ? userDataArr[0] : null;
 
   // 2. Fetch latest subscription record
   const subRes = await fetch(`${supabaseUrl}/rest/v1/subscriptions?user_id=eq.${encodeURIComponent(userId)}&order=created_at.desc&limit=1`, {
-    headers: { "apikey": supabaseKey }
+    headers: { ...getSupabaseServerHeaders(supabaseKey) }
   });
   const subDataArr = await subRes.json().catch(() => []);
   const latestSub = Array.isArray(subDataArr) ? subDataArr[0] : null;
@@ -296,7 +306,7 @@ async function getUserQuotaInfo(userId, supabaseUrl, supabaseKey) {
 
   // 3. Exact count of current documents
   const countRes = await fetch(`${supabaseUrl}/rest/v1/uploaded_documents?user_id=eq.${encodeURIComponent(userId)}&select=id`, {
-    headers: { "apikey": supabaseKey, "Prefer": "count=exact" }
+    headers: { ...getSupabaseServerHeaders(supabaseKey), "Prefer": "count=exact" }
   });
   const countHeader = countRes.headers.get("content-range") || "";
   let existingCount = 0;
@@ -410,7 +420,7 @@ export async function onRequest(context) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "apikey": supabaseKey
+          ...getSupabaseServerHeaders(supabaseKey)
         },
         body: JSON.stringify({
           email,
@@ -436,7 +446,7 @@ export async function onRequest(context) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "apikey": supabaseKey,
+          ...getSupabaseServerHeaders(supabaseKey),
           "Prefer": "resolution=merge-duplicates"
         },
         body: JSON.stringify({
@@ -497,7 +507,7 @@ export async function onRequest(context) {
       if (!tokenRes.ok && tokenData?.error_description?.toLowerCase().includes("email not confirmed")) {
         // Find user and auto-confirm
         const listRes = await fetch(`${supabaseUrl}/auth/v1/admin/users`, {
-          headers: { "apikey": supabaseKey }
+          headers: { ...getSupabaseServerHeaders(supabaseKey) }
         });
         const listData = await listRes.json();
         const unconfirmed = listData?.users?.find(u => u.email === email);
@@ -506,7 +516,7 @@ export async function onRequest(context) {
             method: "PUT",
             headers: {
               "Content-Type": "application/json",
-              "apikey": supabaseKey
+              ...getSupabaseServerHeaders(supabaseKey)
             },
             body: JSON.stringify({ email_confirm: true })
           });
@@ -532,7 +542,7 @@ export async function onRequest(context) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "apikey": supabaseKey,
+          ...getSupabaseServerHeaders(supabaseKey),
           "Prefer": "resolution=merge-duplicates"
         },
         body: JSON.stringify({
@@ -631,7 +641,7 @@ export async function onRequest(context) {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
-          "apikey": supabaseKey
+          ...getSupabaseServerHeaders(supabaseKey)
         },
         body: JSON.stringify({ password })
       });
@@ -662,7 +672,7 @@ export async function onRequest(context) {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
-          "apikey": supabaseKey
+          ...getSupabaseServerHeaders(supabaseKey)
         },
         body: JSON.stringify({ password })
       });
@@ -687,11 +697,11 @@ export async function onRequest(context) {
 
       // Attempt ordered by position, falling back to created_at
       let res = await fetch(`${supabaseUrl}/rest/v1/sections?user_id=eq.${user.id}&order=position.asc,created_at.asc`, {
-        headers: { "apikey": supabaseKey }
+        headers: { ...getSupabaseServerHeaders(supabaseKey) }
       });
       if (!res.ok) {
         res = await fetch(`${supabaseUrl}/rest/v1/sections?user_id=eq.${user.id}&order=created_at.asc`, {
-          headers: { "apikey": supabaseKey }
+          headers: { ...getSupabaseServerHeaders(supabaseKey) }
         });
       }
       const data = await res.json();
@@ -724,7 +734,7 @@ export async function onRequest(context) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "apikey": supabaseKey,
+          ...getSupabaseServerHeaders(supabaseKey),
           "Prefer": "return=representation"
         },
         body: JSON.stringify({ user_id: user.id, name, aliases })
@@ -764,7 +774,7 @@ export async function onRequest(context) {
               method: "PATCH",
               headers: {
                 "Content-Type": "application/json",
-                "apikey": supabaseKey
+                ...getSupabaseServerHeaders(supabaseKey)
               },
               body: JSON.stringify({ position: idx, updated_at: new Date().toISOString() })
             })
@@ -795,7 +805,7 @@ export async function onRequest(context) {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
-          "apikey": supabaseKey,
+          ...getSupabaseServerHeaders(supabaseKey),
           "Prefer": "return=representation"
         },
         body: JSON.stringify(updatePayload)
@@ -817,7 +827,7 @@ export async function onRequest(context) {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
-          "apikey": supabaseKey
+          ...getSupabaseServerHeaders(supabaseKey)
         },
         body: JSON.stringify({ section_id: null, section_name: "Unsorted" })
       }).catch(() => {});
@@ -825,7 +835,7 @@ export async function onRequest(context) {
       // Delete section
       await fetch(`${supabaseUrl}/rest/v1/sections?id=eq.${sectionId}&user_id=eq.${user.id}`, {
         method: "DELETE",
-        headers: { "apikey": supabaseKey }
+        headers: { ...getSupabaseServerHeaders(supabaseKey) }
       });
 
       return jsonResponse({ status: "success", message: "Section deleted successfully" });
@@ -849,7 +859,7 @@ export async function onRequest(context) {
 
       const res = await fetch(queryUrl, {
         headers: {
-          "apikey": supabaseKey,
+          ...getSupabaseServerHeaders(supabaseKey),
           "Prefer": "count=exact"
         }
       });
@@ -879,7 +889,7 @@ export async function onRequest(context) {
 
       // Get user plan
       const userPlanRes = await fetch(`${supabaseUrl}/rest/v1/users?id=eq.${user.id}&select=plan,subscription_status,subscription_end`, {
-        headers: { "apikey": supabaseKey }
+        headers: { ...getSupabaseServerHeaders(supabaseKey) }
       });
       const userPlanArr = await userPlanRes.json().catch(() => []);
       const userPlanRecord = Array.isArray(userPlanArr) ? userPlanArr[0] : null;
@@ -893,7 +903,7 @@ export async function onRequest(context) {
 
       // Get count of uploaded docs
       const countRes = await fetch(`${supabaseUrl}/rest/v1/uploaded_documents?user_id=eq.${user.id}&select=id`, {
-        headers: { "apikey": supabaseKey, "Prefer": "count=exact" }
+        headers: { ...getSupabaseServerHeaders(supabaseKey), "Prefer": "count=exact" }
       });
       const countHeader = countRes.headers.get("content-range") || "";
       let count = 0;
@@ -930,7 +940,7 @@ export async function onRequest(context) {
       if (!fileId) return errorResponse("File ID required", 400);
 
       const res = await fetch(`${supabaseUrl}/rest/v1/uploaded_documents?id=eq.${encodeURIComponent(fileId)}&select=*`, {
-        headers: { "apikey": supabaseKey }
+        headers: { ...getSupabaseServerHeaders(supabaseKey) }
       });
       const data = await res.json().catch(() => null);
       const doc = Array.isArray(data) ? data[0] : data;
@@ -960,7 +970,7 @@ export async function onRequest(context) {
       try {
         const storageFetchRes = await fetch(`${supabaseUrl}/storage/v1/object/${bucket}/${doc.storage_path}`, {
           headers: {
-            "apikey": supabaseKey
+            ...getSupabaseServerHeaders(supabaseKey)
           }
         });
 
@@ -984,7 +994,7 @@ export async function onRequest(context) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "apikey": supabaseKey
+          ...getSupabaseServerHeaders(supabaseKey)
         },
         body: JSON.stringify({ expiresIn: 3600 })
       });
@@ -1013,7 +1023,7 @@ export async function onRequest(context) {
       if (!fileId) return errorResponse("File ID required", 400);
 
       const res = await fetch(`${supabaseUrl}/rest/v1/uploaded_documents?id=eq.${encodeURIComponent(fileId)}&select=*`, {
-        headers: { "apikey": supabaseKey }
+        headers: { ...getSupabaseServerHeaders(supabaseKey) }
       });
       const data = await res.json().catch(() => null);
       const doc = Array.isArray(data) ? data[0] : data;
@@ -1030,7 +1040,7 @@ export async function onRequest(context) {
       try {
         const storageFetchRes = await fetch(`${supabaseUrl}/storage/v1/object/${bucket}/${doc.storage_path}`, {
           headers: {
-            "apikey": supabaseKey
+            ...getSupabaseServerHeaders(supabaseKey)
           }
         });
 
@@ -1054,7 +1064,7 @@ export async function onRequest(context) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "apikey": supabaseKey
+          ...getSupabaseServerHeaders(supabaseKey)
         },
         body: JSON.stringify({ expiresIn: 3600 })
       });
@@ -1083,7 +1093,7 @@ export async function onRequest(context) {
       if (!fileId) return errorResponse("File ID required", 400);
 
       const res = await fetch(`${supabaseUrl}/rest/v1/uploaded_documents?id=eq.${encodeURIComponent(fileId)}&select=*`, {
-        headers: { "apikey": supabaseKey }
+        headers: { ...getSupabaseServerHeaders(supabaseKey) }
       });
       const data = await res.json().catch(() => null);
       const doc = Array.isArray(data) ? data[0] : data;
@@ -1121,7 +1131,7 @@ export async function onRequest(context) {
       const bucket = env?.SUPABASE_BUCKET || SUPABASE_BUCKET;
       // Get document storage path
       const res = await fetch(`${supabaseUrl}/rest/v1/uploaded_documents?id=eq.${encodeURIComponent(fileId)}&user_id=eq.${user.id}`, {
-        headers: { "apikey": supabaseKey }
+        headers: { ...getSupabaseServerHeaders(supabaseKey) }
       });
       const data = await res.json().catch(() => null);
       const doc = Array.isArray(data) ? data[0] : data;
@@ -1131,7 +1141,7 @@ export async function onRequest(context) {
           method: "DELETE",
           headers: {
             "Content-Type": "application/json",
-            "apikey": supabaseKey
+            ...getSupabaseServerHeaders(supabaseKey)
           },
           body: JSON.stringify({ prefixes: [doc.storage_path] })
         }).catch(() => {});
@@ -1139,7 +1149,7 @@ export async function onRequest(context) {
 
       await fetch(`${supabaseUrl}/rest/v1/uploaded_documents?id=eq.${encodeURIComponent(fileId)}&user_id=eq.${user.id}`, {
         method: "DELETE",
-        headers: { "apikey": supabaseKey }
+        headers: { ...getSupabaseServerHeaders(supabaseKey) }
       });
 
       return jsonResponse({ status: "success", message: "File deleted successfully" });
@@ -1161,7 +1171,7 @@ export async function onRequest(context) {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
-          "apikey": supabaseKey,
+          ...getSupabaseServerHeaders(supabaseKey),
           "Prefer": "return=representation"
         },
         body: JSON.stringify(updateData)
@@ -1178,14 +1188,14 @@ export async function onRequest(context) {
 
       // Fetch user's plan from DB
       const userRes = await fetch(`${supabaseUrl}/rest/v1/users?id=eq.${user.id}&select=plan,subscription_status,subscription_start,subscription_end,document_limit`, {
-        headers: { "apikey": supabaseKey }
+        headers: { ...getSupabaseServerHeaders(supabaseKey) }
       });
       const userDataArr = await userRes.json().catch(() => []);
       const userRecord = Array.isArray(userDataArr) ? userDataArr[0] : null;
 
       // Fetch latest subscription record
       const subRes = await fetch(`${supabaseUrl}/rest/v1/subscriptions?user_id=eq.${user.id}&order=created_at.desc&limit=1`, {
-        headers: { "apikey": supabaseKey }
+        headers: { ...getSupabaseServerHeaders(supabaseKey) }
       });
       const subDataArr = await subRes.json().catch(() => []);
       const latestSub = Array.isArray(subDataArr) ? subDataArr[0] : null;
@@ -1233,7 +1243,7 @@ export async function onRequest(context) {
 
       // Count docs
       const countRes = await fetch(`${supabaseUrl}/rest/v1/uploaded_documents?user_id=eq.${user.id}&select=id`, {
-        headers: { "apikey": supabaseKey, "Prefer": "count=exact" }
+        headers: { ...getSupabaseServerHeaders(supabaseKey), "Prefer": "count=exact" }
       });
       const countHeader = countRes.headers.get("content-range") || "";
       let count = 0;
@@ -1380,7 +1390,7 @@ export async function onRequest(context) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "apikey": supabaseKey,
+          ...getSupabaseServerHeaders(supabaseKey),
           "Prefer": "resolution=merge-duplicates"
         },
         body: JSON.stringify({
@@ -1402,7 +1412,7 @@ export async function onRequest(context) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "apikey": supabaseKey,
+          ...getSupabaseServerHeaders(supabaseKey),
           "Prefer": "return=minimal"
         },
         body: JSON.stringify({
@@ -1446,7 +1456,7 @@ export async function onRequest(context) {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
-          "apikey": supabaseKey
+          ...getSupabaseServerHeaders(supabaseKey)
         },
         body: JSON.stringify({ status: "cancelled", cancelled_at: now, updated_at: now })
       }).catch(() => {});
@@ -1456,7 +1466,7 @@ export async function onRequest(context) {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
-          "apikey": supabaseKey
+          ...getSupabaseServerHeaders(supabaseKey)
         },
         body: JSON.stringify({ subscription_status: "cancelled", updated_at: now })
       }).catch(() => {});
@@ -1499,7 +1509,7 @@ export async function onRequest(context) {
 
       // Fetch user sections for auto-sort
       const sectionsRes = await fetch(`${supabaseUrl}/rest/v1/sections?user_id=eq.${user.id}&order=created_at.asc`, {
-        headers: { "apikey": supabaseKey }
+        headers: { ...getSupabaseServerHeaders(supabaseKey) }
       });
       const userSections = await sectionsRes.json().catch(() => []);
 
@@ -1536,7 +1546,7 @@ export async function onRequest(context) {
             method: "POST",
             headers: {
               "Content-Type": fileEntry.type || "application/octet-stream",
-              "apikey": supabaseKey,
+              ...getSupabaseServerHeaders(supabaseKey),
               "x-upsert": "true"
             },
             body: fileBuffer
@@ -1557,7 +1567,7 @@ export async function onRequest(context) {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "apikey": supabaseKey,
+            ...getSupabaseServerHeaders(supabaseKey),
             "Prefer": "return=representation"
           },
           body: JSON.stringify({
@@ -1622,7 +1632,7 @@ export async function onRequest(context) {
 
       if (rawSectionId && rawSectionId !== "unsorted") {
         const secRes = await fetch(`${supabaseUrl}/rest/v1/sections?id=eq.${encodeURIComponent(rawSectionId)}&user_id=eq.${encodeURIComponent(user.id)}&select=id,name`, {
-          headers: { "apikey": supabaseKey }
+          headers: { ...getSupabaseServerHeaders(supabaseKey) }
         });
         const secData = await secRes.json().catch(() => []);
         const foundSec = Array.isArray(secData) ? secData[0] : null;
@@ -1688,7 +1698,7 @@ export async function onRequest(context) {
             method: "POST",
             headers: {
               "Content-Type": fileEntry.type || "application/octet-stream",
-              "apikey": supabaseKey,
+              ...getSupabaseServerHeaders(supabaseKey),
               "x-upsert": "true"
             },
             body: fileBuffer
@@ -1705,7 +1715,7 @@ export async function onRequest(context) {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "apikey": supabaseKey,
+            ...getSupabaseServerHeaders(supabaseKey),
             "Prefer": "return=representation"
           },
           body: JSON.stringify({
@@ -1766,7 +1776,7 @@ export async function onRequest(context) {
 
       // Get all doc storage paths
       const listRes = await fetch(`${supabaseUrl}/rest/v1/uploaded_documents?user_id=eq.${user.id}&select=id,storage_path`, {
-        headers: { "apikey": supabaseKey }
+        headers: { ...getSupabaseServerHeaders(supabaseKey) }
       });
       const docs = await listRes.json().catch(() => []);
       const storagePaths = (Array.isArray(docs) ? docs : [])
@@ -1779,7 +1789,7 @@ export async function onRequest(context) {
           method: "DELETE",
           headers: {
             "Content-Type": "application/json",
-            "apikey": supabaseKey
+            ...getSupabaseServerHeaders(supabaseKey)
           },
           body: JSON.stringify({ prefixes: storagePaths })
         }).catch(() => {});
@@ -1788,7 +1798,7 @@ export async function onRequest(context) {
       // Delete all DB records
       await fetch(`${supabaseUrl}/rest/v1/uploaded_documents?user_id=eq.${user.id}`, {
         method: "DELETE",
-        headers: { "apikey": supabaseKey }
+        headers: { ...getSupabaseServerHeaders(supabaseKey) }
       });
 
       return jsonResponse({
