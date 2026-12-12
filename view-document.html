@@ -2,6 +2,16 @@
 <html lang="en">
 
 <head>
+  <meta name="referrer" content="no-referrer">
+  <script>
+    // Strip old shared session parameters before loading any other resource.
+    const cleanDocViewerUrl = new URL(location.href);
+    if (cleanDocViewerUrl.searchParams.has('token')) {
+      cleanDocViewerUrl.searchParams.delete('token');
+      history.replaceState(null, '', cleanDocViewerUrl.pathname + cleanDocViewerUrl.search + cleanDocViewerUrl.hash);
+    }
+  </script>
+  <script src="script/private-files.js"></script>
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-BXQYZY258R"></script>
   <script>
@@ -819,16 +829,7 @@
       const documentContainer = document.getElementById('document-container');
 
       const fileId = getParam('id');
-      let token = localStorage.getItem('cleanDocToken');
-      if (!token) {
-        token = getParam('token');
-      }
-
-      if (token) {
-        try {
-          localStorage.setItem('cleanDocToken', token);
-        } catch (e) {}
-      }
+      const token = localStorage.getItem('cleanDocToken');
 
       if (!fileId) {
         showError("Invalid Document", "No document ID was provided in the URL.");
@@ -842,7 +843,7 @@
 
       try {
         // 1. Fetch file metadata
-        const metaRes = await fetch(`/api/dropbox/files/${encodeURIComponent(fileId)}?token=${encodeURIComponent(token)}`, {
+        const metaRes = await fetch(`/api/dropbox/files/${encodeURIComponent(fileId)}`, {
           headers: {
             'Authorization': `Bearer ${token}`
           }
@@ -874,8 +875,8 @@
         fetchAiStatus();
         const displayName = file.displayName || file.originalName || "Document";
         const fileExt = (displayName.substring(displayName.lastIndexOf('.')).toLowerCase());
-        const dUrl = `${file.downloadUrl}?token=${encodeURIComponent(token)}`;
-        const vUrl = `${file.viewUrl}?token=${encodeURIComponent(token)}`;
+        const dUrl = file.downloadUrl;
+        const vUrl = file.viewUrl;
 
         // Update Header UI
         document.title = `${displayName} — CleanDoc Viewer`;
@@ -885,25 +886,22 @@
         document.getElementById('file-size').textContent = fmtBytes(file.fileSize);
 
         const btnDl = document.getElementById('btn-download');
-        btnDl.href = dUrl;
-        btnDl.setAttribute('download', displayName);
+        CleanDocPrivateFiles.bindDownload(btnDl, dUrl, displayName, message => showToast(message, 'error'));
         btnDl.style.display = 'inline-flex';
 
         const errDl = document.getElementById('error-download-btn');
-        errDl.href = dUrl;
-        errDl.setAttribute('download', displayName);
+        CleanDocPrivateFiles.bindDownload(errDl, dUrl, displayName, message => showToast(message, 'error'));
 
         const unsupDl = document.getElementById('unsupported-download-btn');
-        unsupDl.href = dUrl;
-        unsupDl.setAttribute('download', displayName);
+        CleanDocPrivateFiles.bindDownload(unsupDl, dUrl, displayName, message => showToast(message, 'error'));
 
         // 2. Render based on file extension & type
         if (fileExt === '.docx' || (fileExt === '.doc' && file.fileType === 'document')) {
           await renderDocx(vUrl, documentContainer);
         } else if (fileExt === '.pdf' || file.fileType === 'pdf') {
-          renderPdf(vUrl, documentContainer);
+          await renderPdf(vUrl, documentContainer);
         } else if (['.png', '.jpg', '.jpeg', '.gif', '.webp'].includes(fileExt) || file.fileType === 'image') {
-          renderImage(vUrl, displayName, documentContainer);
+          await renderImage(vUrl, displayName, documentContainer);
         } else if (['.txt', '.c', '.cpp', '.h', '.hpp', '.java', '.py', '.js', '.html', '.css', '.json', '.md'].includes(fileExt) || file.fileType === 'code') {
           await renderText(vUrl, documentContainer);
         } else {
@@ -939,7 +937,7 @@
     async function renderDocx(viewUrl, container) {
       try {
         const [blob] = await Promise.all([
-          fetch(viewUrl).then(response => {
+          CleanDocPrivateFiles.fetch(viewUrl).then(response => {
             if (!response.ok) throw new Error(`Failed to download DOCX stream (HTTP ${response.status})`);
             return response.blob();
           }),
@@ -970,20 +968,34 @@
       }
     }
 
-    function renderPdf(viewUrl, container) {
-      container.innerHTML = `
-        <iframe class="pdf-frame" src="${escapeHtml(viewUrl)}" title="PDF Document Preview"></iframe>
-      `;
+    function previewObjectUrl(blob) {
+      const url = URL.createObjectURL(blob);
+      window.addEventListener('pagehide', event => { if (!event.persisted) URL.revokeObjectURL(url); }, { once: true });
+      return url;
     }
 
-    function renderImage(viewUrl, altText, container) {
-      container.innerHTML = `
-        <img class="img-preview" src="${escapeHtml(viewUrl)}" alt="${escapeHtml(altText)}">
-      `;
+    async function renderPdf(viewUrl, container) {
+      const blob = await CleanDocPrivateFiles.blob(viewUrl);
+      const url = previewObjectUrl(new Blob([blob], { type: 'application/pdf' }));
+      const frame = document.createElement('iframe');
+      frame.className = 'pdf-frame';
+      frame.title = 'PDF Document Preview';
+      frame.src = url;
+      container.replaceChildren(frame);
+    }
+
+    async function renderImage(viewUrl, altText, container) {
+      const blob = await CleanDocPrivateFiles.blob(viewUrl);
+      if (!/^image\/(png|jpeg|gif|webp)$/.test(blob.type)) throw new Error('Unsupported image format');
+      const image = document.createElement('img');
+      image.className = 'img-preview';
+      image.alt = altText;
+      image.src = previewObjectUrl(blob);
+      container.replaceChildren(image);
     }
 
     async function renderText(viewUrl, container) {
-      const res = await fetch(viewUrl);
+      const res = await CleanDocPrivateFiles.fetch(viewUrl);
       if (!res.ok) throw new Error("Failed to load text document");
       const text = await res.text();
 

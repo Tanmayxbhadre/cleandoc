@@ -62,10 +62,6 @@ function getBearerToken(req) {
     return authorizationHeader.slice(7).trim();
   }
 
-  if (req.query && req.query.token) {
-    return String(req.query.token).trim();
-  }
-
   return "";
 }
 

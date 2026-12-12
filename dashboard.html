@@ -2,6 +2,8 @@
 <html lang="en">
 
 <head>
+  <meta name="referrer" content="no-referrer">
+  <script src="script/private-files.js"></script>
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-BXQYZY258R"></script>
   <script>
@@ -4522,8 +4524,7 @@
         const labelMap = { document: 'DOC', pdf: 'PDF', image: 'IMG', code: '</>', archive: 'ZIP' };
         const cls = typeMap[f.fileType] || 'other';
         const lbl = labelMap[f.fileType] || 'FILE';
-        const vUrl = `/view-document.html?id=${encodeURIComponent(f.id)}${token ? `&token=${encodeURIComponent(token)}` : ''}`;
-        const dUrl = `${f.downloadUrl}?token=${encodeURIComponent(token)}`;
+        const vUrl = `/view-document.html?id=${encodeURIComponent(f.id)}`;
         const isDifferentName = f.displayName && f.displayName !== f.originalName;
 
         // Split filename and extension for protected extension inline editing
@@ -4595,7 +4596,7 @@
             </svg>
             <span class="btn-text">View</span>
           </a>
-          <a class="btn-file-action btn-file-dl" href="${dUrl}" download="${esc(f.displayName)}" aria-label="Download ${esc(f.displayName)}">
+          <a class="btn-file-action btn-file-dl" href="#" data-private-url="${esc(f.downloadUrl)}" download="${esc(f.displayName)}" aria-label="Download ${esc(f.displayName)}">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
               <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
@@ -5011,16 +5012,13 @@
 
         try {
           const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (window.innerWidth <= 768 && ('ontouchstart' in window || navigator.maxTouchPoints > 0));
-          const shareUrl = window.location.origin + `/view-document.html?id=${encodeURIComponent(f.id)}${token ? `&token=${encodeURIComponent(token)}` : ''}`;
-          const downloadUrlWithToken = f.downloadUrl ? `${f.downloadUrl}?token=${encodeURIComponent(token)}` : shareUrl;
-          const shareMessage = `📄 ${f.displayName}\nShared from CleanDoc\n${shareUrl}`;
+          const blob = await CleanDocPrivateFiles.blob(f.downloadUrl);
+          const shareMessage = `📄 ${f.displayName}\nShared from CleanDoc`;
 
           // Attempt native Web Share API with File object if browser supports file sharing natively (Mobile)
           if (navigator.share) {
             try {
-              const res = await fetch(downloadUrlWithToken);
-              if (res.ok) {
-                const blob = await res.blob();
+              {
                 const ext = (f.displayName || '').split('.').pop().toLowerCase();
                 const mimeTypes = {
                   pdf: 'application/pdf',
@@ -5063,6 +5061,9 @@
             }
           }
 
+          // Private links are not shareable. Save the file when native sharing is unavailable.
+          CleanDocPrivateFiles.save(blob, f.displayName);
+          showStatus('success', 'File downloaded. Attach it in WhatsApp.');
           // Mobile device -> launch app directly; Desktop / PC -> Prompt choice modal (App vs Web)
           if (isMobile) {
             const encodedText = encodeURIComponent(shareMessage);
@@ -5091,6 +5092,11 @@
       });
 
       function attachFileListeners() {
+        container.querySelectorAll('.btn-file-dl:not([data-private-bound])').forEach(link => {
+          link.dataset.privateBound = 'true';
+          CleanDocPrivateFiles.bindDownload(link, link.dataset.privateUrl, link.download,
+            message => showStatus('error', message));
+        });
         // Rename toggle via edit icon beside file name
         container.querySelectorAll('.btn-rename-trigger').forEach(btn => {
           btn.addEventListener('click', () => {

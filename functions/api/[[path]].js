@@ -322,13 +322,7 @@ async function getUserQuotaInfo(userId, supabaseUrl, supabaseKey) {
 
 async function getAuthenticatedUser(request, env) {
   const authHeader = request.headers.get("Authorization") || "";
-  let token = "";
-  if (authHeader.startsWith("Bearer ")) {
-    token = authHeader.substring(7).trim();
-  } else {
-    const url = new URL(request.url);
-    token = url.searchParams.get("token") || "";
-  }
+  const token = /^Bearer\s+/i.test(authHeader) ? authHeader.replace(/^Bearer\s+/i, "").trim() : "";
 
   if (!token) return null;
 
@@ -946,13 +940,13 @@ export async function onRequest(context) {
       const doc = Array.isArray(data) ? data[0] : data;
       if (!doc || !doc.storage_path) return errorResponse("File not found", 404);
 
-      if (doc.user_id && user.id && String(doc.user_id) !== String(user.id)) {
+      if (!doc.user_id || !user.id || String(doc.user_id) !== String(user.id)) {
         return errorResponse("Access denied", 403);
       }
 
       const bucket = env?.SUPABASE_BUCKET || SUPABASE_BUCKET;
       const ext = getFileExtension(doc.original_name || doc.display_name || "");
-      let contentType = doc.mime_type || "application/octet-stream";
+      let contentType = "application/octet-stream";
       if (ext === ".pdf") contentType = "application/pdf";
       else if (ext === ".docx") contentType = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
       else if (ext === ".doc") contentType = "application/msword";
@@ -981,7 +975,8 @@ export async function onRequest(context) {
               ...CORS_HEADERS,
               "Content-Type": contentType,
               "Content-Disposition": `inline; filename="${safeFilename}"; filename*=UTF-8''${safeFilename}`,
-              "Cache-Control": "private, max-age=3600"
+              "Cache-Control": "private, no-store",
+              "X-Content-Type-Options": "nosniff"
             }
           });
         }
@@ -1009,7 +1004,22 @@ export async function onRequest(context) {
             signedUrl = `${supabaseUrl}/storage/v1${signedPath.startsWith("/") ? "" : "/"}${signedPath}`;
           }
         }
-        return Response.redirect(signedUrl, 302);
+        if (new URL(signedUrl).origin !== new URL(supabaseUrl).origin) {
+          return errorResponse("Unable to load the file", 502);
+        }
+        const signedStream = await fetch(signedUrl, { redirect: "error" });
+        if (signedStream.ok) {
+          return new Response(signedStream.body, {
+            status: 200,
+            headers: {
+              ...CORS_HEADERS,
+              "Content-Type": contentType,
+              "Content-Disposition": `inline; filename="${safeFilename}"; filename*=UTF-8''${safeFilename}`,
+              "Cache-Control": "private, no-store",
+              "X-Content-Type-Options": "nosniff"
+            }
+          });
+        }
       }
       return errorResponse("Unable to generate preview link", 500);
     }
@@ -1029,7 +1039,7 @@ export async function onRequest(context) {
       const doc = Array.isArray(data) ? data[0] : data;
       if (!doc || !doc.storage_path) return errorResponse("File not found", 404);
 
-      if (doc.user_id && user.id && String(doc.user_id) !== String(user.id)) {
+      if (!doc.user_id || !user.id || String(doc.user_id) !== String(user.id)) {
         return errorResponse("Access denied", 403);
       }
 
@@ -1051,7 +1061,8 @@ export async function onRequest(context) {
               ...CORS_HEADERS,
               "Content-Type": contentType,
               "Content-Disposition": `attachment; filename="${safeFilename}"; filename*=UTF-8''${safeFilename}`,
-              "Cache-Control": "private, max-age=3600"
+              "Cache-Control": "private, no-store",
+              "X-Content-Type-Options": "nosniff"
             }
           });
         }
@@ -1079,7 +1090,22 @@ export async function onRequest(context) {
             signedUrl = `${supabaseUrl}/storage/v1${signedPath.startsWith("/") ? "" : "/"}${signedPath}`;
           }
         }
-        return Response.redirect(signedUrl, 302);
+        if (new URL(signedUrl).origin !== new URL(supabaseUrl).origin) {
+          return errorResponse("Unable to load the file", 502);
+        }
+        const signedStream = await fetch(signedUrl, { redirect: "error" });
+        if (signedStream.ok) {
+          return new Response(signedStream.body, {
+            status: 200,
+            headers: {
+              ...CORS_HEADERS,
+              "Content-Type": contentType,
+              "Content-Disposition": `attachment; filename="${safeFilename}"; filename*=UTF-8''${safeFilename}`,
+              "Cache-Control": "private, no-store",
+              "X-Content-Type-Options": "nosniff"
+            }
+          });
+        }
       }
       return errorResponse("Unable to generate download link", 500);
     }
@@ -1099,7 +1125,7 @@ export async function onRequest(context) {
       const doc = Array.isArray(data) ? data[0] : data;
       if (!doc || !doc.id) return errorResponse("File not found", 404);
 
-      if (doc.user_id && user.id && String(doc.user_id) !== String(user.id)) {
+      if (!doc.user_id || !user.id || String(doc.user_id) !== String(user.id)) {
         return errorResponse("Access denied", 403);
       }
 
