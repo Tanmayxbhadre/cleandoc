@@ -198,29 +198,129 @@ function getRazorpayKeySecret(env) {
   return env?.RAZORPAY_KEY_SECRET?.trim() || env?.PAYMENT_KEY_SECRET?.trim() || "";
 }
 
-async function verifyRazorpaySignature(orderId, paymentId, signature, secret) {
-  if (!orderId || !paymentId || !signature || !secret) return false;
+function getRazorpayWebhookSecret(env) {
+  return env?.RAZORPAY_WEBHOOK_SECRET?.trim() || env?.PAYMENT_WEBHOOK_SECRET?.trim() || "";
+}
+
+const razorpayOrderId = /^order_[A-Za-z0-9]+$/;
+const razorpayPaymentId = /^pay_[A-Za-z0-9]+$/;
+const cleanDocOwnerId = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+const maxRazorpayWebhookBytes = 128 * 1024;
+const confirmationPending = "We could not confirm your payment yet. If you were charged, do not pay again. Contact support with your order reference.";
+const razorpayAuthHeader = (keyId, keySecret) => "Basic " + btoa(`${keyId}:${keySecret}`);
+
+async function verifyRazorpayHmac(data, signature, secret) {
+  if (!secret || typeof signature !== "string" || !/^[a-f0-9]{64}$/i.test(signature)) return false;
+  const bytes = Uint8Array.from(signature.match(/../g), pair => parseInt(pair, 16));
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    "raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["verify"]
+  );
+  return crypto.subtle.verify("HMAC", key, bytes, data);
+}
+
+async function readRazorpayWebhookBody(request) {
+  const reader = request.body?.getReader();
+  if (!reader) return null;
+  const chunks = [];
+  let size = 0;
   try {
-    const encoder = new TextEncoder();
-    const keyData = encoder.encode(secret);
-    const data = encoder.encode(`${orderId}|${paymentId}`);
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > maxRazorpayWebhookBytes) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const body = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    body.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return body;
+}
 
-    const cryptoKey = await crypto.subtle.importKey(
-      "raw",
-      keyData,
-      { name: "HMAC", hash: "SHA-256" },
-      false,
-      ["sign"]
-    );
+async function readRazorpayResource(kind, id, authHeader) {
+  const response = await fetch(`https://api.razorpay.com/v1/${kind}/${encodeURIComponent(id)}`, {
+    headers: { Authorization: authHeader },
+    signal: AbortSignal.timeout(7000)
+  });
+  if (!response.ok) throw new Error("Razorpay verification unavailable");
+  return response.json();
+}
 
-    const signatureBuffer = await crypto.subtle.sign("HMAC", cryptoKey, data);
-    const hashArray = Array.from(new Uint8Array(signatureBuffer));
-    const expectedSignature = hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
-
-    return expectedSignature.toLowerCase() === String(signature).trim().toLowerCase();
-  } catch (err) {
-    console.error("Signature verification error:", err);
+async function billingDatabaseReady(supabaseUrl, supabaseKey) {
+  try {
+    const res = await fetch(`${supabaseUrl}/rest/v1/rpc/cleandoc_payment_ready`, {
+      headers: getSupabaseServerHeaders(supabaseKey),
+      signal: AbortSignal.timeout(4000)
+    });
+    return res.ok && await res.json() === true;
+  } catch {
     return false;
+  }
+}
+
+async function settleRazorpayPayment({ orderId, paymentId, expectedUserId, env, supabaseUrl, supabaseKey }) {
+  const keyId = getRazorpayKeyId(env);
+  const keySecret = getRazorpayKeySecret(env);
+  if (!keyId || !keySecret || !supabaseKey) return { status: "unavailable" };
+  const authHeader = razorpayAuthHeader(keyId, keySecret);
+
+  try {
+    const order = await readRazorpayResource("orders", orderId, authHeader);
+    if (order?.id !== orderId || typeof order.receipt !== "string" || !order.receipt.startsWith("cd_rcpt_")) {
+      return { status: "not_cleandoc" };
+    }
+
+    const owner = order.notes?.userId;
+    const plan = getPlanConfig(order.notes?.planId);
+    if (typeof owner !== "string" || !cleanDocOwnerId.test(owner) ||
+        (expectedUserId && owner !== expectedUserId) ||
+        plan.id === "free" || order.notes?.planId !== plan.id ||
+        order.currency !== "INR" || order.amount !== plan.price) {
+      return { status: "invalid" };
+    }
+
+    const payment = await readRazorpayResource("payments", paymentId, authHeader);
+    if (payment?.id !== paymentId || payment.order_id !== orderId ||
+        payment.currency !== "INR" || payment.amount !== plan.price) {
+      return { status: "invalid" };
+    }
+    if (payment.status === "refunded" || (Number.isInteger(payment.amount_refunded) && payment.amount_refunded > 0)) {
+      return { status: "invalid" };
+    }
+    if (payment.status !== "captured" || payment.captured !== true ||
+        order.status !== "paid" || order.amount_paid !== plan.price || order.amount_due !== 0) {
+      return { status: "pending" };
+    }
+
+    const response = await fetch(`${supabaseUrl}/rest/v1/rpc/cleandoc_settle_razorpay_payment`, {
+      method: "POST",
+      headers: { ...getSupabaseServerHeaders(supabaseKey), "Content-Type": "application/json" },
+      body: JSON.stringify({
+        p_user_id: owner,
+        p_order_id: orderId,
+        p_payment_id: paymentId,
+        p_plan: plan.id,
+        p_amount: plan.price
+      }),
+      signal: AbortSignal.timeout(7000)
+    });
+    if (!response.ok) return { status: "unavailable" };
+    const result = await response.json();
+    if (result?.status === "conflict") return { status: "invalid" };
+    if (result?.status !== "confirmed" || typeof result.plan !== "string") return { status: "unavailable" };
+    return result;
+  } catch {
+    return { status: "unavailable" };
   }
 }
 
@@ -1311,47 +1411,35 @@ export async function onRequest(context) {
       if (!user) return errorResponse("Unauthorized. Please log in first.", 401);
 
       const body = await request.json().catch(() => ({}));
-      const planId = String(body?.planId || "pro_monthly").toLowerCase();
-      const plan = getPlanConfig(planId);
-
-      if (plan.id === "free") {
-        return errorResponse("Cannot create checkout for free tier", 400);
-      }
+      const plan = getPlanConfig(body?.planId || "pro_monthly");
+      if (plan.id === "free") return errorResponse("Choose a valid paid plan", 400);
 
       const keyId = getRazorpayKeyId(env);
       const keySecret = getRazorpayKeySecret(env);
-
-      if (!keyId || !keySecret) {
+      if (!keyId || !keySecret || !(await billingDatabaseReady(supabaseUrl, supabaseKey))) {
         return errorResponse("Payment checkout temporarily unavailable", 503);
       }
 
       try {
-        const authHeader = "Basic " + btoa(`${keyId}:${keySecret}`);
-        const receipt = `cd_rcpt_${user.id.slice(0, 8)}_${Date.now()}`.slice(0, 40);
-
+        const receipt = `cd_rcpt_${crypto.randomUUID().replace(/-/g, "")}`;
         const orderRes = await fetch("https://api.razorpay.com/v1/orders", {
           method: "POST",
           headers: {
-            "Authorization": authHeader,
+            Authorization: razorpayAuthHeader(keyId, keySecret),
             "Content-Type": "application/json"
           },
           body: JSON.stringify({
             amount: plan.price,
             currency: "INR",
-            receipt: receipt,
-            notes: {
-              userId: user.id,
-              userEmail: user.email || "",
-              planId: plan.id
-            }
-          })
+            receipt,
+            notes: { userId: user.id, planId: plan.id }
+          }),
+          signal: AbortSignal.timeout(7000)
         });
-
         const orderData = await orderRes.json().catch(() => ({}));
-
-        if (!orderRes.ok) {
-          console.error("Razorpay order creation error:", orderData);
-          return errorResponse(orderData.error?.description || "Failed to create Razorpay checkout order", 500);
+        if (!orderRes.ok || typeof orderData.id !== "string" || !razorpayOrderId.test(orderData.id) ||
+            orderData.amount !== plan.price || orderData.currency !== "INR") {
+          return errorResponse("Could not create a payment order. Please try again later.", 502);
         }
 
         return jsonResponse({
@@ -1360,18 +1448,14 @@ export async function onRequest(context) {
             provider: "razorpay",
             orderId: orderData.id,
             amount: orderData.amount,
-            currency: orderData.currency || "INR",
-            keyId: keyId,
-            plan: plan,
-            customer: {
-              name: user.name || "Student",
-              email: user.email || ""
-            }
+            currency: orderData.currency,
+            keyId,
+            plan,
+            customer: { name: user.name || "Student", email: user.email || "" }
           }
         });
-      } catch (err) {
-        console.error("Razorpay order API call failed:", err);
-        return errorResponse(err.message || "Failed to connect to payment gateway", 500);
+      } catch {
+        return errorResponse("Could not create a payment order. Please try again later.", 502);
       }
     }
 
@@ -1380,99 +1464,68 @@ export async function onRequest(context) {
       const user = await getAuthenticatedUser(request, env);
       if (!user) return errorResponse("Unauthorized. Please log in first.", 401);
 
-      const body = await request.json().catch(() => ({}));
-      const { orderId, paymentId, signature, planId } = body;
-
-      if (!orderId || !paymentId) {
-        return errorResponse("Missing payment confirmation parameters (orderId or paymentId)", 400);
+      const { orderId, paymentId, signature } = await request.json().catch(() => ({})) || {};
+      if (typeof orderId !== "string" || !razorpayOrderId.test(orderId) ||
+          typeof paymentId !== "string" || !razorpayPaymentId.test(paymentId)) {
+        return errorResponse("Invalid payment confirmation parameters", 400);
       }
-
       const keySecret = getRazorpayKeySecret(env);
-      if (!getRazorpayKeyId(env) || !keySecret) {
-        return errorResponse("Payment verification temporarily unavailable", 503);
-      }
-      const isValid = await verifyRazorpaySignature(orderId, paymentId, signature, keySecret);
-
-      if (!isValid) {
-        return errorResponse("Invalid payment verification signature", 400);
+      if (!getRazorpayKeyId(env) || !keySecret) return errorResponse(confirmationPending, 503);
+      const message = new TextEncoder().encode(`${orderId}|${paymentId}`);
+      if (!(await verifyRazorpayHmac(message, signature, keySecret))) {
+        return errorResponse("Could not verify the payment confirmation", 400);
       }
 
-      const selectedPlan = getPlanConfig(planId || "pro_monthly");
-      const now = new Date();
-      let expiresAt = null;
-
-      if (selectedPlan.id === "pro_monthly") {
-        const exp = new Date(now);
-        exp.setDate(exp.getDate() + 30);
-        expiresAt = exp.toISOString();
-      } else if (selectedPlan.id === "pro_yearly") {
-        const exp = new Date(now);
-        exp.setDate(exp.getDate() + 365);
-        expiresAt = exp.toISOString();
-      } else if (selectedPlan.id === "pro_lifetime") {
-        expiresAt = null;
-      } else {
-        const exp = new Date(now);
-        exp.setDate(exp.getDate() + 30);
-        expiresAt = exp.toISOString();
+      const result = await settleRazorpayPayment({
+        orderId, paymentId, expectedUserId: user.id, env, supabaseUrl, supabaseKey
+      });
+      if (result.status !== "confirmed") {
+        if (result.status === "invalid" || result.status === "not_cleandoc") {
+          return errorResponse("The payment does not match your CleanDoc order. If you were charged, contact support.", 409);
+        }
+        return errorResponse(confirmationPending, result.status === "pending" ? 409 : 503);
       }
-
-      // 1. Upsert into public.users table
-      await fetch(`${supabaseUrl}/rest/v1/users`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...getSupabaseServerHeaders(supabaseKey),
-          "Prefer": "resolution=merge-duplicates"
-        },
-        body: JSON.stringify({
-          id: user.id,
-          name: user.name || "Student",
-          email: (user.email || "").toLowerCase(),
-          plan: selectedPlan.id,
-          subscription_status: "active",
-          subscription_id: orderId,
-          subscription_start: now.toISOString(),
-          subscription_end: expiresAt,
-          document_limit: 50,
-          updated_at: now.toISOString()
-        })
-      }).catch(err => console.error("User upsert error:", err));
-
-      // 2. Insert into public.subscriptions table
-      await fetch(`${supabaseUrl}/rest/v1/subscriptions`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...getSupabaseServerHeaders(supabaseKey),
-          "Prefer": "return=minimal"
-        },
-        body: JSON.stringify({
-          user_id: user.id,
-          provider: "razorpay",
-          provider_order_id: orderId,
-          provider_payment_id: paymentId,
-          plan: selectedPlan.id,
-          status: "active",
-          amount: selectedPlan.price,
-          currency: "INR",
-          billing_interval: selectedPlan.id === "pro_lifetime" ? "lifetime" : (selectedPlan.id === "pro_yearly" ? "yearly" : "monthly"),
-          started_at: now.toISOString(),
-          expires_at: expiresAt,
-          metadata: { verifiedVia: "serverless_checkout", paymentId, orderId }
-        })
-      }).catch(err => console.error("Subscription insert error:", err));
 
       return jsonResponse({
         status: "success",
-        message: "Welcome to CleanDoc Pro! Your subscription is now active.",
-        plan: selectedPlan.id,
-        expiresAt
+        message: "Your payment has been recorded.",
+        plan: result.plan,
+        expiresAt: result.expiresAt ?? null
       });
     }
 
-    /* ── 14. POST /api/subscription/webhook ──────────────────────── */
-    if (pathname === "/api/subscription/webhook" && method === "POST") {
+    /* ── 14. Razorpay webhook ──────────────────────────────────── */
+    if ((pathname === "/api/subscription/webhook" || pathname === "/api/webhooks/payment") && method === "POST") {
+      const secret = getRazorpayWebhookSecret(env);
+      if (!secret) return errorResponse("Webhook temporarily unavailable", 503);
+      const signature = request.headers.get("X-Razorpay-Signature");
+      if (!signature) return errorResponse("Missing webhook signature", 400);
+      const rawBody = await readRazorpayWebhookBody(request);
+      if (!rawBody) return errorResponse("Missing or oversized webhook body", 400);
+      if (!(await verifyRazorpayHmac(rawBody, signature, secret))) {
+        return errorResponse("Invalid webhook signature", 400);
+      }
+
+      let event;
+      try {
+        event = JSON.parse(new TextDecoder().decode(rawBody));
+      } catch {
+        return errorResponse("Invalid webhook", 400);
+      }
+      if (event?.event !== "payment.captured") return jsonResponse({ status: "ignored" });
+
+      const orderId = event.payload?.payment?.entity?.order_id;
+      const paymentId = event.payload?.payment?.entity?.id;
+      if (orderId == null) return jsonResponse({ status: "ignored" });
+      if (typeof orderId !== "string" || !razorpayOrderId.test(orderId) ||
+          typeof paymentId !== "string" || !razorpayPaymentId.test(paymentId)) {
+        return errorResponse("Invalid captured payment event", 400);
+      }
+      const result = await settleRazorpayPayment({ orderId, paymentId, env, supabaseUrl, supabaseKey });
+      if (result.status === "not_cleandoc") return jsonResponse({ status: "ignored" });
+      if (result.status !== "confirmed") {
+        return errorResponse("Captured payment not yet recorded", result.status === "invalid" ? 409 : 503);
+      }
       return jsonResponse({ status: "success", received: true });
     }
 
