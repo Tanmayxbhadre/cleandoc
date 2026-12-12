@@ -54,15 +54,13 @@
 
   // Auto-track declarative clicks: [data-track="event_name"]
   document.addEventListener('click', function(e) {
-    const el = e.target.closest('[data-track]');
+    const el = e.target instanceof Element ? e.target.closest('[data-track]') : null;
     if (el) {
       const eventName = el.getAttribute('data-track');
-      const plan = el.getAttribute('data-plan') || '';
-      window.CleanDocAnalytics.track(eventName, {
-        plan: plan,
-        pathname: window.location.pathname,
-        text: (el.textContent || '').trim().slice(0, 30)
-      });
+      const plan = el.getAttribute('data-plan');
+      const params = { pathname: window.location.pathname };
+      if (['pro_monthly', 'pro_yearly', 'pro_lifetime'].includes(plan)) params.plan = plan;
+      window.CleanDocAnalytics.track(eventName, params);
     }
   }, { passive: true });
 })();

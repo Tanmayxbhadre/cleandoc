@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Practical File Format &amp; Index Template for College | CleanDoc</title>
+  <meta name="description" content="Set up your college practical file with a free printable index, a worked DBMS example and a submission checklist. No account needed.">
+  <link rel="canonical" href="https://cleandoc.tech/tools/practical-file-format/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="CleanDoc">
+  <meta property="og:title" content="Practical File Format &amp; Index Template for College">
+  <meta property="og:description" content="A free printable lab record index, a worked DBMS example and a submission checklist.">
+  <meta property="og:url" content="https://cleandoc.tech/tools/practical-file-format/">
+  <meta property="og:image" content="https://cleandoc.tech/og-preview.png">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/public.css">
+  <style>
+    .lab-template { max-width: 820px; padding-bottom: 3rem; }
+    .lab-template .page-hero { text-align: left; margin-inline: 0; }
+    .lab-template section { margin-block: 1.75rem; }
+    .lab-template p, .lab-template li { line-height: 1.65; }
+    .lab-template .lab-actions { display:flex; flex-wrap:wrap; gap:.75rem; align-items:center; }
+    .lab-template .lab-actions > * { min-height:44px; }
+    .lab-template ol, .lab-template ul { padding-inline-start: 1.4rem; }
+    .lab-template li { margin-block:.45rem; }
+    .lab-template code { overflow-wrap:anywhere; }
+    .lab-sheet { padding:clamp(.9rem,3vw,1.8rem); border:1px solid #bfd0c7; border-radius:14px; }
+    .lab-sheet h2 { margin-top:0; }
+    .lab-sheet table { border-collapse:collapse; width:100%; table-layout:fixed; font-size:clamp(.75rem,2.5vw,1rem); color:inherit; background:transparent; }
+    .lab-sheet th,.lab-sheet td { border:1px solid #96a99e; padding:.35rem; text-align:left; height:2.25rem; overflow-wrap:anywhere; }
+    .lab-sheet th:nth-child(2) {width:36%;}
+    .lab-sheet th:nth-child(1) {width:11%;}
+    .lab-sheet th:nth-child(4) {width:13%;}
+    .lab-template :focus-visible { outline: 2px solid #16724f; outline-offset: 3px; }
+    .lab-template [hidden] { display:none; }
+    @media print {
+      body { background:#fff; color:#000; }
+      .site-header,.site-footer,.lab-template > :not(.lab-sheet) { display:none!important; }
+      .lab-template { width:100%; max-width:none; padding:0; }
+      .lab-sheet { border:0; margin:0!important; padding:.25in 0; break-inside:avoid; }
+      .lab-sheet td {height:.38in;}
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/"><img class="brand-logo" src="/assets/cleandoc-logo-v3.svg" width="36" height="36" alt="">CleanDoc</a>
+    <nav aria-label="Main navigation"><a href="/resources/">Resources</a><a href="/tools/">Tools</a><a href="/pricing">Plans</a></nav>
+  </header>
+  <main class="wrap lab-template">
+    <section class="page-hero">
+      <p class="eyebrow">Free college template</p>
+      <h1>Practical file format and index template</h1>
+      <p class="lede">Start your lab record with a blank index, then use the worked DBMS example to structure each practical. No signup or upload required.</p>
+      <div class="lab-actions">
+        <a class="button" href="/tools/practical-file-format/practical-file-index.csv" download data-track="practical_template_download">Download index (CSV)</a>
+        <button class="button button-secondary" id="print-index" type="button" hidden data-track="practical_template_print">Print or save as PDF</button>
+      </div>
+      <p>Use the CSV in Excel or Google Sheets. For a paper journal, print the layout below. Follow your instructor’s format if it differs.</p>
+    </section>
+
+    <section class="lab-sheet" aria-labelledby="index-heading">
+      <h2 id="index-heading">Practical file index</h2>
+      <p>Name: ____________________ &nbsp; Roll no.: __________</p>
+      <p>Subject: __________________ &nbsp; Semester: __________</p>
+      <table aria-label="Blank practical file index">
+        <thead><tr><th scope="col">No.</th><th scope="col">Title</th><th scope="col">Date</th><th scope="col">Page</th><th scope="col">Sign</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">1</th><td></td><td></td><td></td><td></td></tr>
+          <tr><th scope="row">2</th><td></td><td></td><td></td><td></td></tr>
+          <tr><th scope="row">3</th><td></td><td></td><td></td><td></td></tr>
+          <tr><th scope="row">4</th><td></td><td></td><td></td><td></td></tr>
+          <tr><th scope="row">5</th><td></td><td></td><td></td><td></td></tr>
+          <tr><th scope="row">6</th><td></td><td></td><td></td><td></td></tr>
+          <tr><th scope="row">7</th><td></td><td></td><td></td><td></td></tr>
+          <tr><th scope="row">8</th><td></td><td></td><td></td><td></td></tr>
+          <tr><th scope="row">9</th><td></td><td></td><td></td><td></td></tr>
+          <tr><th scope="row">10</th><td></td><td></td><td></td><td></td></tr>
+        </tbody>
+      </table>
+      <p>Add page numbers after you assemble the record. Leave the signature column blank until your instructor checks it.</p>
+    </section>
+
+    <section aria-labelledby="example-heading">
+      <h2 id="example-heading">Worked example: DBMS practical 03</h2>
+      <ol>
+        <li><strong>Title:</strong> List students with a submitted assignment using an inner join.</li>
+        <li><strong>Aim:</strong> Match assignment submissions to the corresponding students.</li>
+        <li><strong>Setup:</strong> In a small practice dataset, <code>students</code> has IDs 1 (Asha) and 2 (Ravi); <code>submissions</code> has one row with <code>student_id = 1</code>.</li>
+        <li><strong>Query:</strong> <code>SELECT s.name FROM students s INNER JOIN submissions u ON s.id = u.student_id;</code></li>
+        <li><strong>Output:</strong> One row, Asha. Ravi has no matching submission and is not returned. For your own record, save the actual result from your database.</li>
+        <li><strong>Conclusion:</strong> An inner join returns matching pairs. If a student has two submission rows, that name appears twice unless the query removes duplicates.</li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="check-heading">
+      <h2 id="check-heading">Check before submitting</h2>
+      <ul>
+        <li>Match the practical number and title to your instructor’s list.</li>
+        <li>Open the final PDF on your phone to check for cropped code and unreadable output.</li>
+        <li>Keep the editable file and the submitted copy separate, such as <code>DBMS_P03_inner-join.sql</code> and <code>DBMS_P03_inner-join_final.pdf</code>.</li>
+      </ul>
+      <p>See the <a href="/resources/bsc-computer-science-practical-files/">BSc CS practical files guide</a> for a subject-by-subject folder setup.</p>
+    </section>
+
+    <section class="callout" aria-labelledby="organize-heading">
+      <div>
+        <h2 id="organize-heading">Keep the finished files in one place</h2>
+        <p>CleanDoc groups practicals, notes, and assignments by subject. Start free with 15 documents, or compare plans if you need more room.</p>
+        <a class="button" href="/signup" data-track="template_signup_click">Organize my files free</a>
+        <a href="/pricing" data-track="pro_plans_view_click">Compare plans</a>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="wrap footer-bottom"><a href="/tools/">More free tools</a> · <a href="/privacy">Privacy</a></div></footer>
+  <script src="/script/practical-file-format.js" defer></script>
+  <script src="/script/analytics-events.js" defer></script>
+  <script async src="https://scripts.simpleanalyticscdn.com/latest.js"></script>
+</body>
+</html>
