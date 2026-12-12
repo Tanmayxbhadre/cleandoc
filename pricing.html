@@ -1558,6 +1558,7 @@
 
         // Only load the payment SDK when a live checkout is requested.
         await loadCheckout();
+        let verificationStarted = false;
         const options = {
           key: checkout.keyId,
           amount: checkout.amount,
@@ -1574,6 +1575,7 @@
             color: '#2d6658'
           },
           handler: async function (response) {
+            verificationStarted = true;
             if (activeBtn) activeBtn.innerHTML = '<span>Verifying Payment...</span>';
             try {
               const verifyRes = await fetch('/api/subscription/verify', {
@@ -1590,18 +1592,26 @@
                 })
               });
 
-              const verifyData = await verifyRes.json();
+              const verifyData = await verifyRes.json().catch(() => ({}));
               if (verifyRes.ok && verifyData.status === 'success') {
-                window.location.href = '/payment/success?order_id=' + response.razorpay_order_id;
-              } else {
-                window.location.href = '/payment/failed?error=' + encodeURIComponent(verifyData.message || 'Payment verification failed');
+                window.location.href = '/payment/success?order_id=' + encodeURIComponent(response.razorpay_order_id);
+                return;
               }
-            } catch (err) {
-              window.location.href = '/payment/failed?error=' + encodeURIComponent(err.message || 'Network error');
+            } catch {
+              // The browser may lose its connection after Razorpay accepts a payment.
+            }
+            // Never suggest another purchase when the current one may have been accepted.
+            feedback.textContent = 'Payment confirmation is pending. Don’t pay again. Check your dashboard or contact support if your plan doesn’t update.';
+            feedback.hidden = false;
+            activeBtn?.insertAdjacentElement('afterend', feedback);
+            if (activeBtn) {
+              activeBtn.innerHTML = '<span>Confirmation pending</span>';
+              activeBtn.disabled = true;
             }
           },
           modal: {
             ondismiss: function() {
+              if (verificationStarted) return;
               checkoutInProgress = false;
               if (activeBtn) {
                 activeBtn.innerHTML = originalText;
