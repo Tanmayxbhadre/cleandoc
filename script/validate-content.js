@@ -25,17 +25,43 @@ for (const article of manifest.articles || []) {
   }
 }
 
-const sitemap = fs.readFileSync(path.join(__dirname, '..', 'sitemap.xml'), 'utf8');
-const publicRoutes = ['/','/about.html','/contact.html','/resources/','/tools/','/docs/','/docs/getting-started/','/docs/privacy-and-security/','/privacy.html','/terms.html'];
+const origin = 'https://cleandoc.tech';
+const root = path.join(__dirname, '..');
+const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
+const locations = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), match => match[1].trim());
+const uniqueLocations = new Set(locations);
+const publicRoutes = ['/', '/about', '/contact', '/resources/', '/tools/', '/docs/', '/docs/getting-started/', '/docs/privacy-and-security/', '/privacy', '/terms'];
 for (const route of publicRoutes) {
-  const routePath = route === '/' ? path.join(__dirname, '..', 'index.html') : path.join(__dirname, '..', route, route.endsWith('/') ? 'index.html' : '');
-  if (!fs.existsSync(routePath)) errors.push(`Sitemap route is missing locally: ${route}`);
-  if (!sitemap.includes(`https://cleandoc.tech${route}`)) errors.push(`Sitemap is missing approved route: ${route}`);
+  if (!uniqueLocations.has(origin + route)) errors.push(`Sitemap is missing approved route: ${route}`);
 }
-if (sitemap.includes('/login') || sitemap.includes('/dashboard') || sitemap.includes('/api/')) errors.push('Sitemap contains a private or API route');
+if (new Set(locations).size !== locations.length) errors.push('Sitemap contains duplicate URLs');
+
+for (const url of new Set([...locations, origin + '/refund'])) {
+  if (!url.startsWith(origin + '/')) {
+    errors.push(`Sitemap contains a URL outside ${origin}: ${url}`);
+    continue;
+  }
+  const route = url.slice(origin.length);
+  if (/^\/(?:login|signup|dashboard|api)(?:[/.]|$)/.test(route)) {
+    errors.push(`Sitemap contains a private or API route: ${route}`);
+    continue;
+  }
+  if (!/^\/(?:[a-z0-9-]+\/)*[a-z0-9-]*$/.test(route)) {
+    errors.push(`Sitemap URLs must use their clean production routes: ${route}`);
+    continue;
+  }
+  const local = path.join(root, route.endsWith('/') ? `${route}index.html` : `${route}.html`);
+  if (!fs.existsSync(local)) {
+    errors.push(`Public route is missing locally: ${route}`);
+    continue;
+  }
+  const html = fs.readFileSync(local, 'utf8');
+  const canonical = html.match(/<link\s+rel=["']canonical["']\s+href=["']([^"']+)["']/i)?.[1];
+  if (canonical !== url) errors.push(`Canonical mismatch for ${route}: expected ${url}, found ${canonical || '(missing)'}`);
+}
 
 if (errors.length) {
   console.error('Content validation failed:\n- ' + errors.join('\n- '));
   process.exit(1);
 }
-console.log(`Content validation passed: ${manifest.articles.length} article records and ${publicRoutes.length} public routes checked.`);
+console.log(`Content validation passed: ${manifest.articles.length} article records and ${locations.length} sitemap routes and refund canonical checked.`);

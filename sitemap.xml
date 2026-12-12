@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://cleandoc.tech/</loc></url>
-  <url><loc>https://cleandoc.tech/about.html</loc></url>
-  <url><loc>https://cleandoc.tech/contact.html</loc></url>
+  <url><loc>https://cleandoc.tech/about</loc></url>
+  <url><loc>https://cleandoc.tech/contact</loc></url>
   <url><loc>https://cleandoc.tech/resources/</loc></url>
   <url><loc>https://cleandoc.tech/tools/</loc></url>
   <url><loc>https://cleandoc.tech/docs/</loc></url>
@@ -11,6 +11,6 @@
   <url><loc>https://cleandoc.tech/resources/bsc-computer-science-practical-files/</loc></url>
   <url><loc>https://cleandoc.tech/resources/college-assignments/</loc></url>
   <url><loc>https://cleandoc.tech/resources/college-notes/</loc></url>
-  <url><loc>https://cleandoc.tech/privacy.html</loc></url>
-  <url><loc>https://cleandoc.tech/terms.html</loc></url>
+  <url><loc>https://cleandoc.tech/privacy</loc></url>
+  <url><loc>https://cleandoc.tech/terms</loc></url>
 </urlset>
