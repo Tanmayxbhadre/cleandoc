@@ -168,3 +168,7 @@ Pull requests and issues are welcome! Feel free to open an issue for bug reports
 <div align="center">
 <sub>Made with ❤️ by <a href="https://www.createwithtanmay.in/">Tanmay Bhadre</a></sub>
 </div>
+
+## Local secrets
+
+Copy `.env.example` to `.env` and enter your development keys locally. Commit only the blank template. Use encrypted Cloudflare Pages secret bindings for production; never put private keys in frontend files. Before pushing, run `node script/check-secret-files.js`. If a key was already pushed, revoke or rotate it with the provider; ignoring the environment file does not revoke it.
